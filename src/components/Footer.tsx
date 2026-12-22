@@ -45,6 +45,9 @@ export function Footer({ onSelectTab }: FooterProps) {
           <button type="button" onClick={() => onSelectTab('home', 'group-inquiry')} className="hover:text-white transition-colors cursor-pointer">
             Private Tours
           </button>
+          <button type="button" onClick={() => onSelectTab('agent-login')} className="hover:text-white transition-colors cursor-pointer">
+            Agent Login
+          </button>
         </nav>
 
         <p className="text-[12px] text-blue-100/80">

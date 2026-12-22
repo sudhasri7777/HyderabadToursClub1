@@ -1,8 +1,9 @@
-export type AppTab = 'home' | 'all-tours' | 'gallery';
+export type AppTab = 'home' | 'all-tours' | 'gallery' | 'agent-login';
 
 interface NavbarProps {
   activeTab: AppTab;
   bookingCount: number;
+  isAgentSignedIn: boolean;
   onSelectTab: (tab: AppTab, sectionId?: string) => void;
   onOpenBookings: () => void;
 }
@@ -10,6 +11,7 @@ interface NavbarProps {
 export function Navbar({
   activeTab,
   bookingCount,
+  isAgentSignedIn,
   onSelectTab,
   onOpenBookings,
 }: NavbarProps) {
@@ -18,19 +20,21 @@ export function Navbar({
       isActive ? 'text-white font-semibold underline' : ''
     }`;
 
+  const agentLabel = isAgentSignedIn ? 'Partner Hub' : 'Agent Login';
+
   return (
     <header className="sticky top-0 z-40 bg-[#062870]/95 backdrop-blur-md border-b border-white/15">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-[76px] sm:h-[80px] flex items-center justify-between gap-8">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-[76px] sm:h-[80px] flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Emblem logo + single-line brand wordmark */}
         <button
           type="button"
           onClick={() => onSelectTab('home', 'top')}
-          className="inline-flex items-center gap-3 font-display text-[22px] sm:text-[26px] font-semibold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="inline-flex items-center gap-3 font-display text-[20px] sm:text-[24px] lg:text-[26px] font-semibold tracking-tight text-white whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           <img
             src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
             alt="Hyderabad Tours Club emblem"
-            className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover shrink-0"
+            className="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover shrink-0"
           />
           <span>Hyderabad Tours Club</span>
         </button>
@@ -38,7 +42,7 @@ export function Navbar({
         {/* Zone 2: Single-line tour nav tabs */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-[14px] font-medium"
+          className="hidden lg:flex items-center gap-6 text-[14px] font-medium"
         >
           <button
             type="button"
@@ -75,6 +79,13 @@ export function Navbar({
           >
             Private Tours
           </button>
+          <button
+            type="button"
+            onClick={() => onSelectTab('agent-login')}
+            className={linkClass(activeTab === 'agent-login')}
+          >
+            {agentLabel}
+          </button>
         </nav>
 
         {/* Zone 3: 1 primary booking action */}
@@ -89,10 +100,10 @@ export function Navbar({
         </div>
       </div>
 
-      {/* Mobile scrollable tab strip */}
+      {/* Mobile & tablet scrollable tab strip */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden border-t border-white/15 px-6 py-2.5 flex items-center gap-6 overflow-x-auto text-[13px] font-medium"
+        className="lg:hidden border-t border-white/15 px-6 py-2.5 flex items-center gap-6 overflow-x-auto text-[13px] font-medium"
       >
         <button
           type="button"
@@ -128,6 +139,13 @@ export function Navbar({
           className={linkClass(false)}
         >
           Private Tours
+        </button>
+        <button
+          type="button"
+          onClick={() => onSelectTab('agent-login')}
+          className={linkClass(activeTab === 'agent-login')}
+        >
+          {agentLabel}
         </button>
       </nav>
     </header>

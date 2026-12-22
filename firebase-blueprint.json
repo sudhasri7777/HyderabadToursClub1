@@ -1,0 +1,408 @@
+{
+  "entities": {
+    "AgentProfile": {
+      "title": "AgentProfile",
+      "description": "Private profile for a registered Hyderabad Tours Club partner agent containing contact PII and sponsor linkage.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the agent.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Agent display name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified agent email address (PII, restricted to owner and admin).",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "description": "Agent contact phone number (PII, restricted to owner and admin).",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[0-9+()\\-\\s]+$"
+        },
+        "city": {
+          "type": "string",
+          "description": "Agent home city.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique uppercase referral code owned by the agent.",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "sponsorCode": {
+          "type": "string",
+          "description": "Referral code of the direct upline sponsor, or empty string if joined directly.",
+          "maxLength": 16,
+          "pattern": "^([A-Z0-9]{6,16})?$"
+        },
+        "level1ParentId": {
+          "type": "string",
+          "description": "UID of direct sponsor (Level 2 earner on this agent's sales), or empty string.",
+          "maxLength": 128
+        },
+        "level2ParentId": {
+          "type": "string",
+          "description": "UID of grandparent sponsor (Level 3 earner on this agent's sales), or empty string.",
+          "maxLength": 128
+        },
+        "tier": {
+          "type": "string",
+          "description": "Partner rank tier.",
+          "enum": ["Partner", "Senior Partner", "Regional Lead"]
+        },
+        "status": {
+          "type": "string",
+          "description": "Agent account status.",
+          "enum": ["active", "suspended"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "phone",
+        "city",
+        "referralCode",
+        "sponsorCode",
+        "level1ParentId",
+        "level2ParentId",
+        "tier",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AgentDirectoryEntry": {
+      "title": "AgentDirectoryEntry",
+      "description": "Non-PII network card visible strictly to upline sponsors and admins for building the referral downline tree.",
+      "type": "object",
+      "properties": {
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "referralCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "level1ParentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "level2ParentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "level3ParentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["Partner", "Senior Partner", "Regional Lead"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "agentId",
+        "displayName",
+        "city",
+        "referralCode",
+        "level1ParentId",
+        "level2ParentId",
+        "level3ParentId",
+        "tier",
+        "createdAt"
+      ]
+    },
+    "ReferralCodeMap": {
+      "title": "ReferralCodeMap",
+      "description": "Non-PII lookup record mapping an exact referral code to its owning agent and upline chain.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "level1ParentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "level2ParentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "code",
+        "agentId",
+        "displayName",
+        "level1ParentId",
+        "level2ParentId",
+        "createdAt"
+      ]
+    },
+    "ReferralBooking": {
+      "title": "ReferralBooking",
+      "description": "Real tour booking attributed to an agent for compliant booking-based multi-tier commissions (L1 8%, L2 4%, L3 2%).",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "level1AgentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "level2AgentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "level3AgentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "tourId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "tourTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "customerLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "bookingRef": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "seats": {
+          "type": "integer"
+        },
+        "amountInr": {
+          "type": "integer"
+        },
+        "level1CommissionInr": {
+          "type": "integer"
+        },
+        "level2CommissionInr": {
+          "type": "integer"
+        },
+        "level3CommissionInr": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "verified", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "agentId",
+        "agentName",
+        "level1AgentId",
+        "level2AgentId",
+        "level3AgentId",
+        "tourId",
+        "tourTitle",
+        "customerLabel",
+        "bookingRef",
+        "seats",
+        "amountInr",
+        "level1CommissionInr",
+        "level2CommissionInr",
+        "level3CommissionInr",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PayoutRequest": {
+      "title": "PayoutRequest",
+      "description": "Withdrawal request submitted by an agent for verified booking-based commissions.",
+      "type": "object",
+      "properties": {
+        "payoutId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "amountInr": {
+          "type": "integer"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["upi", "bank_transfer"]
+        },
+        "destinationLabel": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["requested", "approved", "paid", "rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "payoutId",
+        "agentId",
+        "agentName",
+        "amountInr",
+        "method",
+        "destinationLabel",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document managed exclusively via Firebase console.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        }
+      },
+      "required": ["enabled"]
+    }
+  },
+  "firestore": {
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentProfile" },
+      "description": "Private agent profile documents containing contact PII; isolated to owner and admin."
+    },
+    "/agentDirectory/{agentId}": {
+      "schema": { "$ref": "#/entities/AgentDirectoryEntry" },
+      "description": "Non-PII agent network cards readable by upline sponsors (L1/L2/L3) and admins."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCodeMap" },
+      "description": "Exact-key referral code lookup table for verifying sponsor codes during onboarding."
+    },
+    "/referralBookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ReferralBooking" },
+      "description": "Tour bookings linked to agent referral chains for multi-tier booking commissions."
+    },
+    "/payoutRequests/{payoutId}": {
+      "schema": { "$ref": "#/entities/PayoutRequest" },
+      "description": "Agent payout requests against verified booking commissions."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Read-only admin role marker documents managed outside client SDKs."
+    }
+  }
+}

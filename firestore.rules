@@ -1,0 +1,393 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCode(code) {
+      return code is string && code.size() >= 6 && code.size() <= 16 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'sudhasri7777@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalUid(val) {
+      return val is string && val.size() <= 128 && (val == '' || val.matches('^[a-zA-Z0-9_\\-]+$'));
+    }
+
+    // ---- Blueprint Validation Helpers ----
+    function isValidAgentProfile(data, agentId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'phone', 'city',
+          'referralCode', 'sponsorCode', 'level1ParentId', 'level2ParentId',
+          'tier', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'phone', 'city',
+          'referralCode', 'sponsorCode', 'level1ParentId', 'level2ParentId',
+          'tier', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == agentId && isValidId(data.ownerId)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 24 && data.phone.matches('^[0-9+()\\-\\s]+$')
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 60
+        && isValidCode(data.referralCode)
+        && data.sponsorCode is string && data.sponsorCode.size() <= 16 && data.sponsorCode.matches('^([A-Z0-9]{6,16})?$')
+        && isOptionalUid(data.level1ParentId)
+        && isOptionalUid(data.level2ParentId)
+        && data.tier in ['Partner', 'Senior Partner', 'Regional Lead']
+        && data.status in ['active', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDirectoryEntry(data, agentId) {
+      return data.keys().hasAll([
+          'agentId', 'displayName', 'city', 'referralCode',
+          'level1ParentId', 'level2ParentId', 'level3ParentId',
+          'tier', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'agentId', 'displayName', 'city', 'referralCode',
+          'level1ParentId', 'level2ParentId', 'level3ParentId',
+          'tier', 'createdAt'
+        ])
+        && data.agentId is string && data.agentId == agentId && isValidId(data.agentId)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && data.city is string && data.city.size() >= 2 && data.city.size() <= 60
+        && isValidCode(data.referralCode)
+        && isOptionalUid(data.level1ParentId)
+        && isOptionalUid(data.level2ParentId)
+        && isOptionalUid(data.level3ParentId)
+        && data.tier in ['Partner', 'Senior Partner', 'Regional Lead']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReferralCodeMap(data, code) {
+      return data.keys().hasAll([
+          'code', 'agentId', 'displayName', 'level1ParentId', 'level2ParentId', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'agentId', 'displayName', 'level1ParentId', 'level2ParentId', 'createdAt'
+        ])
+        && data.code is string && data.code == code && isValidCode(data.code)
+        && data.agentId is string && isValidId(data.agentId)
+        && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
+        && isOptionalUid(data.level1ParentId)
+        && isOptionalUid(data.level2ParentId)
+        && data.createdAt is timestamp;
+    }
+
+    function expectedCommission(amountInr, pct) {
+      return int(math.round((amountInr * pct) / 100.0));
+    }
+
+    function isValidReferralBooking(data, bookingId) {
+      return data.keys().hasAll([
+          'bookingId', 'agentId', 'agentName',
+          'level1AgentId', 'level2AgentId', 'level3AgentId',
+          'tourId', 'tourTitle', 'customerLabel', 'bookingRef',
+          'seats', 'amountInr',
+          'level1CommissionInr', 'level2CommissionInr', 'level3CommissionInr',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'bookingId', 'agentId', 'agentName',
+          'level1AgentId', 'level2AgentId', 'level3AgentId',
+          'tourId', 'tourTitle', 'customerLabel', 'bookingRef',
+          'seats', 'amountInr',
+          'level1CommissionInr', 'level2CommissionInr', 'level3CommissionInr',
+          'status', 'createdAt', 'updatedAt'
+        ])
+        && data.bookingId is string && data.bookingId == bookingId && isValidId(data.bookingId)
+        && data.agentId is string && isValidId(data.agentId)
+        && data.agentName is string && data.agentName.size() >= 2 && data.agentName.size() <= 80
+        && data.level1AgentId is string && data.level1AgentId == data.agentId
+        && isOptionalUid(data.level2AgentId)
+        && isOptionalUid(data.level3AgentId)
+        && data.tourId is string && data.tourId.size() >= 2 && data.tourId.size() <= 80
+        && data.tourTitle is string && data.tourTitle.size() >= 2 && data.tourTitle.size() <= 120
+        && data.customerLabel is string && data.customerLabel.size() >= 2 && data.customerLabel.size() <= 80
+        && data.bookingRef is string && data.bookingRef.size() >= 4 && data.bookingRef.size() <= 32 && data.bookingRef.matches('^[A-Z0-9\\-]+$')
+        && data.seats is int && data.seats >= 1 && data.seats <= 20
+        && data.amountInr is int && data.amountInr >= 500 && data.amountInr <= 5000000
+        && data.level1CommissionInr is int && data.level1CommissionInr == expectedCommission(data.amountInr, 8)
+        && data.level2CommissionInr is int && data.level2CommissionInr == (data.level2AgentId == '' ? 0 : expectedCommission(data.amountInr, 4))
+        && data.level3CommissionInr is int && data.level3CommissionInr == (data.level3AgentId == '' ? 0 : expectedCommission(data.amountInr, 2))
+        && data.status in ['pending', 'verified', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPayoutRequest(data, payoutId) {
+      return data.keys().hasAll([
+          'payoutId', 'agentId', 'agentName', 'amountInr',
+          'method', 'destinationLabel', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'payoutId', 'agentId', 'agentName', 'amountInr',
+          'method', 'destinationLabel', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.payoutId is string && data.payoutId == payoutId && isValidId(data.payoutId)
+        && data.agentId is string && isValidId(data.agentId)
+        && data.agentName is string && data.agentName.size() >= 2 && data.agentName.size() <= 80
+        && data.amountInr is int && data.amountInr >= 500 && data.amountInr <= 2000000
+        && data.method in ['upi', 'bank_transfer']
+        && data.destinationLabel is string && data.destinationLabel.size() >= 4 && data.destinationLabel.size() <= 80
+        && data.status in ['requested', 'approved', 'paid', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- /admins/{uid} (Trusted Admin Allowlist) ----
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // ---- /agents/{agentId} (Private Agent Profile & PII) ----
+    match /agents/{agentId} {
+      allow get: if isSignedIn() && isValidId(agentId) && (isOwner(agentId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isEmailVerified()
+        && isValidId(agentId)
+        && isOwner(agentId)
+        && isValidAgentProfile(incoming(), agentId)
+        && incoming().email == request.auth.token.email
+        && incoming().tier == 'Partner'
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          incoming().sponsorCode == ''
+            ? (incoming().level1ParentId == '' && incoming().level2ParentId == '')
+            : (
+              exists(/databases/$(database)/documents/referralCodes/$(incoming().sponsorCode))
+              && get(/databases/$(database)/documents/referralCodes/$(incoming().sponsorCode)).data.agentId != agentId
+              && incoming().level1ParentId == get(/databases/$(database)/documents/referralCodes/$(incoming().sponsorCode)).data.agentId
+              && incoming().level2ParentId == get(/databases/$(database)/documents/referralCodes/$(incoming().sponsorCode)).data.level1ParentId
+            )
+        )
+        && existsAfter(/databases/$(database)/documents/agentDirectory/$(agentId))
+        && existsAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode));
+
+      allow update: if isEmailVerified()
+        && isValidId(agentId)
+        && isValidAgentProfile(incoming(), agentId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().referralCode == existing().referralCode
+        && incoming().sponsorCode == existing().sponsorCode
+        && incoming().level1ParentId == existing().level1ParentId
+        && incoming().level2ParentId == existing().level2ParentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'status', 'updatedAt'])) ||
+          (isOwner(agentId) && incoming().email == existing().email && incoming().tier == existing().tier && incoming().status == existing().status
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // ---- /agentDirectory/{agentId} (Non-PII Network Tree Cards) ----
+    match /agentDirectory/{agentId} {
+      allow get: if isSignedIn() && isValidId(agentId) && (
+        isOwner(agentId)
+        || isAdmin()
+        || existing().level1ParentId == request.auth.uid
+        || existing().level2ParentId == request.auth.uid
+        || existing().level3ParentId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin()
+        || resource.data.level1ParentId == request.auth.uid
+        || resource.data.level2ParentId == request.auth.uid
+        || resource.data.level3ParentId == request.auth.uid
+      );
+
+      allow create: if isEmailVerified()
+        && isValidId(agentId)
+        && isOwner(agentId)
+        && isValidDirectoryEntry(incoming(), agentId)
+        && incoming().tier == 'Partner'
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/agents/$(agentId))
+        && incoming().referralCode == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.referralCode
+        && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.level1ParentId
+        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.level2ParentId
+        && (
+          incoming().level2ParentId == ''
+            ? incoming().level3ParentId == ''
+            : incoming().level3ParentId == get(/databases/$(database)/documents/agentDirectory/$(incoming().level2ParentId)).data.level1ParentId
+        );
+
+      allow update: if isEmailVerified()
+        && isValidId(agentId)
+        && isValidDirectoryEntry(incoming(), agentId)
+        && incoming().agentId == existing().agentId
+        && incoming().referralCode == existing().referralCode
+        && incoming().level1ParentId == existing().level1ParentId
+        && incoming().level2ParentId == existing().level2ParentId
+        && incoming().level3ParentId == existing().level3ParentId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'displayName', 'city'])) ||
+          (isOwner(agentId) && incoming().tier == existing().tier
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city']))
+        );
+
+      allow delete: if false;
+    }
+
+    // ---- /referralCodes/{code} (Exact Code Lookup Only) ----
+    match /referralCodes/{code} {
+      allow get: if isSignedIn() && isValidCode(code);
+      allow list: if false;
+
+      allow create: if isEmailVerified()
+        && isValidCode(code)
+        && isValidReferralCodeMap(incoming(), code)
+        && incoming().agentId == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/agents/$(request.auth.uid))
+        && incoming().code == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.referralCode
+        && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level1ParentId
+        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level2ParentId;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // ---- /referralBookings/{bookingId} (Booking-Based Commissions) ----
+    match /referralBookings/{bookingId} {
+      allow get: if isSignedIn() && isValidId(bookingId) && (
+        isAdmin()
+        || existing().agentId == request.auth.uid
+        || existing().level2AgentId == request.auth.uid
+        || existing().level3AgentId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin()
+        || resource.data.agentId == request.auth.uid
+        || resource.data.level2AgentId == request.auth.uid
+        || resource.data.level3AgentId == request.auth.uid
+      );
+
+      allow create: if isEmailVerified()
+        && isValidId(bookingId)
+        && isValidReferralBooking(incoming(), bookingId)
+        && incoming().agentId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/agentDirectory/$(request.auth.uid))
+        && incoming().level2AgentId == get(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.level1ParentId
+        && incoming().level3AgentId == get(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.level2ParentId;
+
+      allow update: if isEmailVerified()
+        && isValidId(bookingId)
+        && isValidReferralBooking(incoming(), bookingId)
+        && incoming().bookingId == existing().bookingId
+        && incoming().agentId == existing().agentId
+        && incoming().agentName == existing().agentName
+        && incoming().level1AgentId == existing().level1AgentId
+        && incoming().level2AgentId == existing().level2AgentId
+        && incoming().level3AgentId == existing().level3AgentId
+        && incoming().tourId == existing().tourId
+        && incoming().tourTitle == existing().tourTitle
+        && incoming().customerLabel == existing().customerLabel
+        && incoming().bookingRef == existing().bookingRef
+        && incoming().seats == existing().seats
+        && incoming().amountInr == existing().amountInr
+        && incoming().level1CommissionInr == existing().level1CommissionInr
+        && incoming().level2CommissionInr == existing().level2CommissionInr
+        && incoming().level3CommissionInr == existing().level3CommissionInr
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().status in ['pending', 'verified', 'cancelled']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          (isOwner(existing().agentId)
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+
+      allow delete: if false;
+    }
+
+    // ---- /payoutRequests/{payoutId} (Verified Commission Withdrawals) ----
+    match /payoutRequests/{payoutId} {
+      allow get: if isSignedIn() && isValidId(payoutId) && (
+        isAdmin() || existing().agentId == request.auth.uid
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin() || resource.data.agentId == request.auth.uid
+      );
+
+      allow create: if isEmailVerified()
+        && isValidId(payoutId)
+        && isValidPayoutRequest(incoming(), payoutId)
+        && incoming().agentId == request.auth.uid
+        && incoming().status == 'requested'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/agents/$(request.auth.uid));
+
+      allow update: if isEmailVerified()
+        && isValidId(payoutId)
+        && isValidPayoutRequest(incoming(), payoutId)
+        && isAdmin()
+        && !(existing().status in ['paid', 'rejected'])
+        && incoming().payoutId == existing().payoutId
+        && incoming().agentId == existing().agentId
+        && incoming().agentName == existing().agentName
+        && incoming().amountInr == existing().amountInr
+        && incoming().method == existing().method
+        && incoming().destinationLabel == existing().destinationLabel
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

@@ -5,17 +5,27 @@ import { HeroSection } from './components/HeroSection';
 import { ToursSection, TourSortOrder } from './components/ToursSection';
 import { AllToursView } from './components/AllToursView';
 import { GalleryView } from './components/GalleryView';
+import { AgentPortalView } from './components/AgentPortalView';
 import { GuidesSection } from './components/GuidesSection';
 import { InquirySection } from './components/InquirySection';
 import { Footer } from './components/Footer';
 import { TourDetailModal } from './components/TourDetailModal';
 import { BookingDrawer, CartBookingItem } from './components/BookingDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { useAuth } from './contexts/AuthContext';
 
 const CART_STORAGE_KEY = 'htc_tour_cart_v1';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState<AppTab>(() => {
+    try {
+      const hasRef = new URLSearchParams(window.location.search).has('ref');
+      return hasRef ? 'agent-login' : 'home';
+    } catch {
+      return 'home';
+    }
+  });
   const [selectedCategory, setSelectedCategory] = useState<TourCategory>('All Tours');
   const [selectedFormat, setSelectedFormat] = useState<TourFormat>('All Durations');
   const [selectedGuests, setSelectedGuests] = useState<number>(2);
@@ -152,7 +162,7 @@ export default function App() {
 
   const handleSelectTab = (tab: AppTab, sectionId?: string) => {
     setActiveTab(tab);
-    if (tab === 'all-tours' || tab === 'gallery') {
+    if (tab === 'all-tours' || tab === 'gallery' || tab === 'agent-login') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -172,6 +182,7 @@ export default function App() {
       <Navbar
         activeTab={activeTab}
         bookingCount={totalSeatsInCart}
+        isAgentSignedIn={Boolean(user)}
         onSelectTab={handleSelectTab}
         onOpenBookings={() => setIsCartOpen(true)}
       />
@@ -190,6 +201,8 @@ export default function App() {
             onSelectTour={setActiveTour}
             onBackToHome={() => handleSelectTab('home', 'top')}
           />
+        ) : activeTab === 'agent-login' ? (
+          <AgentPortalView onBackToHome={() => handleSelectTab('home', 'top')} />
         ) : (
           <>
             <HeroSection
