@@ -4,7 +4,7 @@ import { Navbar, AppTab } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ToursSection, TourSortOrder } from './components/ToursSection';
 import { AllToursView } from './components/AllToursView';
-import { DriveWorkspaceView } from './components/DriveWorkspaceView';
+import { GalleryView } from './components/GalleryView';
 import { GuidesSection } from './components/GuidesSection';
 import { InquirySection } from './components/InquirySection';
 import { Footer } from './components/Footer';
@@ -152,7 +152,7 @@ export default function App() {
 
   const handleSelectTab = (tab: AppTab, sectionId?: string) => {
     setActiveTab(tab);
-    if (tab === 'all-tours' || tab === 'drive') {
+    if (tab === 'all-tours' || tab === 'gallery') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -185,8 +185,9 @@ export default function App() {
             onBackToHome={() => handleSelectTab('home', 'top')}
             onGoToPrivateInquiry={() => handleSelectTab('home', 'group-inquiry')}
           />
-        ) : activeTab === 'drive' ? (
-          <DriveWorkspaceView
+        ) : activeTab === 'gallery' ? (
+          <GalleryView
+            onSelectTour={setActiveTour}
             onBackToHome={() => handleSelectTab('home', 'top')}
           />
         ) : (

@@ -28,6 +28,9 @@ export function Footer({ onSelectTab }: FooterProps) {
           <button type="button" onClick={() => onSelectTab('all-tours')} className="hover:text-slate-900 transition-colors cursor-pointer">
             All Tours
           </button>
+          <button type="button" onClick={() => onSelectTab('gallery')} className="hover:text-slate-900 transition-colors cursor-pointer">
+            Gallery
+          </button>
           <button type="button" onClick={() => onSelectTab('home', 'guides')} className="hover:text-slate-900 transition-colors cursor-pointer">
             Our Guides
           </button>
@@ -36,9 +39,6 @@ export function Footer({ onSelectTab }: FooterProps) {
           </button>
           <button type="button" onClick={() => onSelectTab('home', 'group-inquiry')} className="hover:text-slate-900 transition-colors cursor-pointer">
             Private Tours
-          </button>
-          <button type="button" onClick={() => onSelectTab('drive')} className="hover:text-slate-900 transition-colors cursor-pointer">
-            Google Drive
           </button>
         </nav>
 

@@ -1,4 +1,4 @@
-export type AppTab = 'home' | 'all-tours' | 'drive';
+export type AppTab = 'home' | 'all-tours' | 'gallery';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -51,6 +51,13 @@ export function Navbar({
           </button>
           <button
             type="button"
+            onClick={() => onSelectTab('gallery')}
+            className={linkClass(activeTab === 'gallery')}
+          >
+            Gallery
+          </button>
+          <button
+            type="button"
             onClick={() => onSelectTab('home', 'guides')}
             className={linkClass(false)}
           >
@@ -62,13 +69,6 @@ export function Navbar({
             className={linkClass(false)}
           >
             Private Tours
-          </button>
-          <button
-            type="button"
-            onClick={() => onSelectTab('drive')}
-            className={linkClass(activeTab === 'drive')}
-          >
-            Google Drive
           </button>
         </nav>
 
@@ -105,6 +105,13 @@ export function Navbar({
         </button>
         <button
           type="button"
+          onClick={() => onSelectTab('gallery')}
+          className={linkClass(activeTab === 'gallery')}
+        >
+          Gallery
+        </button>
+        <button
+          type="button"
           onClick={() => onSelectTab('home', 'guides')}
           className={linkClass(false)}
         >
@@ -116,13 +123,6 @@ export function Navbar({
           className={linkClass(false)}
         >
           Private Tours
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectTab('drive')}
-          className={linkClass(activeTab === 'drive')}
-        >
-          Google Drive
         </button>
       </nav>
     </header>

@@ -482,7 +482,7 @@ export const TOURS: Tour[] = [
       { id: 'mp-mar-12', dateLabel: 'Mar 12 – Mar 17, 2027 (5N/6D)', spotsLeft: 4 },
       { id: 'mp-nov-26', dateLabel: 'Nov 26 – Dec 01, 2027 (5N/6D)', spotsLeft: 6 },
     ],
-    image: 'art:madhya-pradesh',
+    image: '/src/assets/images/madhya_pradesh_khajuraho_orchha_1797949291974.jpg',
     imageAlt: 'Sandstone Khajuraho and Orchha temple spires rising beside the Betwa River and sal forests in Madhya Pradesh',
     overview:
       'Discover the heart of India over 5 nights and 6 days—pairing the quiet riverside chhatris of Orchha and the 10th-century sandstone sculptures of UNESCO Khajuraho with dawn and dusk open-gypsy wildlife safaris in Bandhavgarh National Park.',
@@ -689,7 +689,7 @@ export const TOURS: Tour[] = [
       { id: 'coastal-feb-16', dateLabel: 'Feb 16 – Feb 20, 2027 (4N/5D)', spotsLeft: 5 },
       { id: 'coastal-nov-08', dateLabel: 'Nov 08 – Nov 12, 2027 (4N/5D)', spotsLeft: 6 },
     ],
-    image: 'art:coastal-konkan',
+    image: '/src/assets/images/konkan_gokarna_coastal_cliff_1797949292473.jpg',
     imageAlt: 'Red laterite Konkan sea fort and lighthouse overlooking crescent Arabian Sea beaches in Gokarna and Tarkarli',
     overview:
       'Trace India’s dramatic western shoreline over 4 nights and 5 days—from the island bastion of Sindhudurg and clear waters of Tarkarli down the Karwar cliffs to Gokarna’s quiet Om Beach, Half Moon Cove, and Yana limestone monoliths.',
@@ -914,7 +914,7 @@ export const TOURS: Tour[] = [
       { id: 'assam-mar-21', dateLabel: 'Mar 21 – Mar 25, 2027 (4N/5D)', spotsLeft: 4 },
       { id: 'assam-nov-15', dateLabel: 'Nov 15 – Nov 19, 2027 (4N/5D)', spotsLeft: 6 },
     ],
-    image: 'art:assam',
+    image: '/src/assets/images/assam_kaziranga_brahmaputra_1797949293436.jpg',
     imageAlt: 'Golden sunset over the Brahmaputra River, Assam tea gardens, and Kaziranga tall grassland wildlife sanctuary',
     overview:
       'Explore the lush Brahmaputra Valley over 4 nights and 5 days—tracking greater one-horned rhinoceroses and wild water buffalo across Kaziranga National Park, crossing the mighty Brahmaputra by ferry to Majuli River Island’s mask-making monasteries, and walking heritage Jorhat tea bungalows.',
@@ -985,7 +985,7 @@ export const TOURS: Tour[] = [
       { id: 'wb-feb-14', dateLabel: 'Feb 14 – Feb 18, 2027 (4N/5D)', spotsLeft: 5 },
       { id: 'wb-dec-04', dateLabel: 'Dec 04 – Dec 08, 2027 (4N/5D)', spotsLeft: 6 },
     ],
-    image: 'art:west-bengal',
+    image: '/src/assets/images/west_bengal_sundarbans_delta_1797949294774.jpg',
     imageAlt: 'Wooden riverboat gliding through emerald mangrove islands in the Sundarbans delta and historic Kolkata skyline',
     overview:
       'Discover the cultural soul and tidal wilderness of West Bengal over 4 nights and 5 days—walking Kolkata’s literary North quarters, Kumartuli artisan studios, and Victoria Memorial before cruising the emerald creeks of the UNESCO Sundarbans mangrove delta.',
