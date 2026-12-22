@@ -46,35 +46,64 @@ export function HeroSection({
   return (
     <section id="top" className="pt-10 pb-14 lg:pt-14 lg:pb-20 border-b border-white/15">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
-        {/* Full-Width Scrolling Image Marquee */}
-        <div className="relative h-[320px] sm:h-[400px] lg:h-[440px] rounded-2xl overflow-hidden">
-          <div className="flex h-full w-max animate-hero-marquee">
-            {[...TOURS, ...TOURS].map((tour, idx) => (
-              <div
-                key={`${tour.id}-${idx}`}
-                aria-hidden={idx >= TOURS.length}
-                className="relative h-full w-[280px] sm:w-[360px] lg:w-[420px] shrink-0 pr-3"
-              >
-                <div className="relative w-full h-full overflow-hidden rounded-2xl bg-[#052059] border border-white/20">
-                  <ResilientImage
-                    src={tour.image}
-                    alt={tour.imageAlt}
-                    title={tour.title}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <p className="text-[12px] font-medium text-white/85 mb-0.5">
-                      {tour.city}, {tour.country}
-                    </p>
-                    <p className="font-display text-[20px] font-medium text-white leading-snug line-clamp-1">
-                      {tour.title}
-                    </p>
+        {/* Full-Width Train-Window Scrolling Image Marquee */}
+        <div className="relative rounded-[28px] bg-[#041A47] border-2 border-amber-300/65 shadow-[0_18px_48px_rgba(2,12,38,0.65),inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(255,255,255,0.12)] p-3 sm:p-4 lg:p-5 overflow-hidden">
+          {/* Top & Bottom Carriage Trim Stripes */}
+          <div className="h-[3px] w-full rounded-full bg-gradient-to-r from-amber-300/30 via-amber-300/80 to-amber-300/30 mb-3 sm:mb-4 pointer-events-none" />
+
+          <div className="relative h-[300px] sm:h-[380px] lg:h-[420px] overflow-hidden rounded-[22px]">
+            <div className="flex h-full w-max animate-hero-marquee">
+              {[...TOURS, ...TOURS].map((tour, idx) => (
+                <div
+                  key={`${tour.id}-${idx}`}
+                  aria-hidden={idx >= TOURS.length}
+                  className="relative h-full w-[290px] sm:w-[370px] lg:w-[430px] shrink-0 pr-4 sm:pr-5"
+                >
+                  {/* Outer Metallic Train Window Bezel */}
+                  <div className="relative w-full h-full rounded-[30px] sm:rounded-[34px] p-[5px] sm:p-[6px] bg-gradient-to-b from-slate-200/85 via-blue-100/55 to-slate-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_22px_rgba(2,12,38,0.6)]">
+                    {/* Inner Dark Rubber Window Gasket */}
+                    <div className="relative w-full h-full rounded-[25px] sm:rounded-[28px] overflow-hidden bg-[#031233] border-[6px] sm:border-[8px] border-[#071530] shadow-[inset_0_6px_18px_rgba(0,0,0,0.65)]">
+                      <ResilientImage
+                        src={tour.image}
+                        alt={tour.imageAlt}
+                        title={tour.title}
+                        className="w-full h-full object-cover"
+                      />
+
+                      {/* Classic Upper Vent / Transom Divider Line */}
+                      <div className="absolute inset-x-0 top-[15%] h-[5px] bg-gradient-to-b from-[#071530]/85 via-slate-300/55 to-[#071530]/85 border-y border-black/40 pointer-events-none" />
+
+                      {/* Subtle Train Glass Reflection Sheen */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/16 via-transparent to-black/15 pointer-events-none" />
+                      <div className="absolute -inset-y-6 left-6 w-16 rotate-12 bg-gradient-to-r from-transparent via-white/12 to-transparent pointer-events-none" />
+
+                      {/* Bottom Caption Gradient & Text */}
+                      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
+                      <div className="absolute bottom-4 left-5 right-5 sm:bottom-5 sm:left-6 sm:right-6">
+                        <p className="text-[12px] font-medium text-white/90 mb-0.5">
+                          {tour.city}, {tour.country}
+                        </p>
+                        <p className="font-display text-[20px] font-medium text-white leading-snug line-clamp-1">
+                          {tour.title}
+                        </p>
+                      </div>
+
+                      {/* Inner Window Shadow Frame */}
+                      <div className="absolute inset-0 rounded-[19px] sm:rounded-[20px] shadow-[inset_0_0_24px_rgba(0,0,0,0.45)] pointer-events-none" />
+                    </div>
+
+                    {/* Subtle Corner Rivets on Window Frame */}
+                    <span aria-hidden="true" className="absolute top-2.5 left-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
+                    <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
+                    <span aria-hidden="true" className="absolute bottom-2.5 left-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
+                    <span aria-hidden="true" className="absolute bottom-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
+
+          <div className="h-[3px] w-full rounded-full bg-gradient-to-r from-amber-300/30 via-amber-300/80 to-amber-300/30 mt-3 sm:mt-4 pointer-events-none" />
         </div>
 
         {/* Action Row Directly Below Scrolling Images */}
