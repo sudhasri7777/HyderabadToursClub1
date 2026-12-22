@@ -65,23 +65,23 @@ export function AllToursView({
     <section className="py-12 lg:py-16">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
         {/* Header Row */}
-        <div className="pb-8 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="pb-8 border-b border-white/15 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0F766E] hover:text-[#0D625B] mb-4 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-blue-200 hover:text-white mb-4 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Overview</span>
             </button>
-            <p className="text-[13px] font-medium text-[#0F766E] mb-2">
+            <p className="text-[13px] font-medium text-blue-200 mb-2">
               Complete India &amp; Worldwide Directory · {TOURS.length} Guided Tours
             </p>
-            <h1 className="font-display text-[36px] lg:text-[48px] font-medium text-slate-900 tracking-tight leading-[1.08] text-balance">
+            <h1 className="font-display text-[36px] lg:text-[48px] font-medium text-white tracking-tight leading-[1.08] text-balance">
               All Available Tours
             </h1>
-            <p className="text-[15px] leading-[1.6] text-slate-600 mt-3">
+            <p className="text-[15px] leading-[1.6] text-blue-100 mt-3">
               Browse every scheduled India circuit and worldwide small-group departure with destination photography, day-by-day itineraries, and transparent Rs. per-person rates.
             </p>
           </div>
@@ -89,21 +89,21 @@ export function AllToursView({
           <div className="flex flex-col sm:flex-row sm:items-center gap-3 self-start lg:self-end w-full lg:w-auto">
             {/* Search Box */}
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-blue-200 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search country, city, tour..."
                 aria-label="Search India and worldwide tours"
-                className="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-lg text-[13.5px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F766E]"
+                className="w-full h-10 pl-9 pr-8 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Clear tour search"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200 hover:text-white cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -117,7 +117,7 @@ export function AllToursView({
           <div
             role="tablist"
             aria-label="Filter tours by region"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl w-fit"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit"
           >
             {REGION_FILTERS.map((item) => {
               const active = selectedRegion === item.id;
@@ -135,10 +135,10 @@ export function AllToursView({
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedRegion(item.id)}
-                  className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                  className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#1D4ED8] text-white shadow-xs'
+                      : 'text-blue-100 hover:text-white'
                   }`}
                 >
                   {item.label} ({count})
@@ -147,18 +147,18 @@ export function AllToursView({
             })}
           </div>
 
-          <p className="text-[13px] text-slate-500 tabular-nums">
+          <p className="text-[13px] text-blue-200 tabular-nums">
             Showing {matchingTours.length} {matchingTours.length === 1 ? 'tour' : 'tours'}
           </p>
         </div>
 
         {/* Empty Search State */}
         {matchingTours.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-            <h2 className="font-display text-[26px] font-medium text-slate-900 mb-2">
+          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+            <h2 className="font-display text-[26px] font-medium text-white mb-2">
               No matching India or worldwide tours found
             </h2>
-            <p className="text-[15px] text-slate-600 max-w-md mx-auto mb-6">
+            <p className="text-[15px] text-blue-100 max-w-md mx-auto mb-6">
               Clear your search filter to view all {TOURS.length} scheduled departures, or request a custom private group itinerary.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
@@ -168,14 +168,14 @@ export function AllToursView({
                   setSelectedRegion('All Regions');
                   setSearchQuery('');
                 }}
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 Show All {TOURS.length} Tours
               </button>
               <button
                 type="button"
                 onClick={onGoToPrivateInquiry}
-                className="px-5 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-800 text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#052059] border border-white/25 hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 Request Private Tour
               </button>
@@ -186,16 +186,16 @@ export function AllToursView({
             {/* India Tours Section */}
             {indiaTours.length > 0 && (
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 pb-3 border-b border-slate-200/80">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 pb-3 border-b border-white/15">
                   <div>
-                    <h2 className="font-display text-[28px] lg:text-[32px] font-medium text-slate-900 tracking-tight">
+                    <h2 className="font-display text-[28px] lg:text-[32px] font-medium text-white tracking-tight">
                       India Tours
                     </h2>
-                    <p className="text-[14px] text-slate-600 mt-0.5">
+                    <p className="text-[14px] text-blue-100 mt-0.5">
                       Kerala, Kashmir, Gujarat, Rajasthan, Goa, Karnataka, Tamil Nadu, Varanasi, Madhya Pradesh, Assam, West Bengal &amp; Coastal India
                     </p>
                   </div>
-                  <span className="text-[13px] font-medium text-[#0F766E] tabular-nums shrink-0">
+                  <span className="text-[13px] font-medium text-blue-200 tabular-nums shrink-0">
                     {indiaTours.length} {indiaTours.length === 1 ? 'Itinerary' : 'Itineraries'}
                   </span>
                 </div>
@@ -217,16 +217,16 @@ export function AllToursView({
             {/* Worldwide Tours Section */}
             {worldwideTours.length > 0 && (
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 pb-3 border-b border-slate-200/80">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-6 pb-3 border-b border-white/15">
                   <div>
-                    <h2 className="font-display text-[28px] lg:text-[32px] font-medium text-slate-900 tracking-tight">
+                    <h2 className="font-display text-[28px] lg:text-[32px] font-medium text-white tracking-tight">
                       Worldwide Tours
                     </h2>
-                    <p className="text-[14px] text-slate-600 mt-0.5">
+                    <p className="text-[14px] text-blue-100 mt-0.5">
                       Bali, Sri Lanka, Kyoto, Italian Dolomites, Norway Fjords &amp; Lofoten, Greece &amp; Atacama Desert
                     </p>
                   </div>
-                  <span className="text-[13px] font-medium text-[#0F766E] tabular-nums shrink-0">
+                  <span className="text-[13px] font-medium text-blue-200 tabular-nums shrink-0">
                     {worldwideTours.length} {worldwideTours.length === 1 ? 'Itinerary' : 'Itineraries'}
                   </span>
                 </div>

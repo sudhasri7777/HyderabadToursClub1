@@ -46,10 +46,10 @@ export function ToursSection({
         {/* Section Header + Sort */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
           <div>
-            <p className="text-[13px] font-medium text-[#0F766E] mb-2">
+            <p className="text-[13px] font-medium text-blue-200 mb-2">
               2027 Guided Tour Schedule
             </p>
-            <h2 className="font-display text-[32px] lg:text-[42px] font-medium text-slate-900 tracking-tight leading-[1.1] text-balance">
+            <h2 className="font-display text-[32px] lg:text-[42px] font-medium text-white tracking-tight leading-[1.1] text-balance">
               Small-group day tours and multi-day treks
             </h2>
           </div>
@@ -59,7 +59,7 @@ export function ToursSection({
             <div
               role="group"
               aria-label="Filter by tour duration"
-              className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
+              className="flex items-center gap-1 p-1 bg-[#052059] border border-white/15 rounded-lg"
             >
               {FORMAT_TABS.map((format) => {
                 const active = selectedFormat === format;
@@ -70,8 +70,8 @@ export function ToursSection({
                     onClick={() => onFormatChange(format)}
                     className={`px-3 py-1.5 text-[12.5px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-white text-slate-900 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#1D4ED8] text-white shadow-xs'
+                        : 'text-blue-100 hover:text-white'
                     }`}
                   >
                     {format}
@@ -81,18 +81,18 @@ export function ToursSection({
             </div>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="sort-tours" className="text-[13px] font-medium text-slate-500 whitespace-nowrap">
+              <label htmlFor="sort-tours" className="text-[13px] font-medium text-blue-100 whitespace-nowrap">
                 Sort
               </label>
               <select
                 id="sort-tours"
                 value={sortOrder}
                 onChange={(e) => onSortChange(e.target.value as TourSortOrder)}
-                className="h-9 px-3 bg-white border border-slate-200 rounded-lg text-[13px] font-medium text-slate-800 focus:outline-none focus:border-[#0F766E]"
+                className="h-9 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white"
               >
-                <option value="featured">Recommended</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
+                <option value="featured" className="bg-[#052059] text-white">Recommended</option>
+                <option value="price-asc" className="bg-[#052059] text-white">Price: Low to High</option>
+                <option value="price-desc" className="bg-[#052059] text-white">Price: High to Low</option>
               </select>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function ToursSection({
         <div
           role="tablist"
           aria-label="Filter tours by category"
-          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl w-fit mb-10"
+          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit mb-10"
         >
           {CATEGORY_TABS.map((category) => {
             const active = selectedCategory === category;
@@ -113,10 +113,10 @@ export function ToursSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onCategoryChange(category)}
-                className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#1D4ED8] text-white shadow-xs'
+                    : 'text-blue-100 hover:text-white'
                 }`}
               >
                 {category}
@@ -127,24 +127,24 @@ export function ToursSection({
 
         {/* Empty State or 3-Column Uniform Tour Grid */}
         {tours.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-            <h3 className="font-display text-[26px] font-medium text-slate-900 mb-2">
+          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+            <h3 className="font-display text-[26px] font-medium text-white mb-2">
               No scheduled tours match your seat or category filters
             </h3>
-            <p className="text-[15px] text-slate-600 max-w-md mx-auto mb-6">
+            <p className="text-[15px] text-blue-100 max-w-md mx-auto mb-6">
               Reset filters to browse all available departures, or request a private guided tour for your exact party size.
             </p>
             <div className="flex items-center justify-center gap-4">
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 Show All Tours
               </button>
               <a
                 href="#group-inquiry"
-                className="px-5 py-2.5 border border-slate-200 hover:border-slate-300 text-slate-800 text-[13px] font-semibold rounded-lg transition-colors"
+                className="px-5 py-2.5 border border-white/25 hover:border-white/50 text-white text-[13px] font-semibold rounded-lg transition-colors"
               >
                 Request Private Tour
               </a>

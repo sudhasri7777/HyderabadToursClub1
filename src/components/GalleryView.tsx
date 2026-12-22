@@ -104,23 +104,23 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
     <section className="py-12 lg:py-16">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
         {/* Header */}
-        <div className="pb-8 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="pb-8 border-b border-white/15 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0F766E] hover:text-[#0D625B] mb-4 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-blue-200 hover:text-white mb-4 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Overview</span>
             </button>
-            <p className="text-[13px] font-medium text-[#0F766E] mb-2 tabular-nums">
+            <p className="text-[13px] font-medium text-blue-200 mb-2 tabular-nums">
               Destination Gallery · {TOURS.length} Tours Across India &amp; Worldwide
             </p>
-            <h1 className="font-display text-[36px] lg:text-[48px] font-medium text-slate-900 tracking-tight leading-[1.08] text-balance">
+            <h1 className="font-display text-[36px] lg:text-[48px] font-medium text-white tracking-tight leading-[1.08] text-balance">
               Tour Photo Gallery
             </h1>
-            <p className="text-[15px] leading-[1.6] text-slate-600 mt-3">
+            <p className="text-[15px] leading-[1.6] text-blue-100 mt-3">
               Explore every destination we guide across India and around the world. Click any photograph to view full size or jump directly to its day-by-day itinerary.
             </p>
           </div>
@@ -131,7 +131,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           <div
             role="tablist"
             aria-label="Filter gallery photos by region"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100 rounded-xl w-fit"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit"
           >
             {REGION_TABS.map((tab) => {
               const active = selectedRegion === tab.id;
@@ -149,10 +149,10 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedRegion(tab.id)}
-                  className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E] ${
+                  className={`px-4 py-2 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#1D4ED8] text-white shadow-xs'
+                      : 'text-blue-100 hover:text-white'
                   }`}
                 >
                   {tab.label} ({count})
@@ -164,7 +164,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           <div className="flex items-center gap-3">
             <label
               htmlFor="gallery-category"
-              className="text-[13px] font-medium text-slate-500 whitespace-nowrap"
+              className="text-[13px] font-medium text-blue-200 whitespace-nowrap"
             >
               Theme
             </label>
@@ -172,15 +172,15 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
               id="gallery-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value as TourCategory)}
-              className="h-10 px-3.5 bg-white border border-slate-200 rounded-lg text-[13px] font-medium text-slate-800 focus:outline-none focus:border-[#0F766E]"
+              className="h-10 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white/60"
             >
               {CATEGORY_OPTIONS.map((category) => (
-                <option key={category} value={category}>
+                <option key={category} value={category} className="bg-[#052059] text-white">
                   {category}
                 </option>
               ))}
             </select>
-            <span className="text-[13px] text-slate-500 tabular-nums whitespace-nowrap hidden md:inline">
+            <span className="text-[13px] text-blue-200 tabular-nums whitespace-nowrap hidden md:inline">
               {visibleTours.length} {visibleTours.length === 1 ? 'photo' : 'photos'}
             </span>
           </div>
@@ -188,11 +188,11 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
 
         {/* Empty Filter State */}
         {visibleTours.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
-            <h2 className="font-display text-[26px] font-medium text-slate-900 mb-2">
+          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+            <h2 className="font-display text-[26px] font-medium text-white mb-2">
               No gallery photos match these filters
             </h2>
-            <p className="text-[15px] text-slate-600 max-w-md mx-auto mb-6">
+            <p className="text-[15px] text-blue-100 max-w-md mx-auto mb-6">
               Reset the region or theme filter to browse all {TOURS.length} tour photographs.
             </p>
             <button
@@ -201,7 +201,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
                 setSelectedRegion('All Regions');
                 setSelectedCategory('All Tours');
               }}
-              className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+              className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
             >
               Show All {TOURS.length} Photos
             </button>
@@ -212,13 +212,13 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
             {visibleTours.map((tour, index) => (
               <figure
                 key={tour.id}
-                className="group relative rounded-2xl overflow-hidden bg-slate-200 border border-slate-200/80 flex flex-col"
+                className="group relative rounded-2xl overflow-hidden bg-[#0A3590] border border-white/20 flex flex-col"
               >
                 <button
                   type="button"
                   onClick={() => setLightboxIndex(index)}
                   aria-label={`Open full view of ${tour.title}`}
-                  className="relative block w-full aspect-[4/3] overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]"
+                  className="relative block w-full aspect-[4/3] overflow-hidden text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   <ResilientImage
                     src={tour.image}
@@ -258,26 +258,26 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl"
+            className="relative bg-[#0A3590] border border-white/15 text-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-white">
-              <p className="text-[13px] font-medium text-slate-600 tabular-nums">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15 bg-[#0A3590]">
+              <p className="text-[13px] font-medium text-blue-100 tabular-nums">
                 {lightboxIndex + 1} / {visibleTours.length} · {activePhotoTour.region}
               </p>
               <button
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="Close photo viewer"
-                className="w-9 h-9 rounded-full border border-slate-200 hover:bg-slate-100 inline-flex items-center justify-center text-slate-700 cursor-pointer"
+                className="w-9 h-9 rounded-full border border-white/20 hover:bg-white/10 inline-flex items-center justify-center text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Image Viewer with Prev / Next */}
-            <div className="relative bg-slate-950 aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
+            <div className="relative bg-[#052059] aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
               <ResilientImage
                 src={activePhotoTour.image}
                 alt={activePhotoTour.imageAlt}
@@ -308,15 +308,15 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
             </div>
 
             {/* Caption & Tour Action */}
-            <div className="p-5 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-[#0A3590] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-[12.5px] font-medium text-slate-500 tabular-nums mb-1">
+                <p className="text-[12.5px] font-medium text-blue-200 tabular-nums mb-1">
                   {activePhotoTour.city}, {activePhotoTour.country} · {activePhotoTour.durationLabel} · Rs.{' '}
                   {activePhotoTour.pricePerPerson.toLocaleString('en-IN')}
                 </p>
                 <h2
                   id="gallery-lightbox-title"
-                  className="font-display text-[24px] sm:text-[26px] font-medium text-slate-900 leading-snug"
+                  className="font-display text-[24px] sm:text-[26px] font-medium text-white leading-snug"
                 >
                   {activePhotoTour.title}
                 </h2>
@@ -328,7 +328,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
                   setLightboxIndex(null);
                   onSelectTour(activePhotoTour);
                 }}
-                className="h-11 px-5 bg-[#0F766E] hover:bg-[#0D625B] text-white text-[13.5px] font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="h-11 px-5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13.5px] font-semibold rounded-lg inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <span>View Itinerary</span>
                 <ArrowUpRight className="w-4 h-4" />

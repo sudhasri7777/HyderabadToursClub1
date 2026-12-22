@@ -168,7 +168,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#062870] text-white">
       <Navbar
         activeTab={activeTab}
         bookingCount={totalSeatsInCart}

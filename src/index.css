@@ -10,8 +10,8 @@
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    color: #0F172A;
-    background-color: #F8FAFC;
+    color: #FFFFFF;
+    background-color: #062870;
   }
 
   h1, h2, h3, .font-display {

@@ -115,13 +115,13 @@ export function BookingDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="bg-white w-full max-w-[460px] h-full flex flex-col border-l border-slate-200 shadow-2xl">
-        <div className="px-6 py-5 border-b border-slate-200 flex items-center justify-between">
+      <aside className="bg-[#062870] text-white w-full max-w-[460px] h-full flex flex-col border-l border-white/15 shadow-2xl">
+        <div className="px-6 py-5 border-b border-white/15 flex items-center justify-between">
           <div>
-            <h2 className="font-display text-[26px] font-medium text-slate-900 leading-tight">
+            <h2 className="font-display text-[26px] font-medium text-white leading-tight">
               Tour Cart
             </h2>
-            <p className="text-[13px] text-slate-500 tabular-nums">
+            <p className="text-[13px] text-blue-200 tabular-nums">
               {totalSeats} {totalSeats === 1 ? 'seat' : 'seats'} selected
             </p>
           </div>
@@ -129,7 +129,7 @@ export function BookingDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close tour cart"
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 cursor-pointer"
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-white/20 text-blue-100 hover:text-white hover:border-white/40 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -137,39 +137,39 @@ export function BookingDrawer({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {voucherCode && confirmedSummary ? (
-            <div className="bg-[#F8FAFC] border border-slate-200 rounded-2xl p-6 space-y-4">
-              <div className="flex items-center gap-2.5 text-[#0F766E]">
+            <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-2.5 text-white">
                 <CheckCircle2 className="w-6 h-6 shrink-0" />
                 <span className="font-mono text-[13px] font-semibold tabular-nums">
                   Booking Confirmed · Voucher #{voucherCode}
                 </span>
               </div>
-              <h3 className="font-display text-[26px] font-medium text-slate-900 leading-snug">
+              <h3 className="font-display text-[26px] font-medium text-white leading-snug">
                 Your seats are reserved, {confirmedSummary.name}.
               </h3>
-              <p className="text-[14px] leading-[1.6] text-slate-600">
-                We sent meeting point coordinates, guide contact details, and boarding instructions for <span className="font-semibold text-slate-900 tabular-nums">{confirmedSummary.seatCount} {confirmedSummary.seatCount === 1 ? 'seat' : 'seats'}</span> (Total: <span className="font-mono font-semibold text-slate-900 tabular-nums">Rs. {confirmedSummary.total.toLocaleString('en-IN')}</span>) to <span className="font-medium text-slate-900">{confirmedSummary.email}</span>.
+              <p className="text-[14px] leading-[1.6] text-blue-100">
+                We sent meeting point coordinates, guide contact details, and boarding instructions for <span className="font-semibold text-white tabular-nums">{confirmedSummary.seatCount} {confirmedSummary.seatCount === 1 ? 'seat' : 'seats'}</span> (Total: <span className="font-mono font-semibold text-white tabular-nums">Rs. {confirmedSummary.total.toLocaleString('en-IN')}</span>) to <span className="font-medium text-white">{confirmedSummary.email}</span>.
               </p>
               <button
                 type="button"
                 onClick={resetVoucherView}
-                className="w-full h-11 bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 Return to Tours
               </button>
             </div>
           ) : resolvedItems.length === 0 ? (
             <div className="py-12 text-center">
-              <p className="font-display text-[24px] text-slate-900 mb-2">
+              <p className="font-display text-[24px] text-white mb-2">
                 No tours reserved yet
               </p>
-              <p className="text-[14px] text-slate-500 max-w-xs mx-auto mb-6">
+              <p className="text-[14px] text-blue-100 max-w-xs mx-auto mb-6">
                 Select a day tour or multi-day guided trek to reserve your departure date and seats.
               </p>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 bg-slate-900 text-white text-[13px] font-semibold rounded-lg cursor-pointer"
+                className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg cursor-pointer"
               >
                 Explore Guided Tours
               </button>
@@ -180,10 +180,10 @@ export function BookingDrawer({
                 {resolvedItems.map((entry) => (
                   <div
                     key={`${entry.tourId}-${entry.departureId}`}
-                    className="border border-slate-200 rounded-xl p-3.5 bg-[#F8FAFC] space-y-3"
+                    className="border border-white/15 rounded-xl p-3.5 bg-[#0A3590] space-y-3"
                   >
                     <div className="flex gap-3 items-start">
-                      <div className="w-20 h-16 rounded-lg overflow-hidden bg-slate-200 shrink-0">
+                      <div className="w-20 h-16 rounded-lg overflow-hidden bg-[#052059] shrink-0">
                         <ResilientImage
                           src={entry.tour.image}
                           alt={entry.tour.imageAlt}
@@ -192,13 +192,13 @@ export function BookingDrawer({
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] font-medium text-slate-500">
+                        <p className="text-[11px] font-medium text-blue-200">
                           {entry.tour.city}, {entry.tour.country}
                         </p>
-                        <h3 className="font-display text-[18px] font-medium text-slate-900 leading-snug line-clamp-2">
+                        <h3 className="font-display text-[18px] font-medium text-white leading-snug line-clamp-2">
                           {entry.tour.title}
                         </h3>
-                        <p className="text-[12px] text-[#0F766E] font-medium mt-0.5 tabular-nums">
+                        <p className="text-[12px] text-blue-200 font-medium mt-0.5 tabular-nums">
                           {entry.departure.dateLabel}
                         </p>
                       </div>
@@ -206,36 +206,36 @@ export function BookingDrawer({
                         type="button"
                         onClick={() => onRemoveItem(entry.tourId, entry.departureId)}
                         aria-label={`Remove ${entry.tour.title}`}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
+                        className="p-1.5 text-blue-200 hover:text-rose-200 transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-slate-200/80">
+                    <div className="flex items-center justify-between pt-2 border-t border-white/15">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => onUpdateSeats(entry.tourId, entry.departureId, -1)}
                           aria-label="Decrease seats"
-                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#052059] text-white hover:bg-[#1D4ED8] cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-[13px] font-semibold text-slate-900 tabular-nums px-1">
+                        <span className="text-[13px] font-semibold text-white tabular-nums px-1">
                           {entry.seats} {entry.seats === 1 ? 'seat' : 'seats'}
                         </span>
                         <button
                           type="button"
                           onClick={() => onUpdateSeats(entry.tourId, entry.departureId, 1)}
                           aria-label="Increase seats"
-                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#052059] text-white hover:bg-[#1D4ED8] cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      <span className="font-mono text-[14px] font-semibold text-slate-900 tabular-nums">
+                      <span className="font-mono text-[14px] font-semibold text-white tabular-nums">
                         Rs. {entry.lineTotal.toLocaleString('en-IN')}
                       </span>
                     </div>
@@ -244,12 +244,12 @@ export function BookingDrawer({
               </div>
 
               {/* Traveler Checkout Form */}
-              <form id="tour-checkout-form" onSubmit={handleCheckout} noValidate className="pt-4 border-t border-slate-200 space-y-3.5">
-                <h3 className="text-[14px] font-semibold text-slate-900">
+              <form id="tour-checkout-form" onSubmit={handleCheckout} noValidate className="pt-4 border-t border-white/15 space-y-3.5">
+                <h3 className="text-[14px] font-semibold text-white">
                   Traveler Details for Voucher
                 </h3>
                 <div>
-                  <label htmlFor="cart-name" className="block text-[12px] font-medium text-slate-600 mb-1">
+                  <label htmlFor="cart-name" className="block text-[12px] font-medium text-blue-100 mb-1">
                     Primary Traveler Full Name
                   </label>
                   <input
@@ -259,12 +259,12 @@ export function BookingDrawer({
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
                     placeholder="Marcus Vance"
-                    className="w-full h-10 px-3 bg-[#F8FAFC] border border-slate-200 rounded-lg text-[13.5px] text-slate-900 focus:outline-none focus:border-[#0F766E]"
+                    className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="cart-email" className="block text-[12px] font-medium text-slate-600 mb-1">
+                    <label htmlFor="cart-email" className="block text-[12px] font-medium text-blue-100 mb-1">
                       Email
                     </label>
                     <input
@@ -274,11 +274,11 @@ export function BookingDrawer({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="marcus@example.com"
-                      className="w-full h-10 px-3 bg-[#F8FAFC] border border-slate-200 rounded-lg text-[13.5px] text-slate-900 focus:outline-none focus:border-[#0F766E]"
+                      className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                     />
                   </div>
                   <div>
-                    <label htmlFor="cart-phone" className="block text-[12px] font-medium text-slate-600 mb-1">
+                    <label htmlFor="cart-phone" className="block text-[12px] font-medium text-blue-100 mb-1">
                       Mobile Phone
                     </label>
                     <input
@@ -288,12 +288,12 @@ export function BookingDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 415 555 0194"
-                      className="w-full h-10 px-3 bg-[#F8FAFC] border border-slate-200 rounded-lg text-[13.5px] text-slate-900 focus:outline-none focus:border-[#0F766E]"
+                      className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                     />
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="cart-note" className="block text-[12px] font-medium text-slate-600 mb-1">
+                  <label htmlFor="cart-note" className="block text-[12px] font-medium text-blue-100 mb-1">
                     Dietary or Pickup Notes (Optional)
                   </label>
                   <input
@@ -302,12 +302,12 @@ export function BookingDrawer({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Vegetarian lunch, hotel pickup..."
-                    className="w-full h-10 px-3 bg-[#F8FAFC] border border-slate-200 rounded-lg text-[13.5px] text-slate-900 focus:outline-none focus:border-[#0F766E]"
+                    className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                   />
                 </div>
 
                 {errorMsg && (
-                  <p role="alert" className="text-[12.5px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                  <p role="alert" className="text-[12.5px] font-medium text-rose-100 bg-rose-500/20 border border-rose-300/40 rounded-lg px-3 py-2">
                     {errorMsg}
                   </p>
                 )}
@@ -317,17 +317,17 @@ export function BookingDrawer({
         </div>
 
         {resolvedItems.length > 0 && !voucherCode && (
-          <div className="p-6 border-t border-slate-200 bg-white space-y-3">
+          <div className="p-6 border-t border-white/15 bg-[#052059] space-y-3">
             <div className="flex items-center justify-between text-[14px]">
-              <span className="text-slate-600">Total (Zero Booking Fees)</span>
-              <span className="font-mono text-[20px] font-semibold text-slate-900 tabular-nums">
+              <span className="text-blue-100">Total (Zero Booking Fees)</span>
+              <span className="font-mono text-[20px] font-semibold text-white tabular-nums">
                 Rs. {totalAmount.toLocaleString('en-IN')}
               </span>
             </div>
             <button
               type="submit"
               form="tour-checkout-form"
-              className="w-full h-11 px-5 bg-[#0F766E] hover:bg-[#0D625B] text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+              className="w-full h-11 px-5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
             >
               Confirm Tour Reservation
             </button>
