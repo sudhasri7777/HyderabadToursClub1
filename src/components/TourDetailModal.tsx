@@ -54,9 +54,9 @@ export function TourDetailModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-[#062870] border border-white/15 rounded-2xl w-full max-w-[1040px] max-h-[90vh] overflow-y-auto shadow-2xl text-white">
+      <div className="bg-[#012390] border border-white/15 rounded-2xl w-full max-w-[1040px] max-h-[90vh] overflow-y-auto shadow-2xl text-white">
         {/* Top Modal Header */}
-        <div className="sticky top-0 z-10 bg-[#0A3590]/95 backdrop-blur-sm border-b border-white/15 px-6 py-4 flex items-center justify-between gap-4">
+        <div className="sticky top-0 z-10 bg-[#052FAE]/95 backdrop-blur-sm border-b border-white/15 px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-blue-200">
             <span>{tour.category}</span>
             <span aria-hidden="true">·</span>
@@ -78,7 +78,7 @@ export function TourDetailModal({
         <div className="p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Left Column: Photo + Logistics + Stop-by-Stop Schedule */}
           <div className="lg:col-span-7 space-y-8">
-            <div className="rounded-xl overflow-hidden aspect-[16/10] bg-[#052059] border border-white/15">
+            <div className="rounded-xl overflow-hidden aspect-[16/10] bg-[#001B73] border border-white/15">
               <ResilientImage
                 src={tour.image}
                 alt={tour.imageAlt}
@@ -128,7 +128,7 @@ export function TourDetailModal({
               <h3 className="text-[14px] font-semibold text-white mb-3">
                 Guided Tour Schedule
               </h3>
-              <div className="divide-y divide-white/15 border border-white/15 rounded-xl overflow-hidden bg-[#052059]">
+              <div className="divide-y divide-white/15 border border-white/15 rounded-xl overflow-hidden bg-[#001B73]">
                 {tour.schedule.map((stop) => (
                   <div key={stop.marker} className="p-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
                     <div className="sm:col-span-3">
@@ -181,7 +181,7 @@ export function TourDetailModal({
 
           {/* Right Column: Sticky Booking Module */}
           <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-[84px] bg-[#0A3590] border border-white/15 rounded-2xl p-6 space-y-5">
+            <div className="lg:sticky lg:top-[84px] bg-[#052FAE] border border-white/15 rounded-2xl p-6 space-y-5">
               <div className="pb-4 border-b border-white/15">
                 <p className="text-[12px] font-medium text-blue-200 mb-1">
                   Per-Person Tour Ticket
@@ -212,7 +212,7 @@ export function TourDetailModal({
                         className={`w-full px-3.5 py-2.5 rounded-lg border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                           active
                             ? 'bg-[#1D4ED8]/40 border-white text-white ring-1 ring-white'
-                            : 'bg-[#052059] border-white/20 text-blue-100 hover:border-white/45'
+                            : 'bg-[#001B73] border-white/20 text-blue-100 hover:border-white/45'
                         }`}
                       >
                         <span className="text-[13px] font-medium tabular-nums">
@@ -232,7 +232,7 @@ export function TourDetailModal({
                 <span className="block text-[12px] font-semibold text-blue-100 mb-2">
                   Number of Seats
                 </span>
-                <div className="flex items-center justify-between h-11 px-3 bg-[#052059] border border-white/20 rounded-lg">
+                <div className="flex items-center justify-between h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg">
                   <button
                     type="button"
                     onClick={() => setGuests((g) => Math.max(1, g - 1))}
@@ -277,7 +277,7 @@ export function TourDetailModal({
                   onClick={() =>
                     onAddToBooking(tour, selectedDeparture.id, clampedGuests, false)
                   }
-                  className="w-full h-11 px-5 bg-[#052059] border border-white/25 hover:bg-[#1D4ED8] text-white text-[14px] font-medium rounded-lg transition-colors cursor-pointer"
+                  className="w-full h-11 px-5 bg-[#001B73] border border-white/25 hover:bg-[#1D4ED8] text-white text-[14px] font-medium rounded-lg transition-colors cursor-pointer"
                 >
                   Add to Tour Cart
                 </button>

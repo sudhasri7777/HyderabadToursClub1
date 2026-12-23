@@ -25,7 +25,7 @@ export function ResilientImage({ src, alt, title, className = '' }: ResilientIma
   if (hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#0A3590] via-[#052059] to-[#0A3590] text-blue-100 p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#052FAE] via-[#001B73] to-[#052FAE] text-blue-100 p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >

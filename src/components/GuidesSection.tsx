@@ -7,7 +7,7 @@ interface GuidesSectionProps {
 
 export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
   return (
-    <section id="guides" className="py-16 lg:py-24 bg-[#052059] border-y border-white/15">
+    <section id="guides" className="py-16 lg:py-24 bg-[#001B73] border-y border-white/15">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
         {/* Lead Tour Guides */}
         <div className="mb-16">
@@ -29,7 +29,7 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
               return (
                 <article
                   key={guide.name}
-                  className="bg-[#0A3590] border border-white/15 rounded-2xl p-6 lg:p-7 flex flex-col justify-between"
+                  className="bg-[#052FAE] border border-white/15 rounded-2xl p-6 lg:p-7 flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between text-[12px] font-medium text-blue-200 mb-3">
@@ -77,7 +77,7 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
             {TOUR_REVIEWS.map((review) => (
               <blockquote
                 key={review.traveler}
-                className="bg-[#0A3590] border border-white/15 rounded-2xl p-7 lg:p-8 flex flex-col justify-between"
+                className="bg-[#052FAE] border border-white/15 rounded-2xl p-7 lg:p-8 flex flex-col justify-between"
               >
                 <p className="font-display text-[22px] lg:text-[24px] leading-[1.35] text-white mb-6">
                   “{review.quote}”

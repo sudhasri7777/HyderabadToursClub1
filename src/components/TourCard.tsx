@@ -13,12 +13,12 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
   const nextDeparture = tour.departures[0];
 
   return (
-    <article className="group bg-[#0A3590] border border-white/15 rounded-2xl overflow-hidden flex flex-col transition-transform duration-200 ease-out hover:-translate-y-0.5">
+    <article className="group bg-[#052FAE] border border-white/15 rounded-2xl overflow-hidden flex flex-col transition-transform duration-200 ease-out hover:-translate-y-0.5">
       {/* Image Carrier */}
       <button
         type="button"
         onClick={() => onSelect(tour)}
-        className="relative block w-full aspect-[4/3] overflow-hidden bg-[#052059] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="relative block w-full aspect-[4/3] overflow-hidden bg-[#001B73] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <ResilientImage
           src={tour.image}
@@ -87,7 +87,7 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
                 className={`h-10 px-3.5 rounded-lg border text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                   isInCart
                     ? 'bg-white/15 border-white/40 text-white'
-                    : 'bg-[#052059] border-white/25 text-white hover:bg-[#1D4ED8]'
+                    : 'bg-[#001B73] border-white/25 text-white hover:bg-[#1D4ED8]'
                 }`}
               >
                 {isInCart ? (

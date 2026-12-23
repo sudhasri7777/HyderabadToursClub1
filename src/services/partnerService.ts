@@ -16,9 +16,9 @@ import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 export const ADMIN_EMAIL = 'sudhasri7777@gmail.com';
 
 export const COMMISSION_RATES = {
-  level1: 8,
-  level2: 4,
-  level3: 2,
+  level1: 5,
+  level2: 2,
+  level3: 1,
 } as const;
 
 // Verbatim blueprint constraints synchronized with firebase-blueprint.json & firestore.rules
@@ -45,6 +45,8 @@ export const BLUEPRINT_LIMITS = {
   seatsMax: 20,
   amountMin: 500,
   amountMax: 5000000,
+  profileAmountMin: 0,
+  profileAmountMax: 100000000,
   payoutMin: 500,
   payoutMax: 2000000,
 } as const;
@@ -67,6 +69,7 @@ export interface AgentProfile {
   level2ParentId: string;
   tier: AgentTier;
   status: AgentStatus;
+  amount?: number;
   createdAt?: Timestamp;
   updatedAt?: Timestamp;
 }
@@ -79,7 +82,9 @@ export interface AgentDirectoryEntry {
   level1ParentId: string;
   level2ParentId: string;
   level3ParentId: string;
+  ancestorIds?: string[];
   tier: AgentTier;
+  amount?: number;
   createdAt?: Timestamp;
 }
 
@@ -89,6 +94,7 @@ export interface ReferralCodeMap {
   displayName: string;
   level1ParentId: string;
   level2ParentId: string;
+  ancestorIds?: string[];
 }
 
 export interface ReferralBooking {
@@ -128,6 +134,207 @@ export function calculateCommission(amountInr: number, pct: number): number {
   return Math.round((Math.round(amountInr) * pct) / 100);
 }
 
+export function calculateRootPartnerCommission(amount?: number): number {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+    return 0;
+  }
+  return Math.round(amount * COMMISSION_RATES.level1) / 100;
+}
+
+export interface LevelCommissionSummary {
+  displayLevel: number; // 2 = direct team (L2), 3 = L3, 4 = L4, ...
+  rate: number;
+  memberCount: number;
+  amountSum: number;
+  commission: number;
+}
+
+export interface NetworkCommissionBreakdown {
+  directAmount: number;
+  directCommission: number;
+  level2AmountSum: number;
+  level2Commission: number;
+  level2MemberCount: number;
+  level3AmountSum: number; // Total across ALL extended levels (L3, L4, L5, ...)
+  level3Commission: number; // Total 1% across ALL extended levels (L3, L4, L5, ...)
+  extendedMemberCount: number;
+  extendedLevels: LevelCommissionSummary[]; // Individual rows for L3, L4, L5, ...
+  maxDisplayLevel: number; // 1 = only self, 2 = L2, 3 = L3, 4 = L4, ...
+  totalLevel1Commission: number;
+}
+
+export interface DownlineDepthGroup {
+  depth: number; // 1 = direct recruits (display L2), 2 = L3, 3 = L4, ...
+  entries: AgentDirectoryEntry[];
+}
+
+export function computeUnlimitedDownlineLevels(
+  rootUid: string,
+  entries: AgentDirectoryEntry[]
+): DownlineDepthGroup[] {
+  const byParent = new Map<string, AgentDirectoryEntry[]>();
+  for (const entry of entries) {
+    if (!entry.agentId || entry.agentId === rootUid) continue;
+    const parentKey = entry.level1ParentId || '';
+    if (!parentKey) continue;
+    const bucket = byParent.get(parentKey);
+    if (bucket) {
+      bucket.push(entry);
+    } else {
+      byParent.set(parentKey, [entry]);
+    }
+  }
+
+  const visited = new Set<string>([rootUid]);
+  const groups: DownlineDepthGroup[] = [];
+  let currentLevel = (byParent.get(rootUid) ?? []).filter((e) => {
+    if (visited.has(e.agentId)) return false;
+    visited.add(e.agentId);
+    return true;
+  });
+
+  let depth = 1;
+  while (currentLevel.length > 0) {
+    groups.push({ depth, entries: currentLevel });
+    const nextLevel: AgentDirectoryEntry[] = [];
+    for (const parent of currentLevel) {
+      const children = byParent.get(parent.agentId) ?? [];
+      for (const child of children) {
+        if (!visited.has(child.agentId)) {
+          visited.add(child.agentId);
+          nextLevel.push(child);
+        }
+      }
+    }
+    currentLevel = nextLevel;
+    depth += 1;
+  }
+
+  return groups;
+}
+
+function sumFinitePositive(values: Array<number | undefined>): number {
+  let sum = 0;
+  for (const val of values) {
+    if (typeof val === 'number' && Number.isFinite(val) && val > 0) {
+      sum += val;
+    }
+  }
+  return Math.round(sum * 100) / 100;
+}
+
+export function calculatePartnerNetworkCommissionFromTree(params: {
+  rootUid: string;
+  ownAmount?: number;
+  directoryEntries: AgentDirectoryEntry[];
+  amountOverrideByUid?: Record<string, number | undefined>;
+}): NetworkCommissionBreakdown {
+  const directAmount =
+    typeof params.ownAmount === 'number' && Number.isFinite(params.ownAmount) && params.ownAmount > 0
+      ? Math.round(params.ownAmount * 100) / 100
+      : 0;
+  const directCommission = Math.round(directAmount * COMMISSION_RATES.level1) / 100;
+
+  const groups = computeUnlimitedDownlineLevels(params.rootUid, params.directoryEntries);
+
+  let level2AmountSum = 0;
+  let level2MemberCount = 0;
+  let level3AmountSum = 0;
+  let level3Commission = 0;
+  let extendedMemberCount = 0;
+  const extendedLevels: LevelCommissionSummary[] = [];
+
+  for (const group of groups) {
+    const amounts = group.entries.map((entry) => {
+      const override = params.amountOverrideByUid?.[entry.agentId];
+      return override !== undefined ? override : entry.amount;
+    });
+    const groupSum = sumFinitePositive(amounts);
+
+    if (group.depth === 1) {
+      level2AmountSum = groupSum;
+      level2MemberCount = group.entries.length;
+    } else {
+      const displayLevel = group.depth + 1; // depth 2 -> L3, depth 3 -> L4, depth 4 -> L5, ...
+      const groupComm = Math.round(groupSum * COMMISSION_RATES.level3) / 100;
+      extendedLevels.push({
+        displayLevel,
+        rate: COMMISSION_RATES.level3,
+        memberCount: group.entries.length,
+        amountSum: groupSum,
+        commission: groupComm,
+      });
+      level3AmountSum = Math.round((level3AmountSum + groupSum) * 100) / 100;
+      level3Commission = Math.round((level3Commission + groupComm) * 100) / 100;
+      extendedMemberCount += group.entries.length;
+    }
+  }
+
+  const level2Commission = Math.round(level2AmountSum * COMMISSION_RATES.level2) / 100;
+  const maxDisplayLevel = groups.length > 0 ? groups[groups.length - 1].depth + 1 : 1;
+  const totalLevel1Commission =
+    Math.round((directCommission + level2Commission + level3Commission) * 100) / 100;
+
+  return {
+    directAmount,
+    directCommission,
+    level2AmountSum,
+    level2Commission,
+    level2MemberCount,
+    level3AmountSum,
+    level3Commission,
+    extendedMemberCount,
+    extendedLevels,
+    maxDisplayLevel,
+    totalLevel1Commission,
+  };
+}
+
+export function calculatePartnerNetworkCommission(params: {
+  ownAmount?: number;
+  level2TeamAmounts: Array<number | undefined>;
+  level3TeamAmounts: Array<number | undefined>;
+}): NetworkCommissionBreakdown {
+  const directAmount =
+    typeof params.ownAmount === 'number' && Number.isFinite(params.ownAmount) && params.ownAmount > 0
+      ? Math.round(params.ownAmount * 100) / 100
+      : 0;
+  const level2AmountSum = sumFinitePositive(params.level2TeamAmounts);
+  const level3AmountSum = sumFinitePositive(params.level3TeamAmounts);
+
+  const directCommission = Math.round(directAmount * COMMISSION_RATES.level1) / 100;
+  const level2Commission = Math.round(level2AmountSum * COMMISSION_RATES.level2) / 100;
+  const level3Commission = Math.round(level3AmountSum * COMMISSION_RATES.level3) / 100;
+  const totalLevel1Commission =
+    Math.round((directCommission + level2Commission + level3Commission) * 100) / 100;
+
+  return {
+    directAmount,
+    directCommission,
+    level2AmountSum,
+    level2Commission,
+    level2MemberCount: params.level2TeamAmounts.length,
+    level3AmountSum,
+    level3Commission,
+    extendedMemberCount: params.level3TeamAmounts.length,
+    extendedLevels:
+      params.level3TeamAmounts.length > 0
+        ? [
+            {
+              displayLevel: 3,
+              rate: COMMISSION_RATES.level3,
+              memberCount: params.level3TeamAmounts.length,
+              amountSum: level3AmountSum,
+              commission: level3Commission,
+            },
+          ]
+        : [],
+    maxDisplayLevel:
+      params.level3TeamAmounts.length > 0 ? 3 : params.level2TeamAmounts.length > 0 ? 2 : 1,
+    totalLevel1Commission,
+  };
+}
+
 export function generateReferralCode(uid: string): string {
   const cleanUid = uid.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
@@ -163,6 +370,178 @@ export async function getAgentProfile(uid: string): Promise<AgentProfile | null>
   }
 }
 
+export async function fetchAllAgentProfiles(): Promise<AgentProfile[]> {
+  const path = 'agents';
+  try {
+    const snap = await getDocs(query(collection(db, path), limit(100)));
+    return snap.docs
+      .map((d) => d.data() as AgentProfile)
+      .sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function updateAgentAmount(agentId: string, rawAmount: number): Promise<number> {
+  if (!Number.isFinite(rawAmount)) {
+    throw new Error('Please enter a valid number for amount.');
+  }
+  const amount = Math.round(rawAmount * 100) / 100;
+  if (amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
+    throw new Error('Amount must be between 0 and 10,00,00,000.');
+  }
+  const path = `agents/${agentId}`;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'agents', agentId), {
+      amount,
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'agentDirectory', agentId), {
+      amount,
+    });
+    await batch.commit();
+    return amount;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateAgentProfileByAdmin(params: {
+  agentId: string;
+  referralCode: string;
+  displayName: string;
+  phone: string;
+  city: string;
+  tier: AgentTier;
+  status: AgentStatus;
+  amount: number;
+}): Promise<{
+  displayName: string;
+  phone: string;
+  city: string;
+  tier: AgentTier;
+  status: AgentStatus;
+  amount: number;
+}> {
+  const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
+  const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
+  const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
+  const rawAmount = params.amount;
+  if (!Number.isFinite(rawAmount)) {
+    throw new Error('Please enter a valid number for amount.');
+  }
+  const amount = Math.round(rawAmount * 100) / 100;
+
+  if (displayName.length < BLUEPRINT_LIMITS.displayNameMin) {
+    throw new Error('Full name must be at least 2 characters.');
+  }
+  if (phone.length < BLUEPRINT_LIMITS.phoneMin || !BLUEPRINT_LIMITS.phonePattern.test(phone)) {
+    throw new Error('Please enter a valid contact phone number.');
+  }
+  if (city.length < BLUEPRINT_LIMITS.cityMin) {
+    throw new Error('City must be at least 2 characters.');
+  }
+  if (amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
+    throw new Error('Amount must be between 0 and 10,00,00,000.');
+  }
+
+  const path = `agents/${params.agentId}`;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'agents', params.agentId), {
+      displayName,
+      phone,
+      city,
+      tier: params.tier,
+      status: params.status,
+      amount,
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'agentDirectory', params.agentId), {
+      displayName,
+      city,
+      tier: params.tier,
+      amount,
+    });
+    const code = params.referralCode.trim().toUpperCase();
+    if (code && BLUEPRINT_LIMITS.codePattern.test(code)) {
+      const codeRef = doc(db, 'referralCodes', code);
+      const codeSnap = await getDoc(codeRef);
+      if (codeSnap.exists()) {
+        batch.update(codeRef, { displayName });
+      }
+    }
+    await batch.commit();
+    return {
+      displayName,
+      phone,
+      city,
+      tier: params.tier,
+      status: params.status,
+      amount,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateOwnAgentProfile(params: {
+  agentId: string;
+  displayName: string;
+  phone: string;
+  city: string;
+  amount: number;
+}): Promise<{
+  displayName: string;
+  phone: string;
+  city: string;
+  amount: number;
+}> {
+  const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
+  const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
+  const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
+  const rawAmount = params.amount;
+  if (!Number.isFinite(rawAmount)) {
+    throw new Error('Please enter a valid number for amount.');
+  }
+  const amount = Math.round(rawAmount * 100) / 100;
+
+  if (displayName.length < BLUEPRINT_LIMITS.displayNameMin) {
+    throw new Error('Full name must be at least 2 characters.');
+  }
+  if (phone.length < BLUEPRINT_LIMITS.phoneMin || !BLUEPRINT_LIMITS.phonePattern.test(phone)) {
+    throw new Error('Please enter a valid contact phone number.');
+  }
+  if (city.length < BLUEPRINT_LIMITS.cityMin) {
+    throw new Error('City must be at least 2 characters.');
+  }
+  if (amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
+    throw new Error('Amount must be between 0 and 10,00,00,000.');
+  }
+
+  const path = `agents/${params.agentId}`;
+  try {
+    const batch = writeBatch(db);
+    batch.update(doc(db, 'agents', params.agentId), {
+      displayName,
+      phone,
+      city,
+      amount,
+      updatedAt: serverTimestamp(),
+    });
+    batch.update(doc(db, 'agentDirectory', params.agentId), {
+      displayName,
+      city,
+      amount,
+    });
+    await batch.commit();
+    return { displayName, phone, city, amount };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
 export async function checkIsAdminUser(uid: string, email?: string | null, emailVerified?: boolean): Promise<boolean> {
   if (email === ADMIN_EMAIL && emailVerified) return true;
   const path = `admins/${uid}`;
@@ -195,11 +574,14 @@ export async function registerPartnerAgent(params: {
   phone: string;
   city: string;
   sponsorCode: string;
+  amount?: number;
 }): Promise<AgentProfile> {
   const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
   const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
   const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
   const sponsorCode = params.sponsorCode.trim().toUpperCase();
+  const rawAmount = params.amount === undefined ? 0 : params.amount;
+  const amount = Math.round(rawAmount * 100) / 100;
 
   if (displayName.length < BLUEPRINT_LIMITS.displayNameMin) {
     throw new Error('Please enter your full name (at least 2 characters).');
@@ -213,10 +595,14 @@ export async function registerPartnerAgent(params: {
   if (!BLUEPRINT_LIMITS.sponsorCodePattern.test(sponsorCode)) {
     throw new Error('Sponsor code must be 6–16 uppercase letters and numbers.');
   }
+  if (!Number.isFinite(amount) || amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
+    throw new Error('Amount must be a number between 0 and 10,00,00,000.');
+  }
 
   let level1ParentId = '';
   let level2ParentId = '';
   let level3ParentId = '';
+  let ancestorIds: string[] = [];
 
   if (sponsorCode) {
     const sponsor = await lookupReferralCode(sponsorCode);
@@ -226,14 +612,31 @@ export async function registerPartnerAgent(params: {
     if (sponsor.agentId === params.uid) {
       throw new Error('You cannot use your own referral code as sponsor.');
     }
-    level1ParentId = sponsor.agentId;
-    level2ParentId = sponsor.level1ParentId || '';
+    const sponsorAncestors = Array.isArray(sponsor.ancestorIds)
+      ? sponsor.ancestorIds
+      : [sponsor.level1ParentId, sponsor.level2ParentId].filter((id): id is string => Boolean(id));
 
-    if (level2ParentId) {
+    ancestorIds = [
+      sponsor.agentId,
+      ...sponsorAncestors.filter((id) => Boolean(id) && id !== sponsor.agentId && id !== params.uid),
+    ].slice(0, 200);
+
+    level1ParentId = ancestorIds[0] ?? '';
+    level2ParentId = ancestorIds[1] ?? '';
+    level3ParentId = ancestorIds[2] ?? '';
+
+    // Legacy fallback if sponsor's referralCodes doc predated ancestorIds
+    if (level2ParentId && !level3ParentId) {
       try {
         const gpSnap = await getDoc(doc(db, 'agentDirectory', level2ParentId));
         if (gpSnap.exists()) {
-          level3ParentId = (gpSnap.data() as AgentDirectoryEntry).level1ParentId || '';
+          const gpParent = (gpSnap.data() as AgentDirectoryEntry).level1ParentId || '';
+          if (gpParent) {
+            level3ParentId = gpParent;
+            if (!ancestorIds.includes(gpParent) && gpParent !== params.uid) {
+              ancestorIds = [...ancestorIds, gpParent].slice(0, 200);
+            }
+          }
         }
       } catch {
         // Leave level3ParentId empty if grandparent lookup fails
@@ -257,6 +660,7 @@ export async function registerPartnerAgent(params: {
     level2ParentId,
     tier: 'Partner',
     status: 'active',
+    amount,
   };
 
   const directoryData: AgentDirectoryEntry = {
@@ -267,7 +671,9 @@ export async function registerPartnerAgent(params: {
     level1ParentId,
     level2ParentId,
     level3ParentId,
+    ancestorIds,
     tier: 'Partner',
+    amount,
   };
 
   const codeData: ReferralCodeMap = {
@@ -276,6 +682,7 @@ export async function registerPartnerAgent(params: {
     displayName,
     level1ParentId,
     level2ParentId,
+    ancestorIds,
   };
 
   const batch = writeBatch(db);
@@ -314,30 +721,46 @@ export async function fetchDownlineNetwork(
   const path = 'agentDirectory';
   try {
     if (isAdmin) {
-      const snap = await getDocs(query(collection(db, path), limit(100)));
+      const snap = await getDocs(query(collection(db, path), limit(250)));
       const allAgents = snap.docs.map((d) => d.data() as AgentDirectoryEntry);
+      const groups = computeUnlimitedDownlineLevels(uid, allAgents);
+      const depth1 = groups.find((g) => g.depth === 1)?.entries ?? [];
+      const depth2 = groups.find((g) => g.depth === 2)?.entries ?? [];
+      const depth3Plus = groups.filter((g) => g.depth >= 3).flatMap((g) => g.entries);
       return {
-        level1: allAgents.filter((a) => a.level1ParentId === uid),
-        level2: allAgents.filter((a) => a.level2ParentId === uid),
-        level3: allAgents.filter((a) => a.level3ParentId === uid),
+        level1: depth1,
+        level2: depth2,
+        level3: depth3Plus,
         allAgents,
       };
     }
 
-    const [l1Snap, l2Snap, l3Snap] = await Promise.all([
+    const [ancSnap, l1Snap, l2Snap, l3Snap] = await Promise.all([
+      getDocs(query(collection(db, path), where('ancestorIds', 'array-contains', uid), limit(250))),
       getDocs(query(collection(db, path), where('level1ParentId', '==', uid), limit(50))),
       getDocs(query(collection(db, path), where('level2ParentId', '==', uid), limit(50))),
       getDocs(query(collection(db, path), where('level3ParentId', '==', uid), limit(50))),
     ]);
 
-    const level1 = l1Snap.docs.map((d) => d.data() as AgentDirectoryEntry);
-    const level2 = l2Snap.docs.map((d) => d.data() as AgentDirectoryEntry);
-    const level3 = l3Snap.docs.map((d) => d.data() as AgentDirectoryEntry);
+    const merged = new Map<string, AgentDirectoryEntry>();
+    for (const snap of [ancSnap, l1Snap, l2Snap, l3Snap]) {
+      for (const docSnap of snap.docs) {
+        const entry = docSnap.data() as AgentDirectoryEntry;
+        merged.set(entry.agentId, entry);
+      }
+    }
+
+    const allAgents = Array.from(merged.values());
+    const groups = computeUnlimitedDownlineLevels(uid, allAgents);
+    const depth1 = groups.find((g) => g.depth === 1)?.entries ?? [];
+    const depth2 = groups.find((g) => g.depth === 2)?.entries ?? [];
+    const depth3Plus = groups.filter((g) => g.depth >= 3).flatMap((g) => g.entries);
+
     return {
-      level1,
-      level2,
-      level3,
-      allAgents: [...level1, ...level2, ...level3],
+      level1: depth1,
+      level2: depth2,
+      level3: depth3Plus,
+      allAgents,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);

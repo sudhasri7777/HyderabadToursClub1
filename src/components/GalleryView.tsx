@@ -131,7 +131,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           <div
             role="tablist"
             aria-label="Filter gallery photos by region"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#001B73] border border-white/15 rounded-xl w-fit"
           >
             {REGION_TABS.map((tab) => {
               const active = selectedRegion === tab.id;
@@ -172,10 +172,10 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
               id="gallery-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value as TourCategory)}
-              className="h-10 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white/60"
+              className="h-10 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white/60"
             >
               {CATEGORY_OPTIONS.map((category) => (
-                <option key={category} value={category} className="bg-[#052059] text-white">
+                <option key={category} value={category} className="bg-[#001B73] text-white">
                   {category}
                 </option>
               ))}
@@ -188,7 +188,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
 
         {/* Empty Filter State */}
         {visibleTours.length === 0 ? (
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-12 text-center">
             <h2 className="font-display text-[26px] font-medium text-white mb-2">
               No gallery photos match these filters
             </h2>
@@ -212,7 +212,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
             {visibleTours.map((tour, index) => (
               <figure
                 key={tour.id}
-                className="group relative rounded-2xl overflow-hidden bg-[#0A3590] border border-white/20 flex flex-col"
+                className="group relative rounded-2xl overflow-hidden bg-[#052FAE] border border-white/20 flex flex-col"
               >
                 <button
                   type="button"
@@ -258,11 +258,11 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative bg-[#0A3590] border border-white/15 text-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl"
+            className="relative bg-[#052FAE] border border-white/15 text-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Top Bar */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15 bg-[#0A3590]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/15 bg-[#052FAE]">
               <p className="text-[13px] font-medium text-blue-100 tabular-nums">
                 {lightboxIndex + 1} / {visibleTours.length} · {activePhotoTour.region}
               </p>
@@ -277,7 +277,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
             </div>
 
             {/* Image Viewer with Prev / Next */}
-            <div className="relative bg-[#052059] aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
+            <div className="relative bg-[#001B73] aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden">
               <ResilientImage
                 src={activePhotoTour.image}
                 alt={activePhotoTour.imageAlt}
@@ -308,7 +308,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
             </div>
 
             {/* Caption & Tour Action */}
-            <div className="p-5 sm:p-6 bg-[#0A3590] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 sm:p-6 bg-[#052FAE] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-[12.5px] font-medium text-blue-200 tabular-nums mb-1">
                   {activePhotoTour.city}, {activePhotoTour.country} · {activePhotoTour.durationLabel} · Rs.{' '}

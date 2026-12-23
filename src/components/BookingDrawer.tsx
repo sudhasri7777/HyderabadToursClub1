@@ -115,7 +115,7 @@ export function BookingDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="bg-[#062870] text-white w-full max-w-[460px] h-full flex flex-col border-l border-white/15 shadow-2xl">
+      <aside className="bg-[#012390] text-white w-full max-w-[460px] h-full flex flex-col border-l border-white/15 shadow-2xl">
         <div className="px-6 py-5 border-b border-white/15 flex items-center justify-between">
           <div>
             <h2 className="font-display text-[26px] font-medium text-white leading-tight">
@@ -137,7 +137,7 @@ export function BookingDrawer({
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {voucherCode && confirmedSummary ? (
-            <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6 space-y-4">
+            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6 space-y-4">
               <div className="flex items-center gap-2.5 text-white">
                 <CheckCircle2 className="w-6 h-6 shrink-0" />
                 <span className="font-mono text-[13px] font-semibold tabular-nums">
@@ -180,10 +180,10 @@ export function BookingDrawer({
                 {resolvedItems.map((entry) => (
                   <div
                     key={`${entry.tourId}-${entry.departureId}`}
-                    className="border border-white/15 rounded-xl p-3.5 bg-[#0A3590] space-y-3"
+                    className="border border-white/15 rounded-xl p-3.5 bg-[#052FAE] space-y-3"
                   >
                     <div className="flex gap-3 items-start">
-                      <div className="w-20 h-16 rounded-lg overflow-hidden bg-[#052059] shrink-0">
+                      <div className="w-20 h-16 rounded-lg overflow-hidden bg-[#001B73] shrink-0">
                         <ResilientImage
                           src={entry.tour.image}
                           alt={entry.tour.imageAlt}
@@ -218,7 +218,7 @@ export function BookingDrawer({
                           type="button"
                           onClick={() => onUpdateSeats(entry.tourId, entry.departureId, -1)}
                           aria-label="Decrease seats"
-                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#052059] text-white hover:bg-[#1D4ED8] cursor-pointer"
+                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#001B73] text-white hover:bg-[#1D4ED8] cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -229,7 +229,7 @@ export function BookingDrawer({
                           type="button"
                           onClick={() => onUpdateSeats(entry.tourId, entry.departureId, 1)}
                           aria-label="Increase seats"
-                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#052059] text-white hover:bg-[#1D4ED8] cursor-pointer"
+                          className="w-7 h-7 inline-flex items-center justify-center rounded border border-white/20 bg-[#001B73] text-white hover:bg-[#1D4ED8] cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -259,7 +259,7 @@ export function BookingDrawer({
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
                     placeholder="Marcus Vance"
-                    className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                    className="w-full h-10 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -274,7 +274,7 @@ export function BookingDrawer({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="marcus@example.com"
-                      className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                      className="w-full h-10 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                     />
                   </div>
                   <div>
@@ -288,7 +288,7 @@ export function BookingDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 415 555 0194"
-                      className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                      className="w-full h-10 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                     />
                   </div>
                 </div>
@@ -302,7 +302,7 @@ export function BookingDrawer({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Vegetarian lunch, hotel pickup..."
-                    className="w-full h-10 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                    className="w-full h-10 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                   />
                 </div>
 
@@ -317,7 +317,7 @@ export function BookingDrawer({
         </div>
 
         {resolvedItems.length > 0 && !voucherCode && (
-          <div className="p-6 border-t border-white/15 bg-[#052059] space-y-3">
+          <div className="p-6 border-t border-white/15 bg-[#001B73] space-y-3">
             <div className="flex items-center justify-between text-[14px]">
               <span className="text-blue-100">Total (Zero Booking Fees)</span>
               <span className="font-mono text-[20px] font-semibold text-white tabular-nums">

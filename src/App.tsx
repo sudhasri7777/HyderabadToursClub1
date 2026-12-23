@@ -12,6 +12,7 @@ import { Footer } from './components/Footer';
 import { TourDetailModal } from './components/TourDetailModal';
 import { BookingDrawer, CartBookingItem } from './components/BookingDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { SupportChatWidget } from './components/SupportChatWidget';
 import { useAuth } from './contexts/AuthContext';
 
 const CART_STORAGE_KEY = 'htc_tour_cart_v1';
@@ -178,7 +179,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#062870] text-white">
+    <div className="min-h-screen flex flex-col bg-[#012390] text-white">
       <Navbar
         activeTab={activeTab}
         bookingCount={totalSeatsInCart}
@@ -256,6 +257,7 @@ export default function App() {
         onClearCart={() => setCartItems([])}
       />
 
+      <SupportChatWidget />
       <OfflineIndicator />
     </div>
   );

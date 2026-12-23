@@ -59,7 +59,7 @@ export function ToursSection({
             <div
               role="group"
               aria-label="Filter by tour duration"
-              className="flex items-center gap-1 p-1 bg-[#052059] border border-white/15 rounded-lg"
+              className="flex items-center gap-1 p-1 bg-[#001B73] border border-white/15 rounded-lg"
             >
               {FORMAT_TABS.map((format) => {
                 const active = selectedFormat === format;
@@ -88,11 +88,11 @@ export function ToursSection({
                 id="sort-tours"
                 value={sortOrder}
                 onChange={(e) => onSortChange(e.target.value as TourSortOrder)}
-                className="h-9 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white"
+                className="h-9 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13px] font-medium text-white focus:outline-none focus:border-white"
               >
-                <option value="featured" className="bg-[#052059] text-white">Recommended</option>
-                <option value="price-asc" className="bg-[#052059] text-white">Price: Low to High</option>
-                <option value="price-desc" className="bg-[#052059] text-white">Price: High to Low</option>
+                <option value="featured" className="bg-[#001B73] text-white">Recommended</option>
+                <option value="price-asc" className="bg-[#001B73] text-white">Price: Low to High</option>
+                <option value="price-desc" className="bg-[#001B73] text-white">Price: High to Low</option>
               </select>
             </div>
           </div>
@@ -102,7 +102,7 @@ export function ToursSection({
         <div
           role="tablist"
           aria-label="Filter tours by category"
-          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit mb-10"
+          className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#001B73] border border-white/15 rounded-xl w-fit mb-10"
         >
           {CATEGORY_TABS.map((category) => {
             const active = selectedCategory === category;
@@ -127,7 +127,7 @@ export function ToursSection({
 
         {/* Empty State or 3-Column Uniform Tour Grid */}
         {tours.length === 0 ? (
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-12 text-center">
             <h3 className="font-display text-[26px] font-medium text-white mb-2">
               No scheduled tours match your seat or category filters
             </h3>

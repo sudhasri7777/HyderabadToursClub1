@@ -47,7 +47,7 @@ export function HeroSection({
     <section id="top" className="pt-10 pb-14 lg:pt-14 lg:pb-20 border-b border-white/15">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
         {/* Full-Width Train-Window Scrolling Image Marquee */}
-        <div className="relative rounded-[28px] bg-[#041A47] border-2 border-amber-300/65 shadow-[0_18px_48px_rgba(2,12,38,0.65),inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(255,255,255,0.12)] p-3 sm:p-4 lg:p-5 overflow-hidden">
+        <div className="relative rounded-[28px] bg-[#00155A] border-2 border-amber-300/65 shadow-[0_18px_48px_rgba(2,12,38,0.65),inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(255,255,255,0.12)] p-3 sm:p-4 lg:p-5 overflow-hidden">
           {/* Top & Bottom Carriage Trim Stripes */}
           <div className="h-[3px] w-full rounded-full bg-gradient-to-r from-amber-300/30 via-amber-300/80 to-amber-300/30 mb-3 sm:mb-4 pointer-events-none" />
 
@@ -62,7 +62,7 @@ export function HeroSection({
                   {/* Outer Metallic Train Window Bezel */}
                   <div className="relative w-full h-full rounded-[30px] sm:rounded-[34px] p-[5px] sm:p-[6px] bg-gradient-to-b from-slate-200/85 via-blue-100/55 to-slate-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_22px_rgba(2,12,38,0.6)]">
                     {/* Inner Dark Rubber Window Gasket */}
-                    <div className="relative w-full h-full rounded-[25px] sm:rounded-[28px] overflow-hidden bg-[#031233] border-[6px] sm:border-[8px] border-[#071530] shadow-[inset_0_6px_18px_rgba(0,0,0,0.65)]">
+                    <div className="relative w-full h-full rounded-[25px] sm:rounded-[28px] overflow-hidden bg-[#00114D] border-[6px] sm:border-[8px] border-[#000F40] shadow-[inset_0_6px_18px_rgba(0,0,0,0.65)]">
                       <ResilientImage
                         src={tour.image}
                         alt={tour.imageAlt}
@@ -71,7 +71,7 @@ export function HeroSection({
                       />
 
                       {/* Classic Upper Vent / Transom Divider Line */}
-                      <div className="absolute inset-x-0 top-[15%] h-[5px] bg-gradient-to-b from-[#071530]/85 via-slate-300/55 to-[#071530]/85 border-y border-black/40 pointer-events-none" />
+                      <div className="absolute inset-x-0 top-[15%] h-[5px] bg-gradient-to-b from-[#000F40]/85 via-slate-300/55 to-[#000F40]/85 border-y border-black/40 pointer-events-none" />
 
                       {/* Subtle Train Glass Reflection Sheen */}
                       <div className="absolute inset-0 bg-gradient-to-br from-white/16 via-transparent to-black/15 pointer-events-none" />
@@ -136,7 +136,7 @@ export function HeroSection({
         </div>
 
         {/* Full-Width Tour Finder Strip */}
-        <div className="mt-8 bg-[#0A3590] border border-white/15 rounded-xl p-5 lg:p-6">
+        <div className="mt-8 bg-[#052FAE] border border-white/15 rounded-xl p-5 lg:p-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 items-end">
             <div>
               <label htmlFor="tour-category" className="block text-[12px] font-semibold text-blue-100 mb-2">
@@ -146,10 +146,10 @@ export function HeroSection({
                 id="tour-category"
                 value={selectedCategory}
                 onChange={(e) => onCategoryChange(e.target.value as TourCategory)}
-                className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
+                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
               >
                 {CATEGORIES.map((category) => (
-                  <option key={category} value={category} className="bg-[#052059] text-white">
+                  <option key={category} value={category} className="bg-[#001B73] text-white">
                     {category}
                   </option>
                 ))}
@@ -164,10 +164,10 @@ export function HeroSection({
                 id="tour-duration"
                 value={selectedFormat}
                 onChange={(e) => onFormatChange(e.target.value as TourFormat)}
-                className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
+                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
               >
                 {FORMATS.map((format) => (
-                  <option key={format} value={format} className="bg-[#052059] text-white">
+                  <option key={format} value={format} className="bg-[#001B73] text-white">
                     {format}
                   </option>
                 ))}
@@ -182,10 +182,10 @@ export function HeroSection({
                 id="tour-guests"
                 value={selectedGuests}
                 onChange={(e) => onGuestsChange(Number(e.target.value))}
-                className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
+                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={n} className="bg-[#052059] text-white">
+                  <option key={n} value={n} className="bg-[#001B73] text-white">
                     {n} {n === 1 ? 'Traveler' : 'Travelers'}
                   </option>
                 ))}
@@ -205,7 +205,7 @@ export function HeroSection({
                   type="button"
                   onClick={onResetFilters}
                   aria-label="Reset tour filters"
-                  className="h-11 px-3.5 bg-[#052059] border border-white/20 hover:border-white/40 text-blue-100 hover:text-white rounded-lg transition-colors cursor-pointer shrink-0"
+                  className="h-11 px-3.5 bg-[#001B73] border border-white/20 hover:border-white/40 text-blue-100 hover:text-white rounded-lg transition-colors cursor-pointer shrink-0"
                 >
                   <RotateCcw className="w-4 h-4" />
                 </button>

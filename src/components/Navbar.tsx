@@ -23,8 +23,8 @@ export function Navbar({
   const agentLabel = isAgentSignedIn ? 'Partner Hub' : 'Agent Login';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#062870]/95 backdrop-blur-md border-b border-white/15">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-[76px] sm:h-[80px] flex items-center justify-between gap-6 lg:gap-8">
+    <header className="sticky top-0 z-40 bg-[#012390]/95 backdrop-blur-md border-b border-white/15">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-[84px] sm:h-[94px] flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Emblem logo + single-line brand wordmark */}
         <button
           type="button"
@@ -34,7 +34,7 @@ export function Navbar({
           <img
             src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
             alt="Hyderabad Tours Club emblem"
-            className="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover shrink-0"
+            className="w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full object-cover shrink-0"
           />
           <span>Hyderabad Tours Club</span>
         </button>

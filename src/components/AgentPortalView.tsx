@@ -5,23 +5,32 @@ import {
   CheckCircle2,
   Copy,
   LogOut,
+  Pencil,
   RefreshCw,
   ShieldCheck,
-  Users,
   Wallet,
+  X,
 } from 'lucide-react';
 import { TOURS } from '../data/tours';
 import { useAuth } from '../contexts/AuthContext';
+import { NetworkHierarchyTree } from './NetworkHierarchyTree';
+import { SupportInboxPanel } from './SupportInboxPanel';
 import {
   AgentDirectoryEntry,
   AgentProfile,
+  AgentStatus,
+  AgentTier,
+  BLUEPRINT_LIMITS,
   COMMISSION_RATES,
   PayoutMethod,
   PayoutRequest,
   ReferralBooking,
   calculateCommission,
+  calculatePartnerNetworkCommissionFromTree,
+  calculateRootPartnerCommission,
   createPayoutRequest,
   createReferralBooking,
+  fetchAllAgentProfiles,
   fetchDownlineNetwork,
   fetchPayoutRequests,
   fetchReferralBookings,
@@ -29,6 +38,9 @@ import {
   getAgentProfile,
   lookupReferralCode,
   registerPartnerAgent,
+  updateAgentAmount,
+  updateAgentProfileByAdmin,
+  updateOwnAgentProfile,
   updatePayoutStatus,
   updateReferralBookingStatus,
 } from '../services/partnerService';
@@ -37,13 +49,14 @@ interface AgentPortalViewProps {
   onBackToHome: () => void;
 }
 
-type PortalTab = 'network' | 'bookings' | 'payouts' | 'admin';
+type PortalTab = 'network' | 'bookings' | 'payouts' | 'inbox' | 'admin';
 
 export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const { user, authReady, isAdmin, authError, signInWithGoogle, signOutUser, clearAuthError } =
     useAuth();
 
   const [portalTab, setPortalTab] = useState<PortalTab>('network');
+  const [openSupportCount, setOpenSupportCount] = useState(0);
   const [loadingProfile, setLoadingProfile] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -62,8 +75,30 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [regPhone, setRegPhone] = useState('');
   const [regCity, setRegCity] = useState('Hyderabad');
   const [regSponsorCode, setRegSponsorCode] = useState('');
+  const [regAmount, setRegAmount] = useState('');
   const [sponsorVerifiedName, setSponsorVerifiedName] = useState<string | null>(null);
   const [regSubmitting, setRegSubmitting] = useState(false);
+
+  // Partner profile amount state
+  const [profileAmountInput, setProfileAmountInput] = useState('0');
+  const [savingProfileAmount, setSavingProfileAmount] = useState(false);
+  const [allProfiles, setAllProfiles] = useState<AgentProfile[]>([]);
+  const [adminAmountDrafts, setAdminAmountDrafts] = useState<Record<string, string>>({});
+  const [savingAdminAmountId, setSavingAdminAmountId] = useState<string | null>(null);
+
+  // Edit partner profile modal state (used by Admin for any partner, or Partner for self)
+  const [editingProfile, setEditingProfile] = useState<{
+    profile: AgentProfile;
+    mode: 'admin' | 'self';
+  } | null>(null);
+  const [editName, setEditName] = useState('');
+  const [editPhone, setEditPhone] = useState('');
+  const [editCity, setEditCity] = useState('');
+  const [editTier, setEditTier] = useState<AgentTier>('Partner');
+  const [editStatus, setEditStatus] = useState<AgentStatus>('active');
+  const [editAmount, setEditAmount] = useState('0');
+  const [editError, setEditError] = useState('');
+  const [savingEditProfile, setSavingEditProfile] = useState(false);
 
   // Booking form state
   const [bookingTourId, setBookingTourId] = useState(TOURS[0].id);
@@ -78,7 +113,13 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [payoutDestination, setPayoutDestination] = useState('');
   const [payoutSubmitting, setPayoutSubmitting] = useState(false);
 
-  const [copiedKey, setCopiedKey] = useState<'code' | 'link' | null>(null);
+  const [copiedKey, setCopiedKey] = useState<'code' | 'link' | 'regMessage' | null>(null);
+  const [registrationConfirmation, setRegistrationConfirmation] = useState<{
+    partnerId: string;
+    phone: string;
+    displayName: string;
+    commission: number;
+  } | null>(null);
 
   // Pre-fill sponsor code from ?ref= query parameter if present
   useEffect(() => {
@@ -97,10 +138,11 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setLoadingData(true);
       setActionError('');
       try {
-        const [network, fetchedBookings, fetchedPayouts] = await Promise.all([
+        const [network, fetchedBookings, fetchedPayouts, fetchedProfiles] = await Promise.all([
           fetchDownlineNetwork(uid, adminFlag),
           fetchReferralBookings(uid, adminFlag),
           fetchPayoutRequests(uid, adminFlag),
+          adminFlag ? fetchAllAgentProfiles() : Promise.resolve<AgentProfile[]>([]),
         ]);
         setLevel1Team(network.level1);
         setLevel2Team(network.level2);
@@ -108,6 +150,14 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         setAllDirectory(network.allAgents);
         setBookings(fetchedBookings);
         setPayouts(fetchedPayouts);
+        setAllProfiles(fetchedProfiles);
+        if (adminFlag) {
+          const drafts: Record<string, string> = {};
+          for (const p of fetchedProfiles) {
+            drafts[p.ownerId] = String(p.amount ?? 0);
+          }
+          setAdminAmountDrafts(drafts);
+        }
       } catch (err) {
         console.error(err);
         setActionError('Unable to load partner network records. Please refresh.');
@@ -129,6 +179,9 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setAllDirectory([]);
       setBookings([]);
       setPayouts([]);
+      setAllProfiles([]);
+      setAdminAmountDrafts({});
+      setProfileAmountInput('0');
       setActionError('');
       setActionSuccess('');
       return;
@@ -143,6 +196,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       .then((profile) => {
         if (cancelled) return;
         setAgent(profile);
+        setProfileAmountInput(String(profile?.amount ?? 0));
         if (profile) {
           void loadDashboardData(user.uid, isAdmin);
         }
@@ -176,10 +230,29 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     ? calculateCommission(previewBookingAmount, COMMISSION_RATES.level3)
     : 0;
 
-  // Compute commission & payout KPIs strictly from bookings belonging to current agent's chain
+  const totalTeamCount = level1Team.length + level2Team.length + level3Team.length;
+
+  const networkCommission = useMemo(
+    () =>
+      agent
+        ? calculatePartnerNetworkCommissionFromTree({
+            rootUid: agent.ownerId,
+            ownAmount: agent.amount,
+            directoryEntries: allDirectory,
+          })
+        : calculatePartnerNetworkCommissionFromTree({
+            rootUid: '',
+            ownAmount: 0,
+            directoryEntries: [],
+          }),
+    [agent, allDirectory]
+  );
+
+  // Compute commission & payout KPIs combining verified bookings + Level 1 total network commission
   const earningsStats = useMemo(() => {
     if (!user) {
       return {
+        verifiedBookingsTotal: 0,
         verifiedTotal: 0,
         pendingTotal: 0,
         reservedPayouts: 0,
@@ -188,7 +261,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       };
     }
 
-    let verifiedTotal = 0;
+    let verifiedBookingsTotal = 0;
     let pendingTotal = 0;
     let ownBookingsCount = 0;
 
@@ -201,24 +274,35 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       if (b.level2AgentId === user.uid) myCut += b.level2CommissionInr;
       if (b.level3AgentId === user.uid) myCut += b.level3CommissionInr;
 
-      if (b.status === 'verified') verifiedTotal += myCut;
+      if (b.status === 'verified') verifiedBookingsTotal += myCut;
       if (b.status === 'pending') pendingTotal += myCut;
     }
+
+    const verifiedTotal =
+      Math.round((verifiedBookingsTotal + networkCommission.totalLevel1Commission) * 100) / 100;
 
     const reservedPayouts = payouts
       .filter((p) => p.agentId === user.uid && p.status !== 'rejected')
       .reduce((sum, p) => sum + p.amountInr, 0);
 
     return {
+      verifiedBookingsTotal,
       verifiedTotal,
       pendingTotal,
       reservedPayouts,
-      availableBalance: Math.max(0, verifiedTotal - reservedPayouts),
+      availableBalance: Math.max(0, Math.round((verifiedTotal - reservedPayouts) * 100) / 100),
       ownBookingsCount,
     };
-  }, [user, bookings, payouts]);
+  }, [user, bookings, payouts, networkCommission.totalLevel1Commission]);
 
-  const totalTeamCount = level1Team.length + level2Team.length + level3Team.length;
+  const adminAmountOverrideByUid = useMemo(() => {
+    const map: Record<string, number | undefined> = {};
+    for (const [uid, draft] of Object.entries(adminAmountDrafts)) {
+      const trimmed = draft.trim();
+      map[uid] = trimmed === '' ? 0 : Number(trimmed);
+    }
+    return map;
+  }, [adminAmountDrafts]);
 
   const referralShareLink = useMemo(() => {
     if (!agent) return '';
@@ -231,7 +315,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     }
   }, [agent]);
 
-  const handleCopy = async (text: string, key: 'code' | 'link') => {
+  const handleCopy = async (text: string, key: 'code' | 'link' | 'regMessage') => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
@@ -272,6 +356,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     setActionSuccess('');
     setRegSubmitting(true);
     try {
+      const parsedAmount = regAmount.trim() === '' ? 0 : Number(regAmount);
+      if (!Number.isFinite(parsedAmount) || parsedAmount < BLUEPRINT_LIMITS.profileAmountMin || parsedAmount > BLUEPRINT_LIMITS.profileAmountMax) {
+        setActionError('Amount must be a valid number between 0 and 10,00,00,000.');
+        setRegSubmitting(false);
+        return;
+      }
       const profile = await registerPartnerAgent({
         uid: user.uid,
         email: user.email,
@@ -279,14 +369,228 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         phone: regPhone,
         city: regCity,
         sponsorCode: regSponsorCode,
+        amount: parsedAmount,
       });
       setAgent(profile);
-      setActionSuccess(`Partner account activated. Your referral code is ${profile.referralCode}.`);
+      setProfileAmountInput(String(profile.amount ?? 0));
+      const rootComm = calculateRootPartnerCommission(profile.amount);
+      setRegistrationConfirmation({
+        partnerId: profile.referralCode,
+        phone: profile.phone,
+        displayName: profile.displayName,
+        commission: rootComm,
+      });
+      setActionSuccess(
+        `Registration done successfully · Partner ID: ${profile.referralCode} · Mobile: ${profile.phone} · Level 1 Direct Commission (${COMMISSION_RATES.level1}%): Rs. ${rootComm.toLocaleString('en-IN', { maximumFractionDigits: 2 })}.`
+      );
       await loadDashboardData(user.uid, isAdmin);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Registration failed. Please check your details.');
     } finally {
       setRegSubmitting(false);
+    }
+  };
+
+  const handleSaveOwnAmount = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!agent) return;
+    setActionError('');
+    setActionSuccess('');
+    const parsed = profileAmountInput.trim() === '' ? 0 : Number(profileAmountInput);
+    if (!Number.isFinite(parsed) || parsed < BLUEPRINT_LIMITS.profileAmountMin || parsed > BLUEPRINT_LIMITS.profileAmountMax) {
+      setActionError('Please enter a valid number between 0 and 10,00,00,000.');
+      return;
+    }
+    setSavingProfileAmount(true);
+    try {
+      const saved = await updateAgentAmount(agent.ownerId, parsed);
+      setAgent((prev) => (prev ? { ...prev, amount: saved } : prev));
+      setProfileAmountInput(String(saved));
+      setAllProfiles((prev) =>
+        prev.map((p) => (p.ownerId === agent.ownerId ? { ...p, amount: saved } : p))
+      );
+      setAllDirectory((prev) =>
+        prev.map((d) => (d.agentId === agent.ownerId ? { ...d, amount: saved } : d))
+      );
+      setAdminAmountDrafts((prev) => ({ ...prev, [agent.ownerId]: String(saved) }));
+      setActionSuccess(`Partner profile amount updated to Rs. ${saved.toLocaleString('en-IN')}.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not update profile amount.');
+    } finally {
+      setSavingProfileAmount(false);
+    }
+  };
+
+  const handleAdminSaveAmount = async (profile: AgentProfile) => {
+    setActionError('');
+    setActionSuccess('');
+    const raw = (adminAmountDrafts[profile.ownerId] ?? '').trim();
+    const parsed = raw === '' ? 0 : Number(raw);
+    if (!Number.isFinite(parsed) || parsed < BLUEPRINT_LIMITS.profileAmountMin || parsed > BLUEPRINT_LIMITS.profileAmountMax) {
+      setActionError(`Amount for ${profile.displayName} must be a number between 0 and 10,00,00,000.`);
+      return;
+    }
+    setSavingAdminAmountId(profile.ownerId);
+    try {
+      const saved = await updateAgentAmount(profile.ownerId, parsed);
+      setAllProfiles((prev) =>
+        prev.map((p) => (p.ownerId === profile.ownerId ? { ...p, amount: saved } : p))
+      );
+      setAllDirectory((prev) =>
+        prev.map((d) => (d.agentId === profile.ownerId ? { ...d, amount: saved } : d))
+      );
+      setLevel1Team((prev) =>
+        prev.map((d) => (d.agentId === profile.ownerId ? { ...d, amount: saved } : d))
+      );
+      setLevel2Team((prev) =>
+        prev.map((d) => (d.agentId === profile.ownerId ? { ...d, amount: saved } : d))
+      );
+      setLevel3Team((prev) =>
+        prev.map((d) => (d.agentId === profile.ownerId ? { ...d, amount: saved } : d))
+      );
+      setAdminAmountDrafts((prev) => ({ ...prev, [profile.ownerId]: String(saved) }));
+      if (agent?.ownerId === profile.ownerId) {
+        setAgent((prev) => (prev ? { ...prev, amount: saved } : prev));
+        setProfileAmountInput(String(saved));
+      }
+      setActionSuccess(`Updated amount for ${profile.displayName} to Rs. ${saved.toLocaleString('en-IN')}.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not update partner amount.');
+    } finally {
+      setSavingAdminAmountId(null);
+    }
+  };
+
+  const openEditModal = (profile: AgentProfile, mode: 'admin' | 'self') => {
+    setEditError('');
+    setEditName(profile.displayName);
+    setEditPhone(profile.phone);
+    setEditCity(profile.city);
+    setEditTier(profile.tier);
+    setEditStatus(profile.status);
+    setEditAmount(String(adminAmountDrafts[profile.ownerId] ?? profile.amount ?? 0));
+    setEditingProfile({ profile, mode });
+  };
+
+  const closeEditModal = () => {
+    if (savingEditProfile) return;
+    setEditingProfile(null);
+    setEditError('');
+  };
+
+  const handleSaveEditedProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!editingProfile) return;
+    setEditError('');
+    setActionError('');
+    setActionSuccess('');
+
+    const parsedAmount = editAmount.trim() === '' ? 0 : Number(editAmount);
+    if (
+      !Number.isFinite(parsedAmount) ||
+      parsedAmount < BLUEPRINT_LIMITS.profileAmountMin ||
+      parsedAmount > BLUEPRINT_LIMITS.profileAmountMax
+    ) {
+      setEditError('Amount must be a valid number between 0 and 10,00,00,000.');
+      return;
+    }
+
+    setSavingEditProfile(true);
+    try {
+      const target = editingProfile.profile;
+      const updated =
+        editingProfile.mode === 'admin'
+          ? await updateAgentProfileByAdmin({
+              agentId: target.ownerId,
+              referralCode: target.referralCode,
+              displayName: editName,
+              phone: editPhone,
+              city: editCity,
+              tier: editTier,
+              status: editStatus,
+              amount: parsedAmount,
+            })
+          : {
+              ...(await updateOwnAgentProfile({
+                agentId: target.ownerId,
+                displayName: editName,
+                phone: editPhone,
+                city: editCity,
+                amount: parsedAmount,
+              })),
+              tier: target.tier,
+              status: target.status,
+            };
+
+      setAllProfiles((prev) =>
+        prev.map((p) => (p.ownerId === target.ownerId ? { ...p, ...updated } : p))
+      );
+      setAllDirectory((prev) =>
+        prev.map((d) =>
+          d.agentId === target.ownerId
+            ? {
+                ...d,
+                displayName: updated.displayName,
+                city: updated.city,
+                tier: updated.tier,
+                amount: updated.amount,
+              }
+            : d
+        )
+      );
+      setLevel1Team((prev) =>
+        prev.map((d) =>
+          d.agentId === target.ownerId
+            ? {
+                ...d,
+                displayName: updated.displayName,
+                city: updated.city,
+                tier: updated.tier,
+                amount: updated.amount,
+              }
+            : d
+        )
+      );
+      setLevel2Team((prev) =>
+        prev.map((d) =>
+          d.agentId === target.ownerId
+            ? {
+                ...d,
+                displayName: updated.displayName,
+                city: updated.city,
+                tier: updated.tier,
+                amount: updated.amount,
+              }
+            : d
+        )
+      );
+      setLevel3Team((prev) =>
+        prev.map((d) =>
+          d.agentId === target.ownerId
+            ? {
+                ...d,
+                displayName: updated.displayName,
+                city: updated.city,
+                tier: updated.tier,
+                amount: updated.amount,
+              }
+            : d
+        )
+      );
+      setAdminAmountDrafts((prev) => ({
+        ...prev,
+        [target.ownerId]: String(updated.amount),
+      }));
+      if (agent?.ownerId === target.ownerId) {
+        setAgent((prev) => (prev ? { ...prev, ...updated } : prev));
+        setProfileAmountInput(String(updated.amount));
+      }
+      setEditingProfile(null);
+      setActionSuccess(`Saved updates for ${updated.displayName}.`);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : 'Could not save partner changes.');
+    } finally {
+      setSavingEditProfile(false);
     }
   };
 
@@ -342,7 +646,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     }
     if (numericAmount > earningsStats.availableBalance) {
       setActionError(
-        `Requested amount exceeds your available verified balance (Rs. ${earningsStats.availableBalance.toLocaleString('en-IN')}).`
+        `Requested amount exceeds your available verified balance (Rs. ${earningsStats.availableBalance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}).`
       );
       return;
     }
@@ -434,17 +738,17 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-                <div className="bg-[#0A3590] border border-white/15 rounded-xl p-4">
-                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">8%</p>
+                <div className="bg-[#052FAE] border border-white/15 rounded-xl p-4">
+                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">{COMMISSION_RATES.level1}%</p>
                   <p className="text-[13px] text-blue-100 mt-1">Level 1 · Direct tour bookings</p>
                 </div>
-                <div className="bg-[#0A3590] border border-white/15 rounded-xl p-4">
-                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">4%</p>
+                <div className="bg-[#052FAE] border border-white/15 rounded-xl p-4">
+                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">{COMMISSION_RATES.level2}%</p>
                   <p className="text-[13px] text-blue-100 mt-1">Level 2 · Team member sales</p>
                 </div>
-                <div className="bg-[#0A3590] border border-white/15 rounded-xl p-4">
-                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">2%</p>
-                  <p className="text-[13px] text-blue-100 mt-1">Level 3 · Extended network sales</p>
+                <div className="bg-[#052FAE] border border-white/15 rounded-xl p-4">
+                  <p className="font-mono text-[24px] font-semibold text-white tabular-nums">{COMMISSION_RATES.level3}%</p>
+                  <p className="text-[13px] text-blue-100 mt-1">Level 3, L4, ... · Extended network (no limit)</p>
                 </div>
               </div>
 
@@ -454,12 +758,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             </div>
 
             <div className="lg:col-span-5">
-              <div className="bg-[#0A3590] border border-white/20 rounded-2xl p-7 sm:p-9 shadow-xl">
+              <div className="bg-[#052FAE] border border-white/20 rounded-2xl p-7 sm:p-9 shadow-xl">
                 <div className="flex items-center gap-3 mb-5">
                   <img
                     src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
                     alt="Hyderabad Tours Club emblem"
-                    className="w-14 h-14 rounded-full object-cover shrink-0"
+                    className="w-[72px] h-[72px] rounded-full object-cover shrink-0"
                   />
                   <div>
                     <h2 className="font-display text-[26px] font-medium text-white leading-tight">
@@ -531,7 +835,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             </button>
           </div>
 
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6 sm:p-9">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6 sm:p-9">
             <p className="text-[13px] font-medium text-blue-200 mb-1.5">
               One-Time Agent Onboarding · {user.email}
             </p>
@@ -556,7 +860,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Ravi Kumar"
-                    className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                   />
                 </div>
                 <div>
@@ -571,7 +875,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -589,7 +893,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regCity}
                     onChange={(e) => setRegCity(e.target.value)}
                     placeholder="Hyderabad"
-                    className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                   />
                 </div>
 
@@ -608,12 +912,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                         setSponsorVerifiedName(null);
                       }}
                       placeholder="HTCXXXX1234"
-                      className="flex-1 min-w-0 h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-mono text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                      className="flex-1 min-w-0 h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-mono text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                     />
                     <button
                       type="button"
                       onClick={() => void handleVerifySponsor()}
-                      className="h-11 px-3.5 bg-[#052059] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+                      className="h-11 px-3.5 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Verify
                     </button>
@@ -625,6 +929,33 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     </p>
                   )}
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="agent-amount" className="block text-[13px] font-semibold text-blue-100 mb-1.5">
+                  Amount (Number)
+                </label>
+                <input
+                  id="agent-amount"
+                  type="number"
+                  inputMode="decimal"
+                  min={BLUEPRINT_LIMITS.profileAmountMin}
+                  max={BLUEPRINT_LIMITS.profileAmountMax}
+                  step="any"
+                  value={regAmount}
+                  onChange={(e) => setRegAmount(e.target.value)}
+                  placeholder="0"
+                  className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-mono tabular-nums text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                />
+                <p className="mt-2 text-[12.5px] text-blue-200 flex items-center justify-between gap-2 bg-[#001B73]/70 border border-white/15 rounded-lg px-3 py-2">
+                  <span>Root Partner Commission ({COMMISSION_RATES.level1}% of amount)</span>
+                  <span className="font-mono font-semibold text-white tabular-nums">
+                    Rs.{' '}
+                    {calculateRootPartnerCommission(
+                      regAmount.trim() === '' ? 0 : Number(regAmount)
+                    ).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                  </span>
+                </p>
               </div>
 
               {actionError && (
@@ -677,9 +1008,17 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
+              onClick={() => openEditModal(agent, 'self')}
+              className="h-10 px-4 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 text-white text-[13px] font-semibold rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <Pencil className="w-4 h-4" />
+              <span>Edit Profile</span>
+            </button>
+            <button
+              type="button"
               onClick={() => void loadDashboardData(user.uid, isAdmin)}
               disabled={loadingData}
-              className="h-10 px-4 bg-[#052059] hover:bg-[#1D4ED8] border border-white/25 text-white text-[13px] font-semibold rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+              className="h-10 px-4 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 text-white text-[13px] font-semibold rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
             >
               <RefreshCw className={`w-4 h-4 ${loadingData ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -687,7 +1026,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={() => void signOutUser()}
-              className="h-10 px-4 bg-[#052059] hover:bg-white/15 border border-white/25 text-white text-[13px] font-semibold rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer"
+              className="h-10 px-4 bg-[#001B73] hover:bg-white/15 border border-white/25 text-white text-[13px] font-semibold rounded-lg inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -696,7 +1035,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         </div>
 
         {/* Shareable Referral Strip */}
-        <div className="mt-6 bg-[#0A3590] border border-white/15 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="mt-6 bg-[#052FAE] border border-white/15 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[12px] font-medium text-blue-200 mb-1">
               Your Unique Referral Code &amp; Invite Link
@@ -709,7 +1048,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={() => void handleCopy(agent.referralCode, 'code')}
-              className="h-10 px-4 bg-[#052059] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-mono font-semibold text-white inline-flex items-center gap-2 cursor-pointer"
+              className="h-10 px-4 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-mono font-semibold text-white inline-flex items-center gap-2 cursor-pointer"
             >
               {copiedKey === 'code' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedKey === 'code' ? 'Copied Code' : agent.referralCode}</span>
@@ -727,34 +1066,117 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
         {/* KPI Row */}
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-5">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-5">
             <p className="text-[12.5px] font-medium text-blue-200 mb-1">Verified Commissions</p>
             <p className="font-mono text-[26px] font-semibold text-white tabular-nums">
-              Rs. {earningsStats.verifiedTotal.toLocaleString('en-IN')}
+              Rs. {earningsStats.verifiedTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+            </p>
+            <p className="text-[11.5px] text-blue-200/85 tabular-nums mt-1">
+              L1 Total (Rs.{' '}
+              {networkCommission.totalLevel1Commission.toLocaleString('en-IN', {
+                maximumFractionDigits: 2,
+              })}
+              ) + Bookings (Rs.{' '}
+              {earningsStats.verifiedBookingsTotal.toLocaleString('en-IN', {
+                maximumFractionDigits: 2,
+              })}
+              )
             </p>
           </div>
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-5">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-5">
             <p className="text-[12.5px] font-medium text-blue-200 mb-1">Pending Verification</p>
             <p className="font-mono text-[26px] font-semibold text-white tabular-nums">
-              Rs. {earningsStats.pendingTotal.toLocaleString('en-IN')}
+              Rs. {earningsStats.pendingTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </p>
           </div>
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-5">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-5">
             <p className="text-[12.5px] font-medium text-blue-200 mb-1">Available Balance</p>
             <p className="font-mono text-[26px] font-semibold text-white tabular-nums">
-              Rs. {earningsStats.availableBalance.toLocaleString('en-IN')}
+              Rs. {earningsStats.availableBalance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </p>
           </div>
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-5">
-            <p className="text-[12.5px] font-medium text-blue-200 mb-1">Network Team (L1 / L2 / L3)</p>
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-5">
+            <p className="text-[12.5px] font-medium text-blue-200 mb-1">
+              Network Team{' '}
+              {networkCommission.maxDisplayLevel > 3
+                ? `(L1–L${networkCommission.maxDisplayLevel})`
+                : '(L2 / L3+)'}
+            </p>
             <p className="font-mono text-[26px] font-semibold text-white tabular-nums">
               {totalTeamCount}{' '}
               <span className="text-[13px] font-normal text-blue-200">
-                ({level1Team.length}/{level2Team.length}/{level3Team.length})
+                (L2: {networkCommission.level2MemberCount} · L3+: {networkCommission.extendedMemberCount})
               </span>
             </p>
           </div>
         </div>
+
+        {/* Partner Profile Amount Strip */}
+        <form
+          onSubmit={(e) => void handleSaveOwnAmount(e)}
+          className="mt-4 bg-[#052FAE] border border-white/15 rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        >
+          <div className="flex flex-wrap items-center gap-8 sm:gap-10">
+            <div>
+              <p className="text-[12.5px] font-medium text-blue-200">
+                Partner Profile Amount
+              </p>
+              <p className="font-mono text-[22px] font-semibold text-white tabular-nums mt-0.5">
+                Rs. {(agent.amount ?? 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+              </p>
+            </div>
+            <div className="pl-0 sm:pl-8 sm:border-l sm:border-white/15">
+              <p className="text-[12.5px] font-medium text-amber-200">
+                Level 1 Total Commission ({COMMISSION_RATES.level1}% + {COMMISSION_RATES.level2}% + {COMMISSION_RATES.level3}% per L3+ level)
+              </p>
+              <p className="font-mono text-[22px] font-semibold text-white tabular-nums mt-0.5">
+                Rs.{' '}
+                {networkCommission.totalLevel1Commission.toLocaleString('en-IN', {
+                  maximumFractionDigits: 2,
+                })}
+              </p>
+              <p className="text-[12px] text-blue-200 tabular-nums mt-1">
+                {COMMISSION_RATES.level1}% Direct (Rs.{' '}
+                {networkCommission.directCommission.toLocaleString('en-IN', {
+                  maximumFractionDigits: 2,
+                })}
+                ) + {COMMISSION_RATES.level2}% L2 Team (Rs.{' '}
+                {networkCommission.level2Commission.toLocaleString('en-IN', {
+                  maximumFractionDigits: 2,
+                })}
+                ) + {COMMISSION_RATES.level3}% L3+ Network (Rs.{' '}
+                {networkCommission.level3Commission.toLocaleString('en-IN', {
+                  maximumFractionDigits: 2,
+                })}
+                )
+                {networkCommission.maxDisplayLevel > 3
+                  ? ` · Max L${networkCommission.maxDisplayLevel}`
+                  : ''}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <input
+              id="profile-amount-edit"
+              type="number"
+              inputMode="decimal"
+              min={BLUEPRINT_LIMITS.profileAmountMin}
+              max={BLUEPRINT_LIMITS.profileAmountMax}
+              step="any"
+              aria-label="Partner profile amount"
+              value={profileAmountInput}
+              onChange={(e) => setProfileAmountInput(e.target.value)}
+              className="w-40 sm:w-48 h-10 px-3.5 bg-[#001B73] border border-white/25 rounded-lg text-[14px] font-mono tabular-nums text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+            />
+            <button
+              type="submit"
+              disabled={savingProfileAmount}
+              className="h-10 px-4 bg-[#1D4ED8] hover:bg-[#2563EB] disabled:opacity-60 border border-white/25 rounded-lg text-[13px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {savingProfileAmount ? 'Saving...' : 'Save Amount'}
+            </button>
+          </div>
+        </form>
 
         {/* Feedback Banners */}
         {actionError && (
@@ -778,13 +1200,17 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         <div
           role="tablist"
           aria-label="Partner portal sections"
-          className="mt-7 mb-7 flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit"
+          className="mt-7 mb-7 flex flex-wrap items-center gap-1.5 p-1.5 bg-[#001B73] border border-white/15 rounded-xl w-fit"
         >
           {(
             [
               { id: 'network', label: 'Network Tree' },
               { id: 'bookings', label: 'Tour Bookings' },
               { id: 'payouts', label: 'Payouts' },
+              {
+                id: 'inbox',
+                label: openSupportCount > 0 ? `Support Inbox (${openSupportCount})` : 'Support Inbox',
+              },
               ...(isAdmin ? [{ id: 'admin' as PortalTab, label: 'Admin Review' }] : []),
             ] as { id: PortalTab; label: string }[]
           ).map((tab) => {
@@ -810,98 +1236,118 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {portalTab === 'network' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#052059] border border-white/15 rounded-xl p-5">
-                <p className="text-[12px] font-semibold text-blue-200 uppercase tracking-wide mb-1">
+              <div className="bg-[#001B73] border border-amber-300/45 rounded-xl p-5">
+                <p className="text-[12px] font-semibold text-amber-200 uppercase tracking-wide mb-1">
                   Level 1 · Direct Sales
                 </p>
                 <p className="font-mono text-[22px] font-semibold text-white tabular-nums mb-1">
-                  {COMMISSION_RATES.level1}% Commission
+                  Rs.{' '}
+                  {networkCommission.totalLevel1Commission.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
-                <p className="text-[13px] text-blue-100">
-                  Earned on verified tour bookings you refer directly.
-                </p>
-              </div>
-              <div className="bg-[#052059] border border-white/15 rounded-xl p-5">
-                <p className="text-[12px] font-semibold text-blue-200 uppercase tracking-wide mb-1">
-                  Level 2 · Direct Team
-                </p>
-                <p className="font-mono text-[22px] font-semibold text-white tabular-nums mb-1">
-                  {COMMISSION_RATES.level2}% Commission
-                </p>
-                <p className="text-[13px] text-blue-100">
-                  Earned on verified bookings made by partners you sponsored.
-                </p>
-              </div>
-              <div className="bg-[#052059] border border-white/15 rounded-xl p-5">
-                <p className="text-[12px] font-semibold text-blue-200 uppercase tracking-wide mb-1">
-                  Level 3 · Extended Team
-                </p>
-                <p className="font-mono text-[22px] font-semibold text-white tabular-nums mb-1">
-                  {COMMISSION_RATES.level3}% Commission
-                </p>
-                <p className="text-[13px] text-blue-100">
-                  Earned on verified bookings across your second-generation partners.
-                </p>
-              </div>
-            </div>
-
-            {[
-              { label: 'Level 1 — Direct Sponsored Partners', members: level1Team },
-              { label: 'Level 2 — Team Partners', members: level2Team },
-              { label: 'Level 3 — Extended Network Partners', members: level3Team },
-            ].map((tierGroup) => (
-              <div
-                key={tierGroup.label}
-                className="bg-[#0A3590] border border-white/15 rounded-2xl p-6"
-              >
-                <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-blue-200" />
-                    <h2 className="font-display text-[22px] font-medium text-white">
-                      {tierGroup.label}
-                    </h2>
-                  </div>
-                  <span className="text-[13px] font-mono text-blue-200 tabular-nums">
-                    {tierGroup.members.length} {tierGroup.members.length === 1 ? 'member' : 'members'}
+                <p className="text-[12.5px] text-blue-100 tabular-nums space-y-0.5">
+                  <span className="block">
+                    {COMMISSION_RATES.level1}% direct tour bookings: Rs.{' '}
+                    {networkCommission.directCommission.toLocaleString('en-IN', {
+                      maximumFractionDigits: 2,
+                    })}
                   </span>
-                </div>
-
-                {tierGroup.members.length === 0 ? (
-                  <p className="text-[14px] text-blue-100">
-                    No partners in this level yet. Share your referral link ({agent.referralCode}) to grow your booking team.
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {tierGroup.members.map((member) => (
+                  <span className="block">
+                    + {COMMISSION_RATES.level2}% Level 2 team sales: Rs.{' '}
+                    {networkCommission.level2Commission.toLocaleString('en-IN', {
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                  <span className="block">
+                    + {COMMISSION_RATES.level3}% L3, L4, ... extended network: Rs.{' '}
+                    {networkCommission.level3Commission.toLocaleString('en-IN', {
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </p>
+              </div>
+              <div className="bg-[#001B73] border border-white/15 rounded-xl p-5">
+                <p className="text-[12px] font-semibold text-blue-200 uppercase tracking-wide mb-1">
+                  Level 2 · Team Member Sales
+                </p>
+                <p className="font-mono text-[22px] font-semibold text-white tabular-nums mb-1">
+                  {COMMISSION_RATES.level2}% · Rs.{' '}
+                  {networkCommission.level2Commission.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                  })}
+                </p>
+                <p className="text-[13px] text-blue-100">
+                  From {networkCommission.level2MemberCount}{' '}
+                  {networkCommission.level2MemberCount === 1 ? 'direct team member' : 'direct team members'} (Rs.{' '}
+                  {networkCommission.level2AmountSum.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                  })}
+                  ).
+                </p>
+              </div>
+              <div className="bg-[#001B73] border border-white/15 rounded-xl p-5">
+                <p className="text-[12px] font-semibold text-blue-200 uppercase tracking-wide mb-1">
+                  Level 3+ · Extended Network Sales
+                </p>
+                <p className="font-mono text-[22px] font-semibold text-white tabular-nums mb-1">
+                  {COMMISSION_RATES.level3}% each · Rs.{' '}
+                  {networkCommission.level3Commission.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                  })}
+                </p>
+                <p className="text-[13px] text-blue-100">
+                  From {networkCommission.extendedMemberCount}{' '}
+                  {networkCommission.extendedMemberCount === 1 ? 'extended member' : 'extended members'}{' '}
+                  {networkCommission.extendedLevels.length > 0
+                    ? `across L3–L${networkCommission.maxDisplayLevel} `
+                    : '(L3, L4, ... unlimited) '}
+                  (Rs.{' '}
+                  {networkCommission.level3AmountSum.toLocaleString('en-IN', {
+                    maximumFractionDigits: 2,
+                  })}
+                  ).
+                </p>
+                {networkCommission.extendedLevels.length > 0 && (
+                  <div className="mt-2.5 pt-2.5 border-t border-white/15 space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {networkCommission.extendedLevels.map((lvl) => (
                       <div
-                        key={member.agentId}
-                        className="bg-[#052059] border border-white/15 rounded-xl p-4"
+                        key={lvl.displayLevel}
+                        className="flex items-center justify-between gap-2 text-[12px] text-blue-100 tabular-nums"
                       >
-                        <div className="flex items-baseline justify-between gap-2 mb-1">
-                          <h3 className="text-[15px] font-semibold text-white truncate">
-                            {member.displayName}
-                          </h3>
-                          <span className="text-[12px] font-mono text-blue-200 shrink-0">
-                            {member.tier}
-                          </span>
-                        </div>
-                        <p className="text-[13px] text-blue-100">{member.city}</p>
-                        <p className="text-[12px] font-mono text-blue-200 mt-2">
-                          {member.referralCode} · Joined {formatReadableDate(member.createdAt)}
-                        </p>
+                        <span>
+                          L{lvl.displayLevel} ({lvl.rate}%) · {lvl.memberCount}{' '}
+                          {lvl.memberCount === 1 ? 'member' : 'members'}
+                        </span>
+                        <span className="font-mono text-white">
+                          Rs.{' '}
+                          {lvl.commission.toLocaleString('en-IN', {
+                            maximumFractionDigits: 2,
+                          })}
+                        </span>
                       </div>
                     ))}
                   </div>
                 )}
               </div>
-            ))}
+            </div>
+
+            <NetworkHierarchyTree
+              rootAgent={agent}
+              level1Team={level1Team}
+              level2Team={level2Team}
+              level3Team={level3Team}
+              allDirectory={allDirectory}
+              isAdmin={isAdmin}
+              rootTotalCommission={networkCommission.totalLevel1Commission}
+            />
           </div>
         )}
 
         {/* ---- TAB: TOUR BOOKINGS & COMMISSION LEDGER ---- */}
         {portalTab === 'bookings' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="lg:col-span-5 bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <h2 className="font-display text-[24px] font-medium text-white mb-1.5">
                 Log a Referred Booking
               </h2>
@@ -918,10 +1364,10 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     id="mlm-tour"
                     value={bookingTourId}
                     onChange={(e) => setBookingTourId(e.target.value)}
-                    className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white focus:outline-none focus:border-white"
                   >
                     {TOURS.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-[#052059] text-white">
+                      <option key={t.id} value={t.id} className="bg-[#001B73] text-white">
                         {t.title} (Rs. {t.pricePerPerson.toLocaleString('en-IN')}/seat)
                       </option>
                     ))}
@@ -940,7 +1386,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       max={20}
                       value={bookingSeats}
                       onChange={(e) => setBookingSeats(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-                      className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white tabular-nums focus:outline-none focus:border-white"
+                      className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white tabular-nums focus:outline-none focus:border-white"
                     />
                   </div>
                   <div>
@@ -954,7 +1400,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       value={bookingRef}
                       onChange={(e) => setBookingRef(e.target.value.toUpperCase().replace(/[^A-Z0-9\-]/g, ''))}
                       placeholder="MT-4821"
-                      className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-mono text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                      className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-mono text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                     />
                   </div>
                 </div>
@@ -971,11 +1417,11 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={bookingCustomerLabel}
                     onChange={(e) => setBookingCustomerLabel(e.target.value)}
                     placeholder="Srinivas Family (no phone/email)"
-                    className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                   />
                 </div>
 
-                <div className="bg-[#052059] border border-white/15 rounded-xl p-4 space-y-1.5 text-[13px] tabular-nums">
+                <div className="bg-[#001B73] border border-white/15 rounded-xl p-4 space-y-1.5 text-[13px] tabular-nums">
                   <div className="flex justify-between">
                     <span className="text-blue-200">Booking Value</span>
                     <span className="font-mono font-semibold text-white">
@@ -983,14 +1429,14 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-blue-200">Your L1 Commission (8%)</span>
+                    <span className="text-blue-200">Your L1 Commission ({COMMISSION_RATES.level1}%)</span>
                     <span className="font-mono font-semibold text-white">
                       Rs. {previewL1.toLocaleString('en-IN')}
                     </span>
                   </div>
                   {previewL2 > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-blue-200">Upline L2 Commission (4%)</span>
+                      <span className="text-blue-200">Upline L2 Commission ({COMMISSION_RATES.level2}%)</span>
                       <span className="font-mono text-blue-100">
                         Rs. {previewL2.toLocaleString('en-IN')}
                       </span>
@@ -998,7 +1444,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   )}
                   {previewL3 > 0 && (
                     <div className="flex justify-between">
-                      <span className="text-blue-200">Upline L3 Commission (2%)</span>
+                      <span className="text-blue-200">Upline L3 Commission ({COMMISSION_RATES.level3}%)</span>
                       <span className="font-mono text-blue-100">
                         Rs. {previewL3.toLocaleString('en-IN')}
                       </span>
@@ -1016,7 +1462,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               </form>
             </div>
 
-            <div className="lg:col-span-7 bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="lg:col-span-7 bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
                 <h2 className="font-display text-[24px] font-medium text-white">
                   Commission Ledger
@@ -1035,7 +1481,11 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   {bookings.map((b) => {
                     const isL1 = b.level1AgentId === user.uid;
                     const isL2 = b.level2AgentId === user.uid;
-                    const tierLabel = isL1 ? 'L1 (8%)' : isL2 ? 'L2 (4%)' : 'L3 (2%)';
+                    const tierLabel = isL1
+                      ? `L1 (${COMMISSION_RATES.level1}%)`
+                      : isL2
+                        ? `L2 (${COMMISSION_RATES.level2}%)`
+                        : `L3 (${COMMISSION_RATES.level3}%)`;
                     const earned = isL1
                       ? b.level1CommissionInr
                       : isL2
@@ -1045,7 +1495,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     return (
                       <div
                         key={b.bookingId}
-                        className="bg-[#052059] border border-white/15 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="bg-[#001B73] border border-white/15 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="min-w-0">
                           <p className="text-[12px] font-mono text-blue-200 tabular-nums">
@@ -1091,7 +1541,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {/* ---- TAB: PAYOUTS ---- */}
         {portalTab === 'payouts' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="lg:col-span-5 bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <div className="flex items-center gap-2 mb-1.5">
                 <Wallet className="w-5 h-5 text-blue-200" />
                 <h2 className="font-display text-[24px] font-medium text-white">
@@ -1101,7 +1551,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <p className="text-[13.5px] text-blue-100 mb-5 tabular-nums">
                 Available verified balance:{' '}
                 <strong className="text-white font-mono">
-                  Rs. {earningsStats.availableBalance.toLocaleString('en-IN')}
+                  Rs. {earningsStats.availableBalance.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
                 </strong>
               </p>
 
@@ -1119,7 +1569,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={payoutAmount}
                     onChange={(e) => setPayoutAmount(e.target.value)}
                     placeholder="500"
-                    className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 tabular-nums focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 tabular-nums focus:outline-none focus:border-white"
                   />
                 </div>
 
@@ -1131,10 +1581,10 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     id="pay-method"
                     value={payoutMethod}
                     onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod)}
-                    className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white"
                   >
-                    <option value="upi" className="bg-[#052059] text-white">UPI</option>
-                    <option value="bank_transfer" className="bg-[#052059] text-white">Bank Transfer (IMPS / NEFT)</option>
+                    <option value="upi" className="bg-[#001B73] text-white">UPI</option>
+                    <option value="bank_transfer" className="bg-[#001B73] text-white">Bank Transfer (IMPS / NEFT)</option>
                   </select>
                 </div>
 
@@ -1150,7 +1600,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={payoutDestination}
                     onChange={(e) => setPayoutDestination(e.target.value)}
                     placeholder={payoutMethod === 'upi' ? 'name@upi' : 'Acct 4321 · HDFC0001234'}
-                    className="w-full h-11 px-3 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                    className="w-full h-11 px-3 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
                   />
                 </div>
 
@@ -1164,7 +1614,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               </form>
             </div>
 
-            <div className="lg:col-span-7 bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="lg:col-span-7 bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
                 <h2 className="font-display text-[24px] font-medium text-white">
                   Payout History
@@ -1183,7 +1633,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   {myPayouts.map((p) => (
                     <div
                       key={p.payoutId}
-                      className="bg-[#052059] border border-white/15 rounded-xl p-4 flex items-center justify-between gap-4"
+                      className="bg-[#001B73] border border-white/15 rounded-xl p-4 flex items-center justify-between gap-4"
                     >
                       <div>
                         <p className="text-[12px] font-mono text-blue-200">
@@ -1212,7 +1662,123 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {/* ---- TAB: ADMIN REVIEW (Strictly Admin Only) ---- */}
         {portalTab === 'admin' && isAdmin && (
           <div className="space-y-6">
-            <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6">
+              <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
+                <h2 className="font-display text-[24px] font-medium text-white">
+                  Partner Profiles
+                </h2>
+                <span className="text-[13px] font-mono text-blue-200 tabular-nums">
+                  {allProfiles.length} profiles
+                </span>
+              </div>
+
+              {allProfiles.length === 0 ? (
+                <p className="text-[14px] text-blue-100">No partner profiles found yet.</p>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-white/15 text-[12px] font-semibold uppercase tracking-wide text-blue-200">
+                        <th className="py-2.5 pr-4">Partner</th>
+                        <th className="py-2.5 px-4">City</th>
+                        <th className="py-2.5 px-4">Referral Code</th>
+                        <th className="py-2.5 px-4">Tier</th>
+                        <th className="py-2.5 px-4">Status</th>
+                        <th className="py-2.5 px-4 text-right">Amount</th>
+                        <th className="py-2.5 px-4 text-right">Level 1 Total (5%+2%+1% L3+)</th>
+                        <th className="py-2.5 pl-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/10 text-[13.5px]">
+                      {allProfiles.map((p) => {
+                        const draftVal = adminAmountDrafts[p.ownerId] ?? String(p.amount ?? 0);
+                        const numericVal = draftVal.trim() === '' ? 0 : Number(draftVal);
+                        const pBreakdown = calculatePartnerNetworkCommissionFromTree({
+                          rootUid: p.ownerId,
+                          ownAmount: numericVal,
+                          directoryEntries: allDirectory,
+                          amountOverrideByUid: adminAmountOverrideByUid,
+                        });
+                        return (
+                        <tr key={p.ownerId}>
+                          <td className="py-3 pr-4">
+                            <p className="font-semibold text-white">{p.displayName}</p>
+                            <p className="text-[12px] text-blue-200">{p.email}</p>
+                          </td>
+                          <td className="py-3 px-4 text-blue-100">{p.city}</td>
+                          <td className="py-3 px-4 font-mono text-white">{p.referralCode}</td>
+                          <td className="py-3 px-4 text-blue-100">{p.tier}</td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`text-[12px] font-semibold uppercase tracking-wide ${
+                                p.status === 'suspended' ? 'text-rose-200' : 'text-emerald-200'
+                              }`}
+                            >
+                              {p.status}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex items-center justify-end gap-2">
+                              <input
+                                type="number"
+                                inputMode="decimal"
+                                min={BLUEPRINT_LIMITS.profileAmountMin}
+                                max={BLUEPRINT_LIMITS.profileAmountMax}
+                                step="any"
+                                aria-label={`Amount for ${p.displayName}`}
+                                value={draftVal}
+                                onChange={(e) =>
+                                  setAdminAmountDrafts((prev) => ({
+                                    ...prev,
+                                    [p.ownerId]: e.target.value,
+                                  }))
+                                }
+                                className="w-32 h-9 px-2.5 bg-[#001B73] border border-white/25 rounded-lg text-[13px] font-mono tabular-nums text-white text-right focus:outline-none focus:border-white"
+                              />
+                              <button
+                                type="button"
+                                disabled={savingAdminAmountId === p.ownerId}
+                                onClick={() => void handleAdminSaveAmount(p)}
+                                className="h-9 px-3 bg-[#1D4ED8] hover:bg-[#2563EB] disabled:opacity-60 border border-white/25 rounded-lg text-[12px] font-semibold text-white whitespace-nowrap cursor-pointer"
+                              >
+                                {savingAdminAmountId === p.ownerId ? 'Saving...' : 'Save'}
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
+                            <p className="font-mono font-semibold text-amber-200 tabular-nums">
+                              Rs.{' '}
+                              {pBreakdown.totalLevel1Commission.toLocaleString('en-IN', {
+                                maximumFractionDigits: 2,
+                              })}
+                            </p>
+                            <p className="text-[11px] text-blue-200/85 tabular-nums">
+                              {pBreakdown.directCommission.toLocaleString('en-IN', { maximumFractionDigits: 2 })} +{' '}
+                              {pBreakdown.level2Commission.toLocaleString('en-IN', { maximumFractionDigits: 2 })} +{' '}
+                              {pBreakdown.level3Commission.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                              {pBreakdown.maxDisplayLevel > 3 ? ` (L3–L${pBreakdown.maxDisplayLevel})` : ''}
+                            </p>
+                          </td>
+                          <td className="py-3 pl-4 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => openEditModal(p, 'admin')}
+                              className="h-9 px-3 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                          </td>
+                        </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-white/15">
                 <h2 className="font-display text-[24px] font-medium text-white">
                   Admin Booking Verification Queue
@@ -1229,7 +1795,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   {bookings.map((b) => (
                     <div
                       key={b.bookingId}
-                      className="bg-[#052059] border border-white/15 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-[#001B73] border border-white/15 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div>
                         <p className="text-[12px] font-mono text-blue-200 tabular-nums">
@@ -1271,7 +1837,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               )}
             </div>
 
-            <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6">
+            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6">
               <h2 className="font-display text-[24px] font-medium text-white mb-4 pb-3 border-b border-white/15">
                 Admin Payout Approvals
               </h2>
@@ -1283,7 +1849,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   {payouts.map((p) => (
                     <div
                       key={p.payoutId}
-                      className="bg-[#052059] border border-white/15 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="bg-[#001B73] border border-white/15 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div>
                         <p className="text-[12px] font-mono text-blue-200">
@@ -1300,7 +1866,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                             <button
                               type="button"
                               onClick={() => void handleAdminPayoutAction(p.payoutId, 'approved')}
-                              className="h-9 px-3.5 bg-[#0A3590] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[12.5px] font-semibold text-white cursor-pointer"
+                              className="h-9 px-3.5 bg-[#052FAE] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[12.5px] font-semibold text-white cursor-pointer"
                             >
                               Approve
                             </button>
@@ -1328,7 +1894,284 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             </div>
           </div>
         )}
+
+        {/* ---- TAB: SUPPORT INBOX ---- */}
+        {portalTab === 'inbox' && (
+          <SupportInboxPanel
+            agentUid={agent.ownerId}
+            agentName={agent.displayName}
+            isAdmin={isAdmin}
+            onOpenCountChange={setOpenSupportCount}
+          />
+        )}
       </div>
+
+      {/* Edit Partner Profile Modal */}
+      {editingProfile && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-partner-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6"
+          onClick={closeEditModal}
+        >
+          <div
+            className="w-full max-w-lg bg-[#052FAE] border border-white/20 rounded-2xl p-6 sm:p-7 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/15">
+              <div>
+                <h2 id="edit-partner-title" className="font-display text-[24px] font-medium text-white leading-tight">
+                  {editingProfile.mode === 'admin' ? 'Edit Partner Profile' : 'Edit My Profile'}
+                </h2>
+                <p className="text-[12.5px] font-mono text-blue-200 mt-1">
+                  {editingProfile.profile.email} · {editingProfile.profile.referralCode}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close edit dialog"
+                onClick={closeEditModal}
+                className="w-9 h-9 rounded-lg bg-[#001B73] hover:bg-[#1D4ED8] border border-white/20 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={(e) => void handleSaveEditedProfile(e)} className="mt-5 space-y-4">
+              <div>
+                <label htmlFor="edit-partner-name" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  id="edit-partner-name"
+                  type="text"
+                  required
+                  minLength={BLUEPRINT_LIMITS.displayNameMin}
+                  maxLength={BLUEPRINT_LIMITS.displayNameMax}
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="w-full h-11 px-3.5 bg-[#001B73] border border-white/25 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="edit-partner-phone" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                    Phone Number
+                  </label>
+                  <input
+                    id="edit-partner-phone"
+                    type="tel"
+                    required
+                    minLength={BLUEPRINT_LIMITS.phoneMin}
+                    maxLength={BLUEPRINT_LIMITS.phoneMax}
+                    value={editPhone}
+                    onChange={(e) => setEditPhone(e.target.value)}
+                    className="w-full h-11 px-3.5 bg-[#001B73] border border-white/25 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="edit-partner-city" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                    City
+                  </label>
+                  <input
+                    id="edit-partner-city"
+                    type="text"
+                    required
+                    minLength={BLUEPRINT_LIMITS.cityMin}
+                    maxLength={BLUEPRINT_LIMITS.cityMax}
+                    value={editCity}
+                    onChange={(e) => setEditCity(e.target.value)}
+                    className="w-full h-11 px-3.5 bg-[#001B73] border border-white/25 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                  />
+                </div>
+              </div>
+
+              {editingProfile.mode === 'admin' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="edit-partner-tier" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                      Partner Tier
+                    </label>
+                    <select
+                      id="edit-partner-tier"
+                      value={editTier}
+                      onChange={(e) => setEditTier(e.target.value as AgentTier)}
+                      className="w-full h-11 px-3 bg-[#001B73] border border-white/25 rounded-lg text-[14px] text-white focus:outline-none focus:border-white"
+                    >
+                      <option value="Partner" className="bg-[#001B73] text-white">Partner</option>
+                      <option value="Senior Partner" className="bg-[#001B73] text-white">Senior Partner</option>
+                      <option value="Regional Lead" className="bg-[#001B73] text-white">Regional Lead</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="edit-partner-status" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                      Account Status
+                    </label>
+                    <select
+                      id="edit-partner-status"
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value as AgentStatus)}
+                      className="w-full h-11 px-3 bg-[#001B73] border border-white/25 rounded-lg text-[14px] text-white focus:outline-none focus:border-white"
+                    >
+                      <option value="active" className="bg-[#001B73] text-white">Active</option>
+                      <option value="suspended" className="bg-[#001B73] text-white">Suspended</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="edit-partner-amount" className="block text-[12.5px] font-semibold text-blue-100 mb-1.5">
+                  Profile Amount (Number)
+                </label>
+                <input
+                  id="edit-partner-amount"
+                  type="number"
+                  inputMode="decimal"
+                  min={BLUEPRINT_LIMITS.profileAmountMin}
+                  max={BLUEPRINT_LIMITS.profileAmountMax}
+                  step="any"
+                  value={editAmount}
+                  onChange={(e) => setEditAmount(e.target.value)}
+                  className="w-full h-11 px-3.5 bg-[#001B73] border border-white/25 rounded-lg text-[14px] font-mono tabular-nums text-white focus:outline-none focus:border-white"
+                />
+              </div>
+
+              {editError && (
+                <p
+                  role="alert"
+                  className="text-[13px] font-medium text-rose-100 bg-rose-500/20 border border-rose-300/40 rounded-lg px-3.5 py-2.5"
+                >
+                  {editError}
+                </p>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  disabled={savingEditProfile}
+                  onClick={closeEditModal}
+                  className="h-10 px-4 bg-[#001B73] hover:bg-white/15 border border-white/25 rounded-lg text-[13px] font-semibold text-white cursor-pointer disabled:opacity-60"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingEditProfile}
+                  className="h-10 px-5 bg-[#1D4ED8] hover:bg-[#2563EB] disabled:opacity-60 border border-white/25 rounded-lg text-[13px] font-semibold text-white cursor-pointer"
+                >
+                  {savingEditProfile ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* Registration Confirmation Modal */}
+      {registrationConfirmation && (() => {
+        const sanitizedPhone = registrationConfirmation.phone.replace(/[^0-9+]/g, '');
+        const confirmationText = `Registration done successfully. Partner ID: ${registrationConfirmation.partnerId}. Registered Mobile: ${registrationConfirmation.phone}.`;
+        const smsHref = `sms:${sanitizedPhone}?body=${encodeURIComponent(confirmationText)}`;
+        return (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reg-success-title"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6"
+            onClick={() => setRegistrationConfirmation(null)}
+          >
+            <div
+              className="w-full max-w-md bg-[#052FAE] border border-emerald-300/45 rounded-2xl p-6 sm:p-7 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-300 shrink-0" />
+                  <div>
+                    <h2 id="reg-success-title" className="font-display text-[22px] font-medium text-white leading-tight">
+                      Registration done successfully
+                    </h2>
+                    <p className="text-[13px] text-blue-100 mt-0.5">
+                      Welcome, {registrationConfirmation.displayName}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Close confirmation dialog"
+                  onClick={() => setRegistrationConfirmation(null)}
+                  className="w-8 h-8 rounded-lg bg-[#001B73] hover:bg-[#1D4ED8] border border-white/20 text-white inline-flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="mt-5 bg-[#001B73] border border-white/15 rounded-xl p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[12.5px] text-blue-200">Partner ID</span>
+                  <span className="font-mono text-[15px] font-semibold text-amber-200">
+                    {registrationConfirmation.partnerId}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+                  <span className="text-[12.5px] text-blue-200">Mobile Number</span>
+                  <span className="font-mono text-[14px] text-white">
+                    {registrationConfirmation.phone}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-white/10">
+                  <span className="text-[12.5px] text-blue-200">
+                    Level 1 Direct Commission ({COMMISSION_RATES.level1}%)
+                  </span>
+                  <span className="font-mono text-[14px] font-semibold text-white tabular-nums">
+                    Rs.{' '}
+                    {registrationConfirmation.commission.toLocaleString('en-IN', {
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+              </div>
+
+              <p className="mt-3.5 text-[12px] leading-relaxed text-blue-200">
+                Save your Partner ID above. Automatic SMS delivery to mobile numbers requires connecting an SMS gateway (such as Twilio or MSG91) on the server.
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => void handleCopy(confirmationText, 'regMessage')}
+                  className="flex-1 h-10 px-4 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                >
+                  {copiedKey === 'regMessage' ? (
+                    <Check className="w-4 h-4" />
+                  ) : (
+                    <Copy className="w-4 h-4" />
+                  )}
+                  <span>{copiedKey === 'regMessage' ? 'Copied' : 'Copy Details'}</span>
+                </button>
+                {sanitizedPhone && (
+                  <a
+                    href={smsHref}
+                    className="flex-1 h-10 px-4 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 rounded-lg text-[13px] font-semibold text-white inline-flex items-center justify-center whitespace-nowrap"
+                  >
+                    Open SMS App
+                  </a>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setRegistrationConfirmation(null)}
+                className="mt-3 w-full h-10 px-5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 rounded-lg text-[13.5px] font-semibold text-white cursor-pointer"
+              >
+                Go to Dashboard
+              </button>
+            </div>
+          </div>
+        );
+      })()}
     </section>
   );
 }

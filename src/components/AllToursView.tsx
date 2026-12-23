@@ -96,7 +96,7 @@ export function AllToursView({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search country, city, tour..."
                 aria-label="Search India and worldwide tours"
-                className="w-full h-10 pl-9 pr-8 bg-[#052059] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                className="w-full h-10 pl-9 pr-8 bg-[#001B73] border border-white/20 rounded-lg text-[13.5px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
               />
               {searchQuery && (
                 <button
@@ -117,7 +117,7 @@ export function AllToursView({
           <div
             role="tablist"
             aria-label="Filter tours by region"
-            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#052059] border border-white/15 rounded-xl w-fit"
+            className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#001B73] border border-white/15 rounded-xl w-fit"
           >
             {REGION_FILTERS.map((item) => {
               const active = selectedRegion === item.id;
@@ -154,7 +154,7 @@ export function AllToursView({
 
         {/* Empty Search State */}
         {matchingTours.length === 0 ? (
-          <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-12 text-center">
+          <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-12 text-center">
             <h2 className="font-display text-[26px] font-medium text-white mb-2">
               No matching India or worldwide tours found
             </h2>
@@ -175,7 +175,7 @@ export function AllToursView({
               <button
                 type="button"
                 onClick={onGoToPrivateInquiry}
-                className="px-5 py-2.5 bg-[#052059] border border-white/25 hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="px-5 py-2.5 bg-[#001B73] border border-white/25 hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 Request Private Tour
               </button>

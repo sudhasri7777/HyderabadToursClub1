@@ -6,7 +6,7 @@ interface FooterProps {
 
 export function Footer({ onSelectTab }: FooterProps) {
   return (
-    <footer className="border-t border-white/15 bg-[#052059] py-12">
+    <footer className="border-t border-white/15 bg-[#001B73] py-12">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
         <div>
           <button
@@ -17,7 +17,7 @@ export function Footer({ onSelectTab }: FooterProps) {
             <img
               src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
               alt="Hyderabad Tours Club emblem"
-              className="w-12 h-12 sm:w-14 sm:h-14 rounded-full object-cover shrink-0"
+              className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full object-cover shrink-0"
             />
             <span>Hyderabad Tours Club</span>
           </button>

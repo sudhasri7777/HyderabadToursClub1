@@ -29,8 +29,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#062870] text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl bg-[#0A3590] border border-white/15 p-8 text-center">
+        <div className="min-h-screen bg-[#012390] text-white flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-2xl bg-[#052FAE] border border-white/15 p-8 text-center">
             <h1 className="font-display text-[28px] font-medium mb-3">
               Something went wrong
             </h1>

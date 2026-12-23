@@ -57,7 +57,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'ownerId', 'displayName', 'email', 'phone', 'city',
           'referralCode', 'sponsorCode', 'level1ParentId', 'level2ParentId',
-          'tier', 'status', 'createdAt', 'updatedAt'
+          'tier', 'status', 'amount', 'createdAt', 'updatedAt'
         ])
         && data.ownerId is string && data.ownerId == agentId && isValidId(data.ownerId)
         && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
@@ -70,8 +70,15 @@ service cloud.firestore {
         && isOptionalUid(data.level2ParentId)
         && data.tier in ['Partner', 'Senior Partner', 'Regional Lead']
         && data.status in ['active', 'suspended']
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0 && data.amount <= 100000000))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    function isValidAncestorList(listVal, ownerId) {
+      return listVal is list
+        && listVal.size() <= 200
+        && !(ownerId in listVal);
     }
 
     function isValidDirectoryEntry(data, agentId) {
@@ -83,7 +90,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'agentId', 'displayName', 'city', 'referralCode',
           'level1ParentId', 'level2ParentId', 'level3ParentId',
-          'tier', 'createdAt'
+          'ancestorIds', 'tier', 'amount', 'createdAt'
         ])
         && data.agentId is string && data.agentId == agentId && isValidId(data.agentId)
         && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
@@ -92,7 +99,14 @@ service cloud.firestore {
         && isOptionalUid(data.level1ParentId)
         && isOptionalUid(data.level2ParentId)
         && isOptionalUid(data.level3ParentId)
+        && (!('ancestorIds' in data) || (
+          isValidAncestorList(data.ancestorIds, agentId)
+          && (data.level1ParentId == '' ? data.ancestorIds.size() == 0 : (data.ancestorIds.size() >= 1 && data.ancestorIds[0] == data.level1ParentId))
+          && (data.level2ParentId == '' || (data.ancestorIds.size() >= 2 && data.ancestorIds[1] == data.level2ParentId))
+          && (data.level3ParentId == '' || (data.ancestorIds.size() >= 3 && data.ancestorIds[2] == data.level3ParentId))
+        ))
         && data.tier in ['Partner', 'Senior Partner', 'Regional Lead']
+        && (!('amount' in data) || (data.amount is number && data.amount >= 0 && data.amount <= 100000000))
         && data.createdAt is timestamp;
     }
 
@@ -101,13 +115,18 @@ service cloud.firestore {
           'code', 'agentId', 'displayName', 'level1ParentId', 'level2ParentId', 'createdAt'
         ])
         && data.keys().hasOnly([
-          'code', 'agentId', 'displayName', 'level1ParentId', 'level2ParentId', 'createdAt'
+          'code', 'agentId', 'displayName', 'level1ParentId', 'level2ParentId', 'ancestorIds', 'createdAt'
         ])
         && data.code is string && data.code == code && isValidCode(data.code)
         && data.agentId is string && isValidId(data.agentId)
         && data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80
         && isOptionalUid(data.level1ParentId)
         && isOptionalUid(data.level2ParentId)
+        && (!('ancestorIds' in data) || (
+          isValidAncestorList(data.ancestorIds, data.agentId)
+          && (data.level1ParentId == '' ? data.ancestorIds.size() == 0 : (data.ancestorIds.size() >= 1 && data.ancestorIds[0] == data.level1ParentId))
+          && (data.level2ParentId == '' || (data.ancestorIds.size() >= 2 && data.ancestorIds[1] == data.level2ParentId))
+        ))
         && data.createdAt is timestamp;
     }
 
@@ -144,9 +163,9 @@ service cloud.firestore {
         && data.bookingRef is string && data.bookingRef.size() >= 4 && data.bookingRef.size() <= 32 && data.bookingRef.matches('^[A-Z0-9\\-]+$')
         && data.seats is int && data.seats >= 1 && data.seats <= 20
         && data.amountInr is int && data.amountInr >= 500 && data.amountInr <= 5000000
-        && data.level1CommissionInr is int && data.level1CommissionInr == expectedCommission(data.amountInr, 8)
-        && data.level2CommissionInr is int && data.level2CommissionInr == (data.level2AgentId == '' ? 0 : expectedCommission(data.amountInr, 4))
-        && data.level3CommissionInr is int && data.level3CommissionInr == (data.level3AgentId == '' ? 0 : expectedCommission(data.amountInr, 2))
+        && data.level1CommissionInr is int && data.level1CommissionInr == expectedCommission(data.amountInr, 5)
+        && data.level2CommissionInr is int && data.level2CommissionInr == (data.level2AgentId == '' ? 0 : expectedCommission(data.amountInr, 2))
+        && data.level3CommissionInr is int && data.level3CommissionInr == (data.level3AgentId == '' ? 0 : expectedCommission(data.amountInr, 1))
         && data.status in ['pending', 'verified', 'cancelled']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -217,9 +236,9 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'status', 'updatedAt'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'tier', 'status', 'amount', 'updatedAt'])) ||
           (isOwner(agentId) && incoming().email == existing().email && incoming().tier == existing().tier && incoming().status == existing().status
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'updatedAt']))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'amount', 'updatedAt']))
         );
 
       allow delete: if false;
@@ -233,6 +252,7 @@ service cloud.firestore {
         || existing().level1ParentId == request.auth.uid
         || existing().level2ParentId == request.auth.uid
         || existing().level3ParentId == request.auth.uid
+        || ('ancestorIds' in existing() && request.auth.uid in existing().ancestorIds)
       );
 
       allow list: if isSignedIn() && (
@@ -240,6 +260,7 @@ service cloud.firestore {
         || resource.data.level1ParentId == request.auth.uid
         || resource.data.level2ParentId == request.auth.uid
         || resource.data.level3ParentId == request.auth.uid
+        || ('ancestorIds' in resource.data && request.auth.uid in resource.data.ancestorIds)
       );
 
       allow create: if isEmailVerified()
@@ -252,6 +273,7 @@ service cloud.firestore {
         && incoming().referralCode == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.referralCode
         && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.level1ParentId
         && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.level2ParentId
+        && (!('amount' in incoming()) || incoming().amount == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.amount)
         && (
           incoming().level2ParentId == ''
             ? incoming().level3ParentId == ''
@@ -266,11 +288,12 @@ service cloud.firestore {
         && incoming().level1ParentId == existing().level1ParentId
         && incoming().level2ParentId == existing().level2ParentId
         && incoming().level3ParentId == existing().level3ParentId
+        && ((!('ancestorIds' in incoming()) && !('ancestorIds' in existing())) || (('ancestorIds' in incoming()) && ('ancestorIds' in existing()) && incoming().ancestorIds == existing().ancestorIds))
         && incoming().createdAt == existing().createdAt
         && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'displayName', 'city'])) ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'displayName', 'city', 'amount'])) ||
           (isOwner(agentId) && incoming().tier == existing().tier
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city']))
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'amount']))
         );
 
       allow delete: if false;
@@ -289,7 +312,8 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/agents/$(request.auth.uid))
         && incoming().code == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.referralCode
         && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level1ParentId
-        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level2ParentId;
+        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level2ParentId
+        && (!('ancestorIds' in incoming()) || incoming().ancestorIds == getAfter(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.ancestorIds);
 
       allow update, delete: if isAdmin();
     }
@@ -386,6 +410,113 @@ service cloud.firestore {
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---- Support Helpers ----
+    function isRegisteredAgent() {
+      return isSignedIn() && (isAdmin() || exists(/databases/$(database)/documents/agents/$(request.auth.uid)));
+    }
+
+    function isValidTicketId(id) {
+      return id is string && id.size() >= 16 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSupportTicket(data, ticketId) {
+      return data.keys().hasAll([
+          'ticketId', 'customerName', 'contactChannel', 'contactValue',
+          'tourInterest', 'question', 'status',
+          'replyText', 'repliedByUid', 'repliedByName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ticketId', 'customerName', 'contactChannel', 'contactValue',
+          'tourInterest', 'question', 'status',
+          'replyText', 'repliedByUid', 'repliedByName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ticketId is string && data.ticketId == ticketId && isValidTicketId(data.ticketId)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && data.contactChannel in ['email', 'phone']
+        && data.contactValue is string && data.contactValue.size() >= 5 && data.contactValue.size() <= 120
+        && data.tourInterest is string && data.tourInterest.size() >= 2 && data.tourInterest.size() <= 120
+        && data.question is string && data.question.size() >= 5 && data.question.size() <= 1000
+        && data.status in ['open', 'answered', 'resolved']
+        && data.replyText is string && data.replyText.size() <= 1500
+        && isOptionalUid(data.repliedByUid)
+        && data.repliedByName is string && data.repliedByName.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSupportReply(data, ticketId) {
+      return data.keys().hasAll(['ticketId', 'status', 'replyText', 'repliedByName', 'updatedAt'])
+        && data.keys().hasOnly(['ticketId', 'status', 'replyText', 'repliedByName', 'updatedAt'])
+        && data.ticketId is string && data.ticketId == ticketId && isValidTicketId(data.ticketId)
+        && data.status in ['open', 'answered', 'resolved']
+        && data.replyText is string && data.replyText.size() <= 1500
+        && data.repliedByName is string && data.repliedByName.size() <= 80
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- /supportTickets/{ticketId} (Customer Query Inbox, PII Isolated to Agents & Admins) ----
+    match /supportTickets/{ticketId} {
+      allow get: if isValidTicketId(ticketId) && isRegisteredAgent();
+      allow list: if isRegisteredAgent();
+
+      allow create: if isValidTicketId(ticketId)
+        && isValidSupportTicket(incoming(), ticketId)
+        && incoming().status == 'open'
+        && incoming().replyText == ''
+        && incoming().repliedByUid == ''
+        && incoming().repliedByName == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/supportReplies/$(ticketId));
+
+      allow update: if isEmailVerified()
+        && isValidTicketId(ticketId)
+        && isRegisteredAgent()
+        && isValidSupportTicket(incoming(), ticketId)
+        && (isAdmin() || existing().status != 'resolved')
+        && incoming().ticketId == existing().ticketId
+        && incoming().customerName == existing().customerName
+        && incoming().contactChannel == existing().contactChannel
+        && incoming().contactValue == existing().contactValue
+        && incoming().tourInterest == existing().tourInterest
+        && incoming().question == existing().question
+        && incoming().createdAt == existing().createdAt
+        && incoming().repliedByUid == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['replyText', 'repliedByUid', 'repliedByName', 'status', 'updatedAt'])
+        && existsAfter(/databases/$(database)/documents/supportReplies/$(ticketId));
+
+      allow delete: if false;
+    }
+
+    // ---- /supportReplies/{ticketId} (Non-PII Reply Lookup by Exact High-Entropy Ticket ID) ----
+    match /supportReplies/{ticketId} {
+      allow get: if isValidTicketId(ticketId);
+      allow list: if false;
+
+      allow create: if isValidTicketId(ticketId)
+        && isValidSupportReply(incoming(), ticketId)
+        && incoming().status == 'open'
+        && incoming().replyText == ''
+        && incoming().repliedByName == ''
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/supportTickets/$(ticketId));
+
+      allow update: if isEmailVerified()
+        && isValidTicketId(ticketId)
+        && isRegisteredAgent()
+        && isValidSupportReply(incoming(), ticketId)
+        && (isAdmin() || existing().status != 'resolved')
+        && incoming().ticketId == existing().ticketId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['replyText', 'repliedByName', 'status', 'updatedAt'])
+        && existsAfter(/databases/$(database)/documents/supportTickets/$(ticketId));
 
       allow delete: if false;
     }

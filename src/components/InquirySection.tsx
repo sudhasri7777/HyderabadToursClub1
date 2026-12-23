@@ -67,7 +67,7 @@ export function InquirySection() {
 
           {/* Right Form Card */}
           <div className="lg:col-span-7">
-            <div className="bg-[#0A3590] border border-white/15 rounded-2xl p-6 sm:p-8 lg:p-10">
+            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6 sm:p-8 lg:p-10">
               {submittedRef ? (
                 <div className="py-6">
                   <div className="flex items-center gap-3 text-white mb-4">
@@ -106,10 +106,10 @@ export function InquirySection() {
                       id="private-tour-select"
                       value={selectedTourId}
                       onChange={(e) => setSelectedTourId(e.target.value)}
-                      className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white/60"
+                      className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white/60"
                     >
                       {TOURS.map((tour) => (
-                        <option key={tour.id} value={tour.id} className="bg-[#052059] text-white">
+                        <option key={tour.id} value={tour.id} className="bg-[#001B73] text-white">
                           {tour.title} ({tour.city} · {tour.durationLabel})
                         </option>
                       ))}
@@ -129,7 +129,7 @@ export function InquirySection() {
                         type="date"
                         value={preferredDate}
                         onChange={(e) => setPreferredDate(e.target.value)}
-                        className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60 tabular-nums [color-scheme:dark]"
+                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60 tabular-nums [color-scheme:dark]"
                       />
                     </div>
 
@@ -144,10 +144,10 @@ export function InquirySection() {
                         id="private-size"
                         value={groupSize}
                         onChange={(e) => setGroupSize(Number(e.target.value))}
-                        className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60"
+                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60"
                       >
                         {[2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => (
-                          <option key={n} value={n} className="bg-[#052059] text-white">
+                          <option key={n} value={n} className="bg-[#001B73] text-white">
                             {n} Travelers
                           </option>
                         ))}
@@ -170,7 +170,7 @@ export function InquirySection() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Elena Rostova"
-                        className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                       />
                     </div>
 
@@ -188,7 +188,7 @@ export function InquirySection() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="elena@studio.example"
-                        className="w-full h-11 px-3.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                       />
                     </div>
                   </div>
@@ -206,7 +206,7 @@ export function InquirySection() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Preferred start time, hotel pickup address, dietary needs..."
-                      className="w-full px-3.5 py-2.5 bg-[#052059] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                      className="w-full px-3.5 py-2.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
                     />
                   </div>
 

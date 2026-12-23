@@ -71,6 +71,12 @@
           "description": "Agent account status.",
           "enum": ["active", "suspended"]
         },
+        "amount": {
+          "type": "number",
+          "description": "Numeric amount value stored on the partner profile.",
+          "minimum": 0,
+          "maximum": 100000000
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -137,9 +143,24 @@
           "type": "string",
           "maxLength": 128
         },
+        "ancestorIds": {
+          "type": "array",
+          "description": "Full ordered upline chain of ancestor UIDs from direct sponsor to root for unlimited network depth queries.",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 200
+        },
         "tier": {
           "type": "string",
           "enum": ["Partner", "Senior Partner", "Regional Lead"]
+        },
+        "amount": {
+          "type": "number",
+          "description": "Non-PII numeric amount value mirrored from the partner profile for upline commission rollups.",
+          "minimum": 0,
+          "maximum": 100000000
         },
         "createdAt": {
           "type": "string",
@@ -188,6 +209,15 @@
           "type": "string",
           "maxLength": 128
         },
+        "ancestorIds": {
+          "type": "array",
+          "description": "Full ordered upline chain of ancestor UIDs belonging to this referral code's agent.",
+          "items": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "maxItems": 200
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"
@@ -204,7 +234,7 @@
     },
     "ReferralBooking": {
       "title": "ReferralBooking",
-      "description": "Real tour booking attributed to an agent for compliant booking-based multi-tier commissions (L1 8%, L2 4%, L3 2%).",
+      "description": "Real tour booking attributed to an agent for compliant booking-based multi-tier commissions (L1 5%, L2 2%, L3 1%).",
       "type": "object",
       "properties": {
         "bookingId": {
@@ -377,6 +407,117 @@
         }
       },
       "required": ["enabled"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer inquiry submitted through the floating support widget; contains contact PII readable only by registered agents and admins.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "contactChannel": {
+          "type": "string",
+          "enum": ["email", "phone"]
+        },
+        "contactValue": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "tourInterest": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "question": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "answered", "resolved"]
+        },
+        "replyText": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "repliedByUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "repliedByName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketId",
+        "customerName",
+        "contactChannel",
+        "contactValue",
+        "tourInterest",
+        "question",
+        "status",
+        "replyText",
+        "repliedByUid",
+        "repliedByName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SupportReply": {
+      "title": "SupportReply",
+      "description": "Non-PII response view keyed by a high-entropy ticketId so visitors can check agent replies without exposing customer contact details.",
+      "type": "object",
+      "properties": {
+        "ticketId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "answered", "resolved"]
+        },
+        "replyText": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "repliedByName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ticketId",
+        "status",
+        "replyText",
+        "repliedByName",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -403,6 +544,14 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminRecord" },
       "description": "Read-only admin role marker documents managed outside client SDKs."
+    },
+    "/supportTickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer inquiries for human agents; PII readable strictly by registered agents and admins."
+    },
+    "/supportReplies/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportReply" },
+      "description": "Non-PII agent reply status lookup keyed by high-entropy ticket ID."
     }
   }
 }

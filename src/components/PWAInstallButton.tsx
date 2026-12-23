@@ -15,7 +15,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/25 bg-[#0A3590] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/25 bg-[#052FAE] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Download className="w-4 h-4" />
         <span>Install App</span>
@@ -28,7 +28,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => setShowGuideModal(true)}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/25 bg-[#0A3590] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/25 bg-[#052FAE] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
       >
         <Download className="w-4 h-4" />
         <span>{isIOS ? 'Install on iOS' : 'Install App'}</span>
@@ -44,7 +44,7 @@ export function PWAInstallButton() {
             if (e.target === e.currentTarget) setShowGuideModal(false);
           }}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-[#0A3590] border border-white/15 p-6 shadow-2xl text-white">
+          <div className="w-full max-w-sm rounded-2xl bg-[#052FAE] border border-white/15 p-6 shadow-2xl text-white">
             <div className="flex items-start justify-between gap-4 mb-3">
               <h3 id="pwa-install-title" className="font-display text-[24px] font-medium text-white">
                 Install Hyderabad Tours Club
