@@ -29,18 +29,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#012390] text-white flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl bg-[#052FAE] border border-white/15 p-8 text-center">
-            <h1 className="font-display text-[28px] font-medium mb-3">
+        <div className="min-h-screen bg-[#F4F5F7] text-[#0E131F] flex items-center justify-center p-6">
+          <div className="max-w-md w-full rounded-[24px] bg-white border border-[#E2E5EB] p-8 text-center">
+            <h1 className="font-display text-[28px] font-bold mb-3">
               Something went wrong
             </h1>
-            <p className="text-[14px] text-blue-100 leading-[1.6] mb-6">
+            <p className="text-[14px] text-[#475569] leading-[1.6] mb-6">
               Please reload the page to continue using Hyderabad Tours Club.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="h-11 px-6 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[14px] font-semibold rounded-lg cursor-pointer"
+              className="h-11 px-6 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[12px] cursor-pointer"
             >
               Reload Page
             </button>

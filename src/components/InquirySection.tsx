@@ -34,202 +34,204 @@ export function InquirySection() {
   };
 
   return (
-    <section id="group-inquiry" className="py-16 lg:py-24">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Context Column */}
-          <div className="lg:col-span-5">
-            <p className="text-[13px] font-medium text-blue-200 mb-2">
-              Private Group &amp; Custom Tours
-            </p>
-            <h2 className="font-display text-[34px] lg:text-[42px] font-medium text-white tracking-tight leading-[1.1] text-balance mb-5">
-              Reserve a private guide for your group
-            </h2>
-            <p className="text-[15px] leading-[1.65] text-blue-100 mb-8">
-              Traveling with family, colleagues, or a photography club? Any day tour or multi-day trek can be booked privately on your preferred date with custom pickup and pacing.
-            </p>
+    <section id="group-inquiry" className="py-12 lg:py-16 pb-20">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Left Stacked Bento Context Column */}
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <div className="bg-[#0E131F] text-white rounded-[26px] p-8 lg:p-10 flex-1 flex flex-col justify-between">
+              <div>
+                <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-3">
+                  Private Group &amp; Custom Tours
+                </p>
+                <h2 className="font-display text-[34px] lg:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] text-balance mb-5">
+                  Reserve a private guide for your group
+                </h2>
+                <p className="text-[15px] leading-[1.65] text-white/80">
+                  Traveling with family, colleagues, or a photography club? Any day tour or multi-day trek can be booked privately on your preferred date with custom pickup and pacing.
+                </p>
+              </div>
+            </div>
 
-            <div className="space-y-4 pt-6 border-t border-white/15 text-[13.5px] text-blue-100">
-              <div className="flex justify-between gap-4">
-                <span className="text-blue-200">Private Group Size</span>
-                <span className="font-medium text-white tabular-nums">2 to 16 travelers</span>
+            <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-7 space-y-4 text-[13.5px]">
+              <div className="flex justify-between gap-4 pb-3 border-b border-[#E2E5EB]">
+                <span className="text-[#64748B]">Private Group Size</span>
+                <span className="font-semibold text-[#0E131F] tabular-nums">2 to 16 travelers</span>
+              </div>
+              <div className="flex justify-between gap-4 pb-3 border-b border-[#E2E5EB]">
+                <span className="text-[#64748B]">Custom Pickups</span>
+                <span className="font-semibold text-[#0E131F]">Hotel, rail station, or harbor</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-blue-200">Custom Pickups</span>
-                <span className="font-medium text-white">Hotel, rail station, or harbor</span>
-              </div>
-              <div className="flex justify-between gap-4">
-                <span className="text-blue-200">Proposal Turnaround</span>
-                <span className="font-medium text-white">Under 24 hours</span>
+                <span className="text-[#64748B]">Proposal Turnaround</span>
+                <span className="font-semibold text-[#0F2BD6]">Under 24 hours</span>
               </div>
             </div>
           </div>
 
-          {/* Right Form Card */}
-          <div className="lg:col-span-7">
-            <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-6 sm:p-8 lg:p-10">
-              {submittedRef ? (
-                <div className="py-6">
-                  <div className="flex items-center gap-3 text-white mb-4">
-                    <CheckCircle2 className="w-6 h-6 shrink-0" />
-                    <span className="font-mono text-[13px] font-medium tabular-nums">
-                      Private Tour Request Logged · #{submittedRef}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-[30px] font-medium text-white mb-3">
-                    We received your request, {fullName.trim()}.
-                  </h3>
-                  <p className="text-[15px] leading-[1.65] text-blue-100 mb-6">
-                    We are confirming <span className="font-semibold text-white">{selectedTour.guideName}</span>’s availability for <span className="font-semibold text-white">{selectedTour.title}</span> on <span className="font-mono text-white tabular-nums">{preferredDate}</span> for <span className="font-semibold text-white tabular-nums">{groupSize} guests</span>, and sent confirmation to <span className="font-medium text-white">{email}</span>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmittedRef(null);
-                      setNotes('');
-                    }}
-                    className="px-5 py-2.5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-semibold rounded-lg transition-colors cursor-pointer"
-                  >
-                    Submit Another Request
-                  </button>
+          {/* Right Form Bento Tile */}
+          <div className="lg:col-span-7 bg-white border border-[#E2E5EB] rounded-[26px] p-7 sm:p-9 lg:p-10">
+            {submittedRef ? (
+              <div className="py-6">
+                <div className="flex items-center gap-3 text-[#0F2BD6] mb-4">
+                  <CheckCircle2 className="w-6 h-6 shrink-0" />
+                  <span className="font-mono text-[13px] font-semibold tabular-nums">
+                    Private Tour Request Logged · #{submittedRef}
+                  </span>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <h3 className="font-display text-[30px] font-bold text-[#0E131F] mb-3">
+                  We received your request, {fullName.trim()}.
+                </h3>
+                <p className="text-[15px] leading-[1.65] text-[#475569] mb-6">
+                  We are confirming <span className="font-semibold text-[#0E131F]">{selectedTour.guideName}</span>’s availability for <span className="font-semibold text-[#0E131F]">{selectedTour.title}</span> on <span className="font-mono text-[#0E131F] tabular-nums">{preferredDate}</span> for <span className="font-semibold text-[#0E131F] tabular-nums">{groupSize} guests</span>, and sent confirmation to <span className="font-semibold text-[#0E131F]">{email}</span>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmittedRef(null);
+                    setNotes('');
+                  }}
+                  className="px-5 py-2.5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold rounded-[12px] transition-colors cursor-pointer"
+                >
+                  Submit Another Request
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <div>
+                  <label
+                    htmlFor="private-tour-select"
+                    className="block text-[12.5px] font-semibold text-[#334155] mb-2"
+                  >
+                    Select Tour to Charter Privately
+                  </label>
+                  <select
+                    id="private-tour-select"
+                    value={selectedTourId}
+                    onChange={(e) => setSelectedTourId(e.target.value)}
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] font-medium text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                  >
+                    {TOURS.map((tour) => (
+                      <option key={tour.id} value={tour.id} className="bg-white text-[#0E131F]">
+                        {tour.title} ({tour.city} · {tour.durationLabel})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
-                      htmlFor="private-tour-select"
-                      className="block text-[13px] font-semibold text-blue-100 mb-2"
+                      htmlFor="private-date"
+                      className="block text-[12.5px] font-semibold text-[#334155] mb-2"
                     >
-                      Select Tour to Charter Privately
+                      Preferred Date
+                    </label>
+                    <input
+                      id="private-date"
+                      type="date"
+                      value={preferredDate}
+                      onChange={(e) => setPreferredDate(e.target.value)}
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6] tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="private-size"
+                      className="block text-[12.5px] font-semibold text-[#334155] mb-2"
+                    >
+                      Group Size
                     </label>
                     <select
-                      id="private-tour-select"
-                      value={selectedTourId}
-                      onChange={(e) => setSelectedTourId(e.target.value)}
-                      className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white/60"
+                      id="private-size"
+                      value={groupSize}
+                      onChange={(e) => setGroupSize(Number(e.target.value))}
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
                     >
-                      {TOURS.map((tour) => (
-                        <option key={tour.id} value={tour.id} className="bg-[#001B73] text-white">
-                          {tour.title} ({tour.city} · {tour.durationLabel})
+                      {[2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => (
+                        <option key={n} value={n} className="bg-white text-[#0E131F]">
+                          {n} Travelers
                         </option>
                       ))}
                     </select>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="private-date"
-                        className="block text-[13px] font-semibold text-blue-100 mb-2"
-                      >
-                        Preferred Date
-                      </label>
-                      <input
-                        id="private-date"
-                        type="date"
-                        value={preferredDate}
-                        onChange={(e) => setPreferredDate(e.target.value)}
-                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60 tabular-nums [color-scheme:dark]"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="private-size"
-                        className="block text-[13px] font-semibold text-blue-100 mb-2"
-                      >
-                        Group Size
-                      </label>
-                      <select
-                        id="private-size"
-                        value={groupSize}
-                        onChange={(e) => setGroupSize(Number(e.target.value))}
-                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white focus:outline-none focus:border-white/60"
-                      >
-                        {[2, 3, 4, 5, 6, 8, 10, 12, 16].map((n) => (
-                          <option key={n} value={n} className="bg-[#001B73] text-white">
-                            {n} Travelers
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label
-                        htmlFor="private-name"
-                        className="block text-[13px] font-semibold text-blue-100 mb-2"
-                      >
-                        Full Name
-                      </label>
-                      <input
-                        id="private-name"
-                        type="text"
-                        required
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Elena Rostova"
-                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
-                      />
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="private-email"
-                        className="block text-[13px] font-semibold text-blue-100 mb-2"
-                      >
-                        Email Address
-                      </label>
-                      <input
-                        id="private-email"
-                        type="email"
-                        required
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        placeholder="elena@studio.example"
-                        className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
-                      />
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="private-name"
+                      className="block text-[12.5px] font-semibold text-[#334155] mb-2"
+                    >
+                      Full Name
+                    </label>
+                    <input
+                      id="private-name"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Elena Rostova"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="private-notes"
-                      className="block text-[13px] font-semibold text-blue-100 mb-2"
+                      htmlFor="private-email"
+                      className="block text-[12.5px] font-semibold text-[#334155] mb-2"
                     >
-                      Custom Stops or Accessibility Notes (Optional)
+                      Email Address
                     </label>
-                    <textarea
-                      id="private-notes"
-                      rows={3}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Preferred start time, hotel pickup address, dietary needs..."
-                      className="w-full px-3.5 py-2.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white/60"
+                    <input
+                      id="private-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="elena@studio.example"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
                     />
                   </div>
+                </div>
 
-                  {errorMsg && (
-                    <p role="alert" className="text-[13px] font-medium text-rose-100 bg-rose-500/20 border border-rose-300/40 rounded-lg px-3.5 py-2.5">
-                      {errorMsg}
-                    </p>
-                  )}
+                <div>
+                  <label
+                    htmlFor="private-notes"
+                    className="block text-[12.5px] font-semibold text-[#334155] mb-2"
+                  >
+                    Custom Stops or Accessibility Notes (Optional)
+                  </label>
+                  <textarea
+                    id="private-notes"
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Preferred start time, hotel pickup address, dietary needs..."
+                    className="w-full px-3.5 py-2.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                  />
+                </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
-                    <p className="text-[12px] text-blue-200">
-                      Private charter quotes include dedicated guide and local transit.
-                    </p>
-                    <button
-                      type="submit"
-                      className="h-11 px-6 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      Request Private Quote
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
+                {errorMsg && (
+                  <p role="alert" className="text-[13px] font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-[12px] px-3.5 py-2.5">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+                  <p className="text-[12px] text-[#64748B]">
+                    Private charter quotes include dedicated guide and local transit.
+                  </p>
+                  <button
+                    type="submit"
+                    className="h-11 px-6 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[12px] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Request Private Quote
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       </div>

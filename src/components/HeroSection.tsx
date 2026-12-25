@@ -1,4 +1,5 @@
-import { ArrowRight, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { TOURS, TourCategory, TourFormat } from '../data/tours';
 import { ResilientImage } from './ResilientImage';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -25,6 +26,8 @@ const CATEGORIES: TourCategory[] = [
 
 const FORMATS: TourFormat[] = ['All Durations', 'Day Tours', 'Multi-Day Tours'];
 
+const SPOTLIGHT_TOURS = TOURS.slice(0, 4);
+
 export function HeroSection({
   selectedCategory,
   selectedFormat,
@@ -36,202 +39,285 @@ export function HeroSection({
   onOpenAllTours,
   matchingCount,
 }: HeroSectionProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const featured = SPOTLIGHT_TOURS[activeIndex] ?? TOURS[0];
+
   const hasActiveFilter =
     selectedCategory !== 'All Tours' || selectedFormat !== 'All Durations' || selectedGuests > 1;
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % SPOTLIGHT_TOURS.length);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const scrollToTours = () => {
     document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <section id="top" className="pt-10 pb-14 lg:pt-14 lg:pb-20 border-b border-white/15">
-      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
-        {/* Full-Width Train-Window Scrolling Image Marquee */}
-        <div className="relative rounded-[28px] bg-[#00155A] border-2 border-amber-300/65 shadow-[0_18px_48px_rgba(2,12,38,0.65),inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(255,255,255,0.12)] p-3 sm:p-4 lg:p-5 overflow-hidden">
-          {/* Top & Bottom Carriage Trim Stripes */}
-          <div className="h-[3px] w-full rounded-full bg-gradient-to-r from-amber-300/30 via-amber-300/80 to-amber-300/30 mb-3 sm:mb-4 pointer-events-none" />
-
-          <div className="relative h-[300px] sm:h-[380px] lg:h-[420px] overflow-hidden rounded-[22px]">
-            <div className="flex h-full w-max animate-hero-marquee">
-              {[...TOURS, ...TOURS].map((tour, idx) => (
-                <div
-                  key={`${tour.id}-${idx}`}
-                  aria-hidden={idx >= TOURS.length}
-                  className="relative h-full w-[290px] sm:w-[370px] lg:w-[430px] shrink-0 pr-4 sm:pr-5"
-                >
-                  {/* Outer Metallic Train Window Bezel */}
-                  <div className="relative w-full h-full rounded-[30px] sm:rounded-[34px] p-[5px] sm:p-[6px] bg-gradient-to-b from-slate-200/85 via-blue-100/55 to-slate-300/80 shadow-[inset_0_1px_1px_rgba(255,255,255,0.7),0_8px_22px_rgba(2,12,38,0.6)]">
-                    {/* Inner Dark Rubber Window Gasket */}
-                    <div className="relative w-full h-full rounded-[25px] sm:rounded-[28px] overflow-hidden bg-[#00114D] border-[6px] sm:border-[8px] border-[#000F40] shadow-[inset_0_6px_18px_rgba(0,0,0,0.65)]">
-                      <ResilientImage
-                        src={tour.image}
-                        alt={tour.imageAlt}
-                        title={tour.title}
-                        className="w-full h-full object-cover"
-                      />
-
-                      {/* Classic Upper Vent / Transom Divider Line */}
-                      <div className="absolute inset-x-0 top-[15%] h-[5px] bg-gradient-to-b from-[#000F40]/85 via-slate-300/55 to-[#000F40]/85 border-y border-black/40 pointer-events-none" />
-
-                      {/* Subtle Train Glass Reflection Sheen */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-white/16 via-transparent to-black/15 pointer-events-none" />
-                      <div className="absolute -inset-y-6 left-6 w-16 rotate-12 bg-gradient-to-r from-transparent via-white/12 to-transparent pointer-events-none" />
-
-                      {/* Bottom Caption Gradient & Text */}
-                      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none" />
-                      <div className="absolute bottom-4 left-5 right-5 sm:bottom-5 sm:left-6 sm:right-6">
-                        <p className="text-[12px] font-medium text-white/90 mb-0.5">
-                          {tour.city}, {tour.country}
-                        </p>
-                        <p className="font-display text-[20px] font-medium text-white leading-snug line-clamp-1">
-                          {tour.title}
-                        </p>
-                      </div>
-
-                      {/* Inner Window Shadow Frame */}
-                      <div className="absolute inset-0 rounded-[19px] sm:rounded-[20px] shadow-[inset_0_0_24px_rgba(0,0,0,0.45)] pointer-events-none" />
-                    </div>
-
-                    {/* Subtle Corner Rivets on Window Frame */}
-                    <span aria-hidden="true" className="absolute top-2.5 left-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
-                    <span aria-hidden="true" className="absolute top-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
-                    <span aria-hidden="true" className="absolute bottom-2.5 left-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
-                    <span aria-hidden="true" className="absolute bottom-2.5 right-2.5 w-1.5 h-1.5 rounded-full bg-slate-900/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] pointer-events-none" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="h-[3px] w-full rounded-full bg-gradient-to-r from-amber-300/30 via-amber-300/80 to-amber-300/30 mt-3 sm:mt-4 pointer-events-none" />
-        </div>
-
-        {/* Action Row Directly Below Scrolling Images */}
-        <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-6">
-            <button
-              type="button"
-              onClick={onOpenAllTours}
-              className="inline-flex items-center gap-2.5 px-6 py-3 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              <span>Browse All Tours</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-            <a
-              href="#group-inquiry"
-              className="text-[14px] font-semibold text-white hover:text-blue-200 underline underline-offset-4 decoration-white/60 hover:decoration-white transition-colors whitespace-nowrap shrink-0 py-2"
-            >
-              Book a Private Group
-            </a>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-4 text-[13px] text-blue-100">
-              <span>Multi-Day Tours from Rs. 21,500</span>
-              <span aria-hidden="true">·</span>
-              <span>Instant Seat Confirmation</span>
-            </div>
-            <PWAInstallButton />
-          </div>
-        </div>
-
-        {/* Full-Width Tour Finder Strip */}
-        <div className="mt-8 bg-[#052FAE] border border-white/15 rounded-xl p-5 lg:p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 items-end">
+    <section id="top" className="pt-6 pb-10 lg:pt-8 lg:pb-14">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10 space-y-4">
+        {/* Top Row: Asymmetric Hero Bento Mosaic */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Primary Typographic Statement Tile */}
+          <div className="lg:col-span-7 bg-white border border-[#E2E5EB] rounded-[26px] p-7 sm:p-10 lg:p-12 flex flex-col justify-between min-h-[380px] lg:min-h-[460px]">
             <div>
-              <label htmlFor="tour-category" className="block text-[12px] font-semibold text-blue-100 mb-2">
-                Tour Category
-              </label>
-              <select
-                id="tour-category"
-                value={selectedCategory}
-                onChange={(e) => onCategoryChange(e.target.value as TourCategory)}
-                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
-              >
-                {CATEGORIES.map((category) => (
-                  <option key={category} value={category} className="bg-[#001B73] text-white">
-                    {category}
-                  </option>
-                ))}
-              </select>
+              <p className="text-[13px] font-medium text-[#0F2BD6] mb-5">
+                Hyderabad · Kochi · Colombo · Worldwide Departures
+              </p>
+              <h1 className="font-display text-[40px] sm:text-[52px] lg:text-[62px] font-bold text-[#0E131F] tracking-[-0.03em] leading-[1.02] text-balance max-w-2xl">
+                Small-group journeys built for curious travelers
+              </h1>
+              <p className="text-[15.5px] sm:text-[16.5px] leading-[1.65] text-[#475569] max-w-xl mt-5">
+                Explore {TOURS.length} handcrafted itineraries led by resident scholars and certified local specialists—never more than 10 guests per guide, with 48-hour free rescheduling.
+              </p>
             </div>
 
-            <div>
-              <label htmlFor="tour-duration" className="block text-[12px] font-semibold text-blue-100 mb-2">
-                Tour Duration
-              </label>
-              <select
-                id="tour-duration"
-                value={selectedFormat}
-                onChange={(e) => onFormatChange(e.target.value as TourFormat)}
-                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
-              >
-                {FORMATS.map((format) => (
-                  <option key={format} value={format} className="bg-[#001B73] text-white">
-                    {format}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="tour-guests" className="block text-[12px] font-semibold text-blue-100 mb-2">
-                Seats Needed
-              </label>
-              <select
-                id="tour-guests"
-                value={selectedGuests}
-                onChange={(e) => onGuestsChange(Number(e.target.value))}
-                className="w-full h-11 px-3.5 bg-[#001B73] border border-white/20 rounded-lg text-[14px] font-medium text-white focus:outline-none focus:border-white"
-              >
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={n} className="bg-[#001B73] text-white">
-                    {n} {n === 1 ? 'Traveler' : 'Travelers'}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="flex items-center gap-2.5">
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={scrollToTours}
-                className="flex-1 h-11 px-5 bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[14px] font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white tabular-nums"
+                onClick={onOpenAllTours}
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[14px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6]"
               >
-                Find {matchingCount} {matchingCount === 1 ? 'Tour' : 'Tours'}
+                <span>Browse All Tours</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-              {hasActiveFilter && (
-                <button
-                  type="button"
-                  onClick={onResetFilters}
-                  aria-label="Reset tour filters"
-                  className="h-11 px-3.5 bg-[#001B73] border border-white/20 hover:border-white/40 text-blue-100 hover:text-white rounded-lg transition-colors cursor-pointer shrink-0"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-              )}
+              <a
+                href="#group-inquiry"
+                className="inline-flex items-center px-5 py-3.5 bg-[#F4F5F7] hover:bg-[#E7EAF0] text-[#0E131F] text-[14px] font-semibold rounded-[14px] transition-colors whitespace-nowrap shrink-0"
+              >
+                Request Private Tour
+              </a>
+              <PWAInstallButton />
             </div>
           </div>
 
-          {/* Clean Tabular Tour Operator Metrics */}
-          <div className="mt-5 pt-5 border-t border-white/15 grid grid-cols-2 lg:grid-cols-4 gap-4 text-[13px]">
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono font-medium text-white tabular-nums">{TOURS.length}</span>
-              <span className="text-blue-100">India &amp; Worldwide Tours</span>
+          {/* Interactive Spotlight Photo Bento Tile */}
+          <div className="lg:col-span-5 relative rounded-[26px] overflow-hidden border border-[#E2E5EB] bg-[#0E131F] min-h-[360px] lg:min-h-[460px] flex flex-col justify-between group">
+            <ResilientImage
+              key={featured.id}
+              src={featured.image}
+              alt={featured.imageAlt}
+              title={featured.title}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#0E131F]/92 via-[#0E131F]/35 to-[#0E131F]/30"
+            />
+
+            {/* Top Overlay Label */}
+            <div className="relative z-10 p-6 sm:p-7 flex items-center justify-between gap-4">
+              <span className="text-[12.5px] font-medium text-white/90">
+                Spotlight · 0{activeIndex + 1} / 0{SPOTLIGHT_TOURS.length}
+              </span>
+              <span className="font-mono text-[12.5px] font-semibold text-[#FCD34D] tabular-nums">
+                Rs. {featured.pricePerPerson.toLocaleString('en-IN')}
+              </span>
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono font-medium text-white tabular-nums">Max 10</span>
-              <span className="text-blue-100">Guests per Guide</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono font-medium text-white tabular-nums">48 Hours</span>
-              <span className="text-blue-100">Free Rescheduling</span>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-mono font-medium text-white tabular-nums">100%</span>
-              <span className="text-blue-100">Vetted Local Specialists</span>
+
+            {/* Bottom Caption + Quick Switcher */}
+            <div className="relative z-10 p-6 sm:p-7 space-y-5">
+              <div>
+                <p className="text-[12.5px] font-medium text-white/80 mb-1.5">
+                  {featured.city}, {featured.country} · {featured.durationLabel}
+                </p>
+                <h2 className="font-display text-[28px] sm:text-[32px] font-semibold text-white leading-[1.08] tracking-[-0.02em] text-balance">
+                  {featured.title}
+                </h2>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/20">
+                <div className="flex items-center gap-1.5" role="group" aria-label="Spotlight departures">
+                  {SPOTLIGHT_TOURS.map((tour, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={tour.id}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        aria-label={`Preview ${tour.title}`}
+                        className={`h-8 px-2.5 rounded-[10px] font-mono text-[12px] font-semibold transition-colors cursor-pointer tabular-nums ${
+                          isActive
+                            ? 'bg-white text-[#0E131F]'
+                            : 'bg-white/15 text-white/85 hover:bg-white/25'
+                        }`}
+                      >
+                        0{idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={scrollToTours}
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-white hover:text-[#FCD34D] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  <span>Explore</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
+        </div>
+
+        {/* Middle Row: Bold Cobalt Key Metrics Tile + Interactive Finder Bento Tile */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Bold Electric Cobalt Metrics Tile */}
+          <div className="lg:col-span-4 bg-[#0F2BD6] text-white rounded-[26px] p-6 sm:p-7 grid grid-cols-2 gap-x-5 gap-y-6">
+            <div>
+              <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                {TOURS.length}
+              </p>
+              <p className="text-[12.5px] text-white/80 mt-1.5">
+                India &amp; Worldwide Tours
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                Max 10
+              </p>
+              <p className="text-[12.5px] text-white/80 mt-1.5">
+                Guests per Guide
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-[26px] font-bold leading-none tracking-[-0.03em] tabular-nums">
+                48 hrs
+              </p>
+              <p className="text-[12.5px] text-white/80 mt-1.5">
+                Free Rescheduling
+              </p>
+            </div>
+            <div>
+              <p className="font-display text-[26px] font-bold leading-none tracking-[-0.03em] text-[#FCD34D] tabular-nums">
+                21.5k+
+              </p>
+              <p className="text-[12.5px] text-white/80 mt-1.5">
+                Starting Rate (Rs.)
+              </p>
+            </div>
+          </div>
+
+          {/* Crisp White Finder Bento Tile */}
+          <div className="lg:col-span-8 bg-white border border-[#E2E5EB] rounded-[26px] p-6 sm:p-7 flex flex-col justify-center">
+            <p className="text-[12.5px] font-semibold text-[#0E131F] mb-4">
+              Quick Departure Finder
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-end">
+              <div>
+                <label htmlFor="tour-category" className="block text-[12px] font-medium text-[#475569] mb-1.5">
+                  Tour Category
+                </label>
+                <select
+                  id="tour-category"
+                  value={selectedCategory}
+                  onChange={(e) => onCategoryChange(e.target.value as TourCategory)}
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[13.5px] font-medium text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                >
+                  {CATEGORIES.map((category) => (
+                    <option key={category} value={category} className="bg-white text-[#0E131F]">
+                      {category}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="tour-duration" className="block text-[12px] font-medium text-[#475569] mb-1.5">
+                  Tour Duration
+                </label>
+                <select
+                  id="tour-duration"
+                  value={selectedFormat}
+                  onChange={(e) => onFormatChange(e.target.value as TourFormat)}
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[13.5px] font-medium text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                >
+                  {FORMATS.map((format) => (
+                    <option key={format} value={format} className="bg-white text-[#0E131F]">
+                      {format}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="tour-guests" className="block text-[12px] font-medium text-[#475569] mb-1.5">
+                  Seats Needed
+                </label>
+                <select
+                  id="tour-guests"
+                  value={selectedGuests}
+                  onChange={(e) => onGuestsChange(Number(e.target.value))}
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px] text-[13.5px] font-medium text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                >
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                    <option key={n} value={n} className="bg-white text-[#0E131F]">
+                      {n} {n === 1 ? 'Traveler' : 'Travelers'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={scrollToTours}
+                  className="flex-1 h-11 px-4 bg-[#0E131F] hover:bg-[#0F2BD6] text-white text-[13.5px] font-semibold rounded-[12px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6] tabular-nums"
+                >
+                  Find {matchingCount} {matchingCount === 1 ? 'Tour' : 'Tours'}
+                </button>
+                {hasActiveFilter && (
+                  <button
+                    type="button"
+                    onClick={onResetFilters}
+                    aria-label="Reset tour filters"
+                    className="h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] hover:border-[#0E131F] text-[#334155] hover:text-[#0E131F] rounded-[12px] transition-colors cursor-pointer shrink-0"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Strip: 4 Compact Bento Destination Quick-Select Tiles */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {SPOTLIGHT_TOURS.map((tour, idx) => {
+            const isActive = idx === activeIndex;
+            return (
+              <button
+                key={tour.id}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                className={`group text-left rounded-[20px] p-3 border transition-colors flex items-center gap-3.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#0E131F] border-[#0E131F] text-white'
+                    : 'bg-white border-[#E2E5EB] hover:border-[#0F2BD6]/45 text-[#0E131F]'
+                }`}
+              >
+                <div className="w-14 h-14 rounded-[12px] overflow-hidden shrink-0 bg-[#E2E5EB]">
+                  <ResilientImage
+                    src={tour.image}
+                    alt={tour.imageAlt}
+                    title={tour.title}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className={`text-[11.5px] font-medium truncate ${isActive ? 'text-[#FCD34D]' : 'text-[#64748B]'}`}>
+                    {tour.city} · {tour.durationLabel}
+                  </p>
+                  <p className="font-display text-[15.5px] font-semibold leading-tight truncate mt-0.5">
+                    {tour.title}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

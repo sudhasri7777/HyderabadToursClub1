@@ -25,12 +25,12 @@ export function ResilientImage({ src, alt, title, className = '' }: ResilientIma
   if (hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#052FAE] via-[#001B73] to-[#052FAE] text-blue-100 p-6 text-center ${className}`}
+        className={`flex flex-col items-center justify-center bg-[#0E131F] text-white p-6 text-center ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Compass className="w-7 h-7 text-white mb-3 stroke-[1.5]" />
-        <p className="font-display text-xl text-white">{title ?? alt}</p>
+        <Compass className="w-7 h-7 text-[#FCD34D] mb-3 stroke-[1.5]" />
+        <p className="font-display text-xl font-bold text-white">{title ?? alt}</p>
       </div>
     );
   }

@@ -94,18 +94,19 @@ function levelBadge(level: number): string {
 
 function nodeSurfaceClass(level: number, isRoot?: boolean): string {
   if (isRoot) {
-    return 'bg-[#1D4ED8] border-amber-300/80 shadow-[0_10px_28px_rgba(2,12,38,0.55)]';
+    return 'bg-[#0F2BD6] border-[#0E131F] text-white shadow-sm';
   }
   if (level === 1) {
-    return 'bg-[#052FAE] border-white/35';
+    return 'bg-[#0E131F] border-[#0E131F] text-white';
   }
   if (level === 2) {
-    return 'bg-[#0329A0] border-white/25';
+    return 'bg-[#F4F5F7] border-[#0F2BD6]/40 text-[#0E131F]';
   }
-  if (level % 2 === 1) {
-    return 'bg-[#001B73] border-sky-300/30';
-  }
-  return 'bg-[#00155A] border-white/20';
+  return 'bg-white border-[#CBD5E1] text-[#0E131F]';
+}
+
+function isDarkNode(level: number, isRoot?: boolean): boolean {
+  return Boolean(isRoot) || level === 1;
 }
 
 interface ChartNodeProps {
@@ -133,16 +134,16 @@ function ChartNode({
   const isCollapsed = collapsedIds.has(node.id);
   const descendants = countDescendants(node);
   const showBranchChildren = (hasChildren && !isCollapsed) || (showEmptySlotOnRoot && node.isRoot && !hasChildren);
+  const dark = isDarkNode(node.level, node.isRoot);
 
   return (
     <li className="relative flex flex-col items-center px-2.5 sm:px-3.5 pt-6">
-      {/* Top horizontal + vertical connector into this node (hidden for root) */}
       {!node.isRoot && (
         <>
           {!isOnly && (
             <span
               aria-hidden="true"
-              className={`absolute top-0 h-[2px] bg-amber-300/60 ${
+              className={`absolute top-0 h-[2px] bg-[#CBD5E1] ${
                 isFirst
                   ? 'left-1/2 right-0'
                   : isLast
@@ -153,59 +154,64 @@ function ChartNode({
           )}
           <span
             aria-hidden="true"
-            className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-6 bg-amber-300/60"
+            className="absolute top-0 left-1/2 -translate-x-1/2 w-[2px] h-6 bg-[#CBD5E1]"
           />
         </>
       )}
 
       {/* Node Card */}
       <div
-        className={`relative w-[198px] sm:w-[214px] rounded-2xl border-2 px-4 py-3.5 text-left transition-colors ${nodeSurfaceClass(
+        className={`relative w-[202px] sm:w-[218px] rounded-[18px] border px-4 py-3.5 text-left transition-colors ${nodeSurfaceClass(
           node.level,
           node.isRoot
         )}`}
       >
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[11px] font-mono font-semibold uppercase tracking-wide text-amber-200 tabular-nums">
+          <span
+            className={`text-[11px] font-mono font-semibold uppercase tracking-wide tabular-nums ${
+              dark ? 'text-[#FCD34D]' : 'text-[#0F2BD6]'
+            }`}
+          >
             {levelBadge(node.level)}
           </span>
-          <span className="text-[11px] font-medium text-blue-100 truncate">
+          <span className={`text-[11px] font-medium truncate ${dark ? 'text-white/80' : 'text-[#64748B]'}`}>
             {node.tier}
           </span>
         </div>
 
-        <h3 className="text-[15px] font-semibold text-white leading-snug truncate">
+        <h3 className={`text-[15px] font-bold leading-snug truncate ${dark ? 'text-white' : 'text-[#0E131F]'}`}>
           {node.displayName}
         </h3>
-        <p className="text-[12.5px] text-blue-100 truncate">{node.city}</p>
+        <p className={`text-[12.5px] truncate ${dark ? 'text-white/75' : 'text-[#64748B]'}`}>{node.city}</p>
 
         {node.isRoot && typeof node.commissionAmount === 'number' && (
-          <div className="mt-2 px-2.5 py-1.5 rounded-lg bg-[#001B73]/75 border border-amber-300/40 flex items-center justify-between gap-2 text-[11.5px]">
-            <span className="text-amber-200 font-medium">L1 Total</span>
+          <div className="mt-2 px-2.5 py-1.5 rounded-[10px] bg-white/15 border border-white/25 flex items-center justify-between gap-2 text-[11.5px]">
+            <span className="text-[#FCD34D] font-semibold">L1 Total</span>
             <span className="font-mono font-semibold text-white tabular-nums">
               Rs. {node.commissionAmount.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
             </span>
           </div>
         )}
 
-        <div className="mt-2.5 pt-2 border-t border-white/15 flex items-center justify-between gap-2 text-[11.5px] font-mono text-blue-200">
+        <div
+          className={`mt-2.5 pt-2 border-t flex items-center justify-between gap-2 text-[11.5px] font-mono ${
+            dark ? 'border-white/15 text-white/80' : 'border-[#E2E5EB] text-[#475569]'
+          }`}
+        >
           <span className="truncate">{node.referralCode}</span>
           {node.joinedLabel ? (
-            <span className="shrink-0 text-blue-200/85">{node.joinedLabel}</span>
+            <span className="shrink-0 opacity-85">{node.joinedLabel}</span>
           ) : (
-            <span className="shrink-0 text-blue-100 tabular-nums">
-              {descendants} downline
-            </span>
+            <span className="shrink-0 tabular-nums">{descendants} downline</span>
           )}
         </div>
 
-        {/* Expand / Collapse toggle knob on nodes with children */}
         {hasChildren && (
           <button
             type="button"
             onClick={() => onToggle(node.id)}
             aria-label={isCollapsed ? `Expand ${node.displayName}'s team` : `Collapse ${node.displayName}'s team`}
-            className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 h-7 px-2 rounded-full bg-[#001B73] hover:bg-[#1D4ED8] border border-amber-300/70 text-white text-[11px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer shadow-md z-10 whitespace-nowrap"
+            className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 h-7 px-2.5 rounded-full bg-white hover:bg-[#0F2BD6] border border-[#0E131F] text-[#0E131F] hover:text-white text-[11px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer shadow-sm z-10 whitespace-nowrap transition-colors"
           >
             {isCollapsed ? (
               <ChevronRight className="w-3.5 h-3.5" />
@@ -217,12 +223,11 @@ function ChartNode({
         )}
       </div>
 
-      {/* Descending connector + child row */}
       {showBranchChildren && (
         <>
           <span
             aria-hidden="true"
-            className="w-[2px] h-7 bg-amber-300/60 mt-0.5"
+            className="w-[2px] h-7 bg-[#CBD5E1] mt-0.5"
           />
 
           {hasChildren ? (
@@ -240,14 +245,13 @@ function ChartNode({
               ))}
             </ul>
           ) : (
-            /* Empty starter slot when root has no sponsored partners yet */
-            <div className="relative w-[240px] rounded-2xl border-2 border-dashed border-white/30 bg-[#001B73]/70 px-4 py-4 text-center">
-              <UserPlus className="w-5 h-5 text-amber-200 mx-auto mb-1.5" />
-              <p className="text-[13px] font-semibold text-white">
+            <div className="relative w-[240px] rounded-[18px] border-2 border-dashed border-[#CBD5E1] bg-[#F4F5F7] px-4 py-4 text-center">
+              <UserPlus className="w-5 h-5 text-[#0F2BD6] mx-auto mb-1.5" />
+              <p className="text-[13px] font-bold text-[#0E131F]">
                 Open Level 2 Slot
               </p>
-              <p className="text-[12px] text-blue-200 mt-1">
-                Share <span className="font-mono text-white">{rootCode}</span> to place partners under you.
+              <p className="text-[12px] text-[#475569] mt-1">
+                Share <span className="font-mono font-semibold text-[#0F2BD6]">{rootCode}</span> to place partners under you.
               </p>
             </div>
           )}
@@ -267,11 +271,12 @@ function OutlineNode({ node, collapsedIds, onToggle }: OutlineNodeProps) {
   const hasChildren = node.children.length > 0;
   const isCollapsed = collapsedIds.has(node.id);
   const descendants = countDescendants(node);
+  const dark = isDarkNode(node.level, node.isRoot);
 
   return (
     <li className="relative">
       <div
-        className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${nodeSurfaceClass(
+        className={`rounded-[16px] border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${nodeSurfaceClass(
           node.level,
           node.isRoot
         )}`}
@@ -282,7 +287,11 @@ function OutlineNode({ node, collapsedIds, onToggle }: OutlineNodeProps) {
               type="button"
               onClick={() => onToggle(node.id)}
               aria-label={isCollapsed ? `Expand ${node.displayName}` : `Collapse ${node.displayName}`}
-              className="w-7 h-7 rounded-lg bg-[#001B73] hover:bg-[#1D4ED8] border border-white/25 inline-flex items-center justify-center text-white shrink-0 cursor-pointer"
+              className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center shrink-0 cursor-pointer ${
+                dark
+                  ? 'bg-white/15 border-white/25 text-white hover:bg-white/25'
+                  : 'bg-white border-[#CBD5E1] text-[#0E131F] hover:border-[#0E131F]'
+              }`}
             >
               {isCollapsed ? (
                 <ChevronRight className="w-4 h-4" />
@@ -293,7 +302,11 @@ function OutlineNode({ node, collapsedIds, onToggle }: OutlineNodeProps) {
           ) : (
             <span
               aria-hidden="true"
-              className="w-7 h-7 rounded-lg border border-white/15 bg-white/5 inline-flex items-center justify-center text-blue-200 text-[11px] font-mono shrink-0"
+              className={`w-7 h-7 rounded-lg border inline-flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 ${
+                dark
+                  ? 'border-white/20 bg-white/10 text-white'
+                  : 'border-[#E2E5EB] bg-[#F4F5F7] text-[#475569]'
+              }`}
             >
               L{node.level + 1}
             </span>
@@ -301,28 +314,36 @@ function OutlineNode({ node, collapsedIds, onToggle }: OutlineNodeProps) {
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-mono font-semibold text-amber-200 uppercase">
+              <span
+                className={`text-[11px] font-mono font-semibold uppercase ${
+                  dark ? 'text-[#FCD34D]' : 'text-[#0F2BD6]'
+                }`}
+              >
                 {levelBadge(node.level)}
               </span>
-              <span className="text-[15px] font-semibold text-white truncate">
+              <span className={`text-[15px] font-bold truncate ${dark ? 'text-white' : 'text-[#0E131F]'}`}>
                 {node.displayName}
               </span>
-              <span className="text-[12.5px] text-blue-200">· {node.city}</span>
+              <span className={`text-[12.5px] ${dark ? 'text-white/75' : 'text-[#64748B]'}`}>· {node.city}</span>
             </div>
-            <p className="text-[12px] font-mono text-blue-200/90 mt-0.5">
+            <p className={`text-[12px] font-mono mt-0.5 ${dark ? 'text-white/75' : 'text-[#64748B]'}`}>
               {node.referralCode} · {node.tier}
               {node.joinedLabel ? ` · Joined ${node.joinedLabel}` : ''}
             </p>
           </div>
         </div>
 
-        <span className="text-[12px] font-mono text-blue-100 tabular-nums shrink-0 pl-9 sm:pl-0">
+        <span
+          className={`text-[12px] font-mono tabular-nums shrink-0 pl-9 sm:pl-0 ${
+            dark ? 'text-white/85' : 'text-[#475569]'
+          }`}
+        >
           {descendants} {descendants === 1 ? 'member' : 'members'} below
         </span>
       </div>
 
       {hasChildren && !isCollapsed && (
-        <ul className="mt-2.5 ml-4 sm:ml-7 pl-4 sm:pl-5 border-l-2 border-amber-300/45 space-y-2.5">
+        <ul className="mt-2.5 ml-4 sm:ml-7 pl-4 sm:pl-5 border-l border-[#CBD5E1] space-y-2.5">
           {node.children.map((child) => (
             <OutlineNode
               key={child.id}
@@ -364,7 +385,6 @@ export function NetworkHierarchyTree({
       byParentId.set(parentKey, bucket);
     }
 
-    // Sort siblings alphabetically for deterministic tree display
     for (const bucket of byParentId.values()) {
       bucket.sort((a, b) => a.displayName.localeCompare(b.displayName));
     }
@@ -426,29 +446,29 @@ export function NetworkHierarchyTree({
   };
 
   return (
-    <div className="bg-[#052FAE] border border-white/15 rounded-2xl p-5 sm:p-6">
+    <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-5 sm:p-6">
       {/* Toolbar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-white/15">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[#E2E5EB]">
         <div>
-          <h2 className="font-display text-[24px] font-medium text-white">
+          <h2 className="font-display text-[22px] font-bold text-[#0E131F]">
             Referral Hierarchy Tree
           </h2>
-          <p className="text-[13px] text-blue-200 mt-0.5">
+          <p className="text-[13px] text-[#64748B] mt-0.5">
             Unlimited sponsor-to-partner levels (L1, L2, L3, L4, ...) below your account · Current depth: L1–L{maxDisplayLevel}.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {isAdmin && orgRoots.length > 0 && (
-            <div className="inline-flex p-1 bg-[#001B73] border border-white/15 rounded-lg">
+            <div className="inline-flex p-1 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px]">
               <button
                 type="button"
                 onClick={() => {
                   setScope('mine');
                   setCollapsedIds(new Set());
                 }}
-                className={`px-3 py-1.5 text-[12.5px] font-medium rounded-md cursor-pointer transition-colors ${
-                  scope === 'mine' ? 'bg-[#1D4ED8] text-white' : 'text-blue-100 hover:text-white'
+                className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] cursor-pointer transition-colors ${
+                  scope === 'mine' ? 'bg-[#0F2BD6] text-white' : 'text-[#475569] hover:text-[#0E131F]'
                 }`}
               >
                 My Tree
@@ -459,8 +479,8 @@ export function NetworkHierarchyTree({
                   setScope('all');
                   setCollapsedIds(new Set());
                 }}
-                className={`px-3 py-1.5 text-[12.5px] font-medium rounded-md cursor-pointer transition-colors ${
-                  scope === 'all' ? 'bg-[#1D4ED8] text-white' : 'text-blue-100 hover:text-white'
+                className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] cursor-pointer transition-colors ${
+                  scope === 'all' ? 'bg-[#0F2BD6] text-white' : 'text-[#475569] hover:text-[#0E131F]'
                 }`}
               >
                 All Trees ({orgRoots.length})
@@ -468,12 +488,12 @@ export function NetworkHierarchyTree({
             </div>
           )}
 
-          <div className="inline-flex p-1 bg-[#001B73] border border-white/15 rounded-lg">
+          <div className="inline-flex p-1 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[12px]">
             <button
               type="button"
               onClick={() => setViewMode('chart')}
-              className={`px-3 py-1.5 text-[12.5px] font-medium rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                viewMode === 'chart' ? 'bg-[#1D4ED8] text-white' : 'text-blue-100 hover:text-white'
+              className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                viewMode === 'chart' ? 'bg-[#0E131F] text-white' : 'text-[#475569] hover:text-[#0E131F]'
               }`}
             >
               <GitFork className="w-3.5 h-3.5 rotate-180" />
@@ -482,8 +502,8 @@ export function NetworkHierarchyTree({
             <button
               type="button"
               onClick={() => setViewMode('outline')}
-              className={`px-3 py-1.5 text-[12.5px] font-medium rounded-md inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
-                viewMode === 'outline' ? 'bg-[#1D4ED8] text-white' : 'text-blue-100 hover:text-white'
+              className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] inline-flex items-center gap-1.5 cursor-pointer transition-colors ${
+                viewMode === 'outline' ? 'bg-[#0E131F] text-white' : 'text-[#475569] hover:text-[#0E131F]'
               }`}
             >
               <ListTree className="w-3.5 h-3.5" />
@@ -497,7 +517,7 @@ export function NetworkHierarchyTree({
               onClick={() =>
                 setCollapsedIds(hasAnyCollapsed ? new Set() : new Set(expandableIds))
               }
-              className="h-[34px] px-3 bg-[#001B73] hover:bg-[#1D4ED8] border border-white/20 rounded-lg text-[12.5px] font-medium text-white cursor-pointer whitespace-nowrap"
+              className="h-[34px] px-3 bg-[#F4F5F7] hover:border-[#0E131F] border border-[#E2E5EB] rounded-[10px] text-[12.5px] font-semibold text-[#0E131F] cursor-pointer whitespace-nowrap"
             >
               {hasAnyCollapsed ? 'Expand All' : 'Collapse All'}
             </button>

@@ -5,20 +5,27 @@ import { ResilientImage } from './ResilientImage';
 interface TourCardProps {
   tour: Tour;
   isInCart: boolean;
+  featured?: boolean;
   onSelect: (tour: Tour) => void;
   onQuickBook: (tour: Tour) => void;
 }
 
-export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProps) {
+export function TourCard({ tour, isInCart, featured = false, onSelect, onQuickBook }: TourCardProps) {
   const nextDeparture = tour.departures[0];
 
   return (
-    <article className="group bg-[#052FAE] border border-white/15 rounded-2xl overflow-hidden flex flex-col transition-transform duration-200 ease-out hover:-translate-y-0.5">
-      {/* Image Carrier */}
+    <article
+      className={`group bg-white border border-[#E2E5EB] hover:border-[#0F2BD6]/45 rounded-[22px] p-3.5 flex flex-col transition-all duration-200 ease-out hover:-translate-y-0.5 ${
+        featured ? 'lg:col-span-2 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-stretch' : ''
+      }`}
+    >
+      {/* Inset Photo Carrier */}
       <button
         type="button"
         onClick={() => onSelect(tour)}
-        className="relative block w-full aspect-[4/3] overflow-hidden bg-[#001B73] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className={`relative block w-full overflow-hidden rounded-[14px] bg-[#E2E5EB] text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6] ${
+          featured ? 'aspect-[4/3] lg:aspect-auto lg:col-span-6 lg:h-full lg:min-h-[300px]' : 'aspect-[4/3]'
+        }`}
       >
         <ResilientImage
           src={tour.image}
@@ -29,42 +36,52 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
       </button>
 
       {/* Card Body */}
-      <div className="p-6 flex flex-col justify-between flex-1">
+      <div
+        className={`flex flex-col justify-between flex-1 ${
+          featured ? 'p-3 lg:py-4 lg:pr-4 lg:pl-0 lg:col-span-6' : 'pt-5 px-2 pb-2'
+        }`}
+      >
         <div>
           {/* Clean Unboxed Metadata Line (Zero Pills) */}
-          <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-blue-200 mb-3">
-            <span>{tour.format === 'Day Tours' ? 'Day Tour' : 'Multi-Day Tour'}</span>
-            <span aria-hidden="true">·</span>
+          <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#64748B] mb-2.5">
+            <span className="text-[#0F2BD6] font-semibold">
+              {tour.format === 'Day Tours' ? 'Day Tour' : 'Multi-Day Tour'}
+            </span>
+            <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
             <span>{tour.city}, {tour.country}</span>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
             <span className="tabular-nums">{tour.durationLabel}</span>
           </div>
 
-          <h3 className="font-display text-[24px] font-medium text-white leading-[1.2] tracking-tight mb-2.5 text-balance">
+          <h3
+            className={`font-display font-bold text-[#0E131F] leading-[1.12] tracking-[-0.02em] mb-2.5 text-balance ${
+              featured ? 'text-[26px] lg:text-[32px]' : 'text-[22px]'
+            }`}
+          >
             <button
               type="button"
               onClick={() => onSelect(tour)}
-              className="text-left hover:text-blue-200 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="text-left hover:text-[#0F2BD6] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6]"
             >
               {tour.title}
             </button>
           </h3>
 
-          <p className="text-[14px] leading-[1.6] text-blue-100 mb-5">
+          <p className="text-[14px] leading-[1.6] text-[#475569] mb-5">
             {tour.subtitle}
           </p>
         </div>
 
         <div>
           {/* Guide & Live Availability Line */}
-          <div className="py-3.5 border-t border-white/15 text-[12.5px] text-blue-100 space-y-1">
+          <div className="py-3.5 border-t border-[#E2E5EB] text-[12.5px] text-[#475569] space-y-1">
             <p>
-              Guide: <span className="font-medium text-white">{tour.guideName}</span> ({tour.difficulty})
+              Guide: <span className="font-semibold text-[#0E131F]">{tour.guideName}</span> ({tour.difficulty})
             </p>
             {nextDeparture && (
-              <p className="tabular-nums text-blue-200">
+              <p className="tabular-nums text-[#64748B]">
                 Next: {nextDeparture.dateLabel} ·{' '}
-                <span className="font-semibold text-white">
+                <span className="font-semibold text-[#0F2BD6]">
                   {nextDeparture.spotsLeft} spots left
                 </span>
               </p>
@@ -72,10 +89,10 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
           </div>
 
           {/* Pricing + Action Baseline */}
-          <div className="pt-4 border-t border-white/15 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-[#E2E5EB] flex items-center justify-between gap-3">
             <div>
-              <p className="text-[11px] font-medium text-blue-200">Per Traveler</p>
-              <p className="text-[17px] font-semibold text-white tabular-nums">
+              <p className="text-[11px] font-medium text-[#64748B]">Per Traveler</p>
+              <p className="text-[17px] font-bold font-mono text-[#0E131F] tabular-nums">
                 Rs. {tour.pricePerPerson.toLocaleString('en-IN')}
               </p>
             </div>
@@ -84,10 +101,10 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
               <button
                 type="button"
                 onClick={() => onQuickBook(tour)}
-                className={`h-10 px-3.5 rounded-lg border text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                className={`h-10 px-3.5 rounded-[11px] border text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6] ${
                   isInCart
-                    ? 'bg-white/15 border-white/40 text-white'
-                    : 'bg-[#001B73] border-white/25 text-white hover:bg-[#1D4ED8]'
+                    ? 'bg-[#0F2BD6]/10 border-[#0F2BD6]/40 text-[#0F2BD6]'
+                    : 'bg-[#F4F5F7] border-[#E2E5EB] text-[#0E131F] hover:border-[#0E131F]'
                 }`}
               >
                 {isInCart ? (
@@ -106,7 +123,7 @@ export function TourCard({ tour, isInCart, onSelect, onQuickBook }: TourCardProp
               <button
                 type="button"
                 onClick={() => onSelect(tour)}
-                className="h-10 px-4 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] border border-white/25 text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="h-10 px-4 rounded-[11px] bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6]"
               >
                 <span>Schedule</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />

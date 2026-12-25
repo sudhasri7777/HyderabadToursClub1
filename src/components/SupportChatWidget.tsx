@@ -88,14 +88,12 @@ export function SupportChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<WidgetTab>('assistant');
 
-  // Automated Assistant state
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [inputText, setInputText] = useState('');
   const [isSendingChat, setIsSendingChat] = useState(false);
   const [chatError, setChatError] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Human Agent form state
   const [agentSubView, setAgentSubView] = useState<AgentSubView>('form');
   const [customerName, setCustomerName] = useState('');
   const [contactChannel, setContactChannel] = useState<SupportContactChannel>('email');
@@ -106,7 +104,6 @@ export function SupportChatWidget() {
   const [ticketError, setTicketError] = useState('');
   const [ticketSuccessId, setTicketSuccessId] = useState('');
 
-  // Saved visitor tickets & live reply lookup
   const [savedTickets, setSavedTickets] = useState<LocalSavedTicket[]>(() => loadSavedTickets());
   const [repliesById, setRepliesById] = useState<Record<string, SupportReplyView | null>>({});
   const [checkingReplyId, setCheckingReplyId] = useState<string | null>(null);
@@ -276,12 +273,12 @@ export function SupportChatWidget() {
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Open Tour Support Chat"
-          className="fixed bottom-5 right-5 z-40 h-12 px-4 rounded-xl bg-[#1D4ED8] hover:bg-[#2563EB] text-white border border-white/30 shadow-xl inline-flex items-center gap-2.5 text-[13.5px] font-semibold transition-all cursor-pointer"
+          className="fixed bottom-5 right-5 z-40 h-12 px-4.5 rounded-[14px] bg-[#0E131F] hover:bg-[#0F2BD6] text-white shadow-xl inline-flex items-center gap-2.5 text-[13.5px] font-semibold transition-colors cursor-pointer"
         >
           <MessageCircle className="w-5 h-5 shrink-0" />
           <span>Chat &amp; Support</span>
           {savedTickets.length > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-mono bg-[#001B73] border border-white/25 rounded-md tabular-nums">
+            <span className="ml-0.5 px-1.5 py-0.5 text-[11px] font-mono bg-white/15 rounded-md tabular-nums">
               {savedTickets.length}
             </span>
           )}
@@ -292,15 +289,15 @@ export function SupportChatWidget() {
         <aside
           role="dialog"
           aria-label="Hyderabad Tours Club Support Chat"
-          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[390px] h-[min(590px,calc(100dvh-2rem))] bg-[#012390] border border-white/25 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-white"
+          className="fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] max-w-[390px] h-[min(590px,calc(100dvh-2rem))] bg-white border border-[#E2E5EB] rounded-[24px] shadow-2xl flex flex-col overflow-hidden text-[#0E131F]"
         >
           {/* Header */}
-          <div className="px-4 py-3.5 bg-[#001B73] border-b border-white/15 flex items-center justify-between gap-3 shrink-0">
+          <div className="px-4 py-3.5 bg-[#0E131F] text-white flex items-center justify-between gap-3 shrink-0">
             <div className="min-w-0">
-              <h2 className="font-display text-[17px] font-semibold text-white leading-tight">
+              <h2 className="font-display text-[17px] font-bold text-white leading-tight">
                 Tour Support
               </h2>
-              <p className="text-[12px] text-blue-200 truncate">
+              <p className="text-[12px] text-white/70 truncate">
                 Instant answers or direct agent replies
               </p>
             </div>
@@ -308,7 +305,7 @@ export function SupportChatWidget() {
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label="Close support chat"
-              className="w-8 h-8 rounded-lg bg-[#052FAE] hover:bg-white/15 border border-white/20 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
+              className="w-8 h-8 rounded-[10px] bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors shrink-0 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -318,17 +315,17 @@ export function SupportChatWidget() {
           <div
             role="tablist"
             aria-label="Support channel"
-            className="grid grid-cols-2 gap-1.5 p-2 bg-[#001B73] border-b border-white/15 shrink-0"
+            className="grid grid-cols-2 gap-1.5 p-2 bg-[#F4F5F7] border-b border-[#E2E5EB] shrink-0"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'assistant'}
               onClick={() => setActiveTab('assistant')}
-              className={`h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-[10px] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'assistant'
-                  ? 'bg-[#1D4ED8] text-white border border-white/20'
-                  : 'text-blue-100 hover:bg-white/10'
+                  ? 'bg-[#0F2BD6] text-white'
+                  : 'text-[#475569] hover:text-[#0E131F]'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
@@ -339,10 +336,10 @@ export function SupportChatWidget() {
               role="tab"
               aria-selected={activeTab === 'agent'}
               onClick={() => setActiveTab('agent')}
-              className={`h-9 px-3 rounded-lg text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+              className={`h-9 px-3 rounded-[10px] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                 activeTab === 'agent'
-                  ? 'bg-[#1D4ED8] text-white border border-white/20'
-                  : 'text-blue-100 hover:bg-white/10'
+                  ? 'bg-[#0F2BD6] text-white'
+                  : 'text-[#475569] hover:text-[#0E131F]'
               }`}
             >
               <Headphones className="w-3.5 h-3.5 shrink-0" />
@@ -353,7 +350,7 @@ export function SupportChatWidget() {
           {/* INSTANT ASSISTANT TAB */}
           {activeTab === 'assistant' && (
             <div className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3">
+              <div className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3 bg-[#F4F5F7]">
                 {messages.map((msg) => {
                   const isUser = msg.role === 'user';
                   return (
@@ -364,8 +361,8 @@ export function SupportChatWidget() {
                       <div
                         className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed whitespace-pre-wrap break-words ${
                           isUser
-                            ? 'bg-[#1D4ED8] text-white rounded-br-sm'
-                            : 'bg-[#052FAE] border border-white/15 text-blue-50 rounded-bl-sm'
+                            ? 'bg-[#0F2BD6] text-white rounded-br-sm'
+                            : 'bg-white border border-[#E2E5EB] text-[#0E131F] rounded-bl-sm'
                         }`}
                       >
                         {msg.text}
@@ -376,7 +373,7 @@ export function SupportChatWidget() {
 
                 {!hasUserMessages && (
                   <div className="pt-1 space-y-1.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-blue-200 px-0.5">
+                    <p className="text-[11px] font-semibold text-[#64748B] px-0.5">
                       Quick Questions
                     </p>
                     {STARTER_PROMPTS.map((prompt) => (
@@ -384,7 +381,7 @@ export function SupportChatWidget() {
                         key={prompt}
                         type="button"
                         onClick={() => void sendAssistantMessage(prompt)}
-                        className="w-full text-left px-3 py-2 rounded-lg bg-[#001B73] hover:bg-[#052FAE] border border-white/20 text-[12.5px] text-blue-100 hover:text-white transition-colors cursor-pointer"
+                        className="w-full text-left px-3 py-2 rounded-[10px] bg-white hover:border-[#0F2BD6] border border-[#E2E5EB] text-[12.5px] font-medium text-[#0E131F] transition-colors cursor-pointer"
                       >
                         {prompt}
                       </button>
@@ -394,8 +391,8 @@ export function SupportChatWidget() {
 
                 {isSendingChat && (
                   <div className="flex justify-start">
-                    <div className="bg-[#052FAE] border border-white/15 rounded-2xl rounded-bl-sm px-3.5 py-2.5 inline-flex items-center gap-2 text-[12.5px] text-blue-100">
-                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+                    <div className="bg-white border border-[#E2E5EB] rounded-2xl rounded-bl-sm px-3.5 py-2.5 inline-flex items-center gap-2 text-[12.5px] text-[#475569]">
+                      <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 text-[#0F2BD6]" />
                       <span>Checking tour catalog...</span>
                     </div>
                   </div>
@@ -404,13 +401,13 @@ export function SupportChatWidget() {
                 {chatError && (
                   <div
                     role="alert"
-                    className="rounded-xl bg-rose-500/20 border border-rose-300/40 px-3 py-2.5 text-[12.5px] text-rose-100 space-y-2"
+                    className="rounded-xl bg-rose-50 border border-rose-200 px-3 py-2.5 text-[12.5px] text-rose-800 space-y-2"
                   >
                     <p>{chatError}</p>
                     <button
                       type="button"
                       onClick={handleEscalateToHuman}
-                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-white underline underline-offset-2 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[12px] font-semibold text-rose-900 underline underline-offset-2 cursor-pointer"
                     >
                       <span>Ask a Human Agent instead</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -421,13 +418,12 @@ export function SupportChatWidget() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Escalation Link + Composer */}
-              <div className="border-t border-white/15 bg-[#001B73] px-3 py-2.5 space-y-2 shrink-0">
+              <div className="border-t border-[#E2E5EB] bg-white px-3 py-2.5 space-y-2 shrink-0">
                 {hasUserMessages && (
                   <button
                     type="button"
                     onClick={handleEscalateToHuman}
-                    className="w-full py-1.5 px-2.5 rounded-lg bg-[#052FAE] hover:bg-white/15 border border-white/15 text-[12px] font-medium text-blue-100 hover:text-white inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-1.5 px-2.5 rounded-[10px] bg-[#F4F5F7] hover:bg-[#E7EAF0] text-[12px] font-semibold text-[#0E131F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Send to Human Agent</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -443,13 +439,13 @@ export function SupportChatWidget() {
                     disabled={isSendingChat}
                     placeholder="Ask about tours, prices, or dates..."
                     aria-label="Message the tour assistant"
-                    className="flex-1 h-10 px-3 rounded-lg bg-[#012390] border border-white/25 text-[13px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white disabled:opacity-60"
+                    className="flex-1 h-10 px-3 rounded-[10px] bg-[#F4F5F7] border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6] disabled:opacity-60"
                   />
                   <button
                     type="submit"
                     disabled={isSendingChat || !inputText.trim()}
                     aria-label="Send message"
-                    className="w-10 h-10 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] disabled:opacity-50 border border-white/25 flex items-center justify-center text-white shrink-0 transition-colors cursor-pointer"
+                    className="w-10 h-10 rounded-[10px] bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-50 flex items-center justify-center text-white shrink-0 transition-colors cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -460,16 +456,16 @@ export function SupportChatWidget() {
 
           {/* HUMAN AGENT TAB */}
           {activeTab === 'agent' && (
-            <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 flex flex-col min-h-0 bg-[#F4F5F7]">
               {savedTickets.length > 0 && (
                 <div className="px-3 pt-2.5 flex items-center gap-1.5 shrink-0">
                   <button
                     type="button"
                     onClick={() => setAgentSubView('form')}
-                    className={`flex-1 h-8 rounded-lg text-[12px] font-semibold border transition-colors cursor-pointer ${
+                    className={`flex-1 h-8 rounded-[9px] text-[12px] font-semibold border transition-colors cursor-pointer ${
                       agentSubView === 'form'
-                        ? 'bg-[#052FAE] border-white/30 text-white'
-                        : 'bg-[#001B73] border-white/15 text-blue-200 hover:text-white'
+                        ? 'bg-[#0E131F] border-[#0E131F] text-white'
+                        : 'bg-white border-[#E2E5EB] text-[#475569] hover:text-[#0E131F]'
                     }`}
                   >
                     New Query
@@ -477,10 +473,10 @@ export function SupportChatWidget() {
                   <button
                     type="button"
                     onClick={() => setAgentSubView('tickets')}
-                    className={`flex-1 h-8 rounded-lg text-[12px] font-semibold border transition-colors cursor-pointer ${
+                    className={`flex-1 h-8 rounded-[9px] text-[12px] font-semibold border transition-colors cursor-pointer ${
                       agentSubView === 'tickets'
-                        ? 'bg-[#052FAE] border-white/30 text-white'
-                        : 'bg-[#001B73] border-white/15 text-blue-200 hover:text-white'
+                        ? 'bg-[#0E131F] border-[#0E131F] text-white'
+                        : 'bg-white border-[#E2E5EB] text-[#475569] hover:text-[#0E131F]'
                     }`}
                   >
                     My Queries ({savedTickets.length})
@@ -493,15 +489,15 @@ export function SupportChatWidget() {
                   onSubmit={(e) => void handleTicketSubmit(e)}
                   className="flex-1 overflow-y-auto px-3.5 py-3.5 space-y-3"
                 >
-                  <p className="text-[12.5px] text-blue-100 leading-relaxed">
+                  <p className="text-[12.5px] text-[#475569] leading-relaxed">
                     Send your question to our travel team. You can check their reply right here under{' '}
-                    <span className="font-semibold text-white">My Queries</span>.
+                    <span className="font-semibold text-[#0E131F]">My Queries</span>.
                   </p>
 
                   <div>
                     <label
                       htmlFor="support-name"
-                      className="block text-[11.5px] font-semibold text-blue-200 mb-1"
+                      className="block text-[11.5px] font-semibold text-[#334155] mb-1"
                     >
                       Your Name
                     </label>
@@ -514,7 +510,7 @@ export function SupportChatWidget() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="e.g., Arjun Reddy"
-                      className="w-full h-9 px-3 rounded-lg bg-[#001B73] border border-white/20 text-[13px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                      className="w-full h-9 px-3 rounded-[10px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
                     />
                   </div>
 
@@ -522,11 +518,11 @@ export function SupportChatWidget() {
                     <div className="flex items-center justify-between mb-1">
                       <label
                         htmlFor="support-contact"
-                        className="text-[11.5px] font-semibold text-blue-200"
+                        className="text-[11.5px] font-semibold text-[#334155]"
                       >
                         Preferred Contact
                       </label>
-                      <div className="inline-flex rounded-md overflow-hidden border border-white/20">
+                      <div className="inline-flex rounded-md overflow-hidden border border-[#E2E5EB]">
                         <button
                           type="button"
                           onClick={() => {
@@ -535,8 +531,8 @@ export function SupportChatWidget() {
                           }}
                           className={`px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer ${
                             contactChannel === 'email'
-                              ? 'bg-[#1D4ED8] text-white'
-                              : 'bg-[#001B73] text-blue-200'
+                              ? 'bg-[#0F2BD6] text-white'
+                              : 'bg-white text-[#475569]'
                           }`}
                         >
                           Email
@@ -549,8 +545,8 @@ export function SupportChatWidget() {
                           }}
                           className={`px-2.5 py-0.5 text-[11px] font-semibold cursor-pointer ${
                             contactChannel === 'phone'
-                              ? 'bg-[#1D4ED8] text-white'
-                              : 'bg-[#001B73] text-blue-200'
+                              ? 'bg-[#0F2BD6] text-white'
+                              : 'bg-white text-[#475569]'
                           }`}
                         >
                           Phone
@@ -568,14 +564,14 @@ export function SupportChatWidget() {
                       placeholder={
                         contactChannel === 'email' ? 'you@example.com' : '+91 98765 43210'
                       }
-                      className="w-full h-9 px-3 rounded-lg bg-[#001B73] border border-white/20 text-[13px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white"
+                      className="w-full h-9 px-3 rounded-[10px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="support-tour"
-                      className="block text-[11.5px] font-semibold text-blue-200 mb-1"
+                      className="block text-[11.5px] font-semibold text-[#334155] mb-1"
                     >
                       Tour Interest (Optional)
                     </label>
@@ -583,7 +579,7 @@ export function SupportChatWidget() {
                       id="support-tour"
                       value={tourInterest}
                       onChange={(e) => setTourInterest(e.target.value)}
-                      className="w-full h-9 px-2.5 rounded-lg bg-[#001B73] border border-white/20 text-[13px] text-white focus:outline-none focus:border-white"
+                      className="w-full h-9 px-2.5 rounded-[10px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
                     >
                       <option value="General Tour Inquiry">General Tour Inquiry</option>
                       <option value="Private Custom Group">Private Custom Group</option>
@@ -599,7 +595,7 @@ export function SupportChatWidget() {
                   <div>
                     <label
                       htmlFor="support-question"
-                      className="block text-[11.5px] font-semibold text-blue-200 mb-1"
+                      className="block text-[11.5px] font-semibold text-[#334155] mb-1"
                     >
                       Your Question
                     </label>
@@ -612,9 +608,9 @@ export function SupportChatWidget() {
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}
                       placeholder="Tell us your preferred dates, group size, or question..."
-                      className="w-full px-3 py-2 rounded-lg bg-[#001B73] border border-white/20 text-[13px] text-white placeholder:text-blue-200/70 focus:outline-none focus:border-white resize-none"
+                      className="w-full px-3 py-2 rounded-[10px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6] resize-none"
                     />
-                    <p className="text-[11px] text-blue-200/80 text-right mt-0.5 tabular-nums">
+                    <p className="text-[11px] text-[#64748B] text-right mt-0.5 tabular-nums">
                       {question.length}/{SUPPORT_LIMITS.questionMax}
                     </p>
                   </div>
@@ -622,7 +618,7 @@ export function SupportChatWidget() {
                   {ticketError && (
                     <p
                       role="alert"
-                      className="rounded-lg bg-rose-500/20 border border-rose-300/40 px-3 py-2 text-[12.5px] text-rose-100"
+                      className="rounded-[10px] bg-rose-50 border border-rose-200 px-3 py-2 text-[12.5px] text-rose-700"
                     >
                       {ticketError}
                     </p>
@@ -631,7 +627,7 @@ export function SupportChatWidget() {
                   <button
                     type="submit"
                     disabled={isSubmittingTicket}
-                    className="w-full h-10 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] disabled:opacity-60 border border-white/25 text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    className="w-full h-10 rounded-[10px] bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 text-[13px] font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     {isSubmittingTicket ? (
                       <>
@@ -651,11 +647,11 @@ export function SupportChatWidget() {
                   {ticketSuccessId && (
                     <div
                       role="status"
-                      className="rounded-xl bg-emerald-500/20 border border-emerald-300/40 px-3 py-2.5 text-[12.5px] text-emerald-100 flex items-start gap-2"
+                      className="rounded-[12px] bg-emerald-50 border border-emerald-200 px-3 py-2.5 text-[12.5px] text-emerald-900 flex items-start gap-2"
                     >
-                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
                       <div>
-                        <p className="font-semibold text-white">Query sent to our team!</p>
+                        <p className="font-semibold">Query sent to our team!</p>
                         <p className="text-[11.5px] mt-0.5 font-mono">
                           Ref: {ticketSuccessId}
                         </p>
@@ -664,14 +660,14 @@ export function SupportChatWidget() {
                   )}
 
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12px] font-semibold text-blue-200">
+                    <p className="text-[12px] font-semibold text-[#475569]">
                       Saved on this device
                     </p>
                     <button
                       type="button"
                       onClick={() => void refreshAllReplies()}
                       disabled={checkingReplyId === 'ALL'}
-                      className="h-7 px-2.5 rounded-md bg-[#052FAE] hover:bg-white/15 border border-white/20 text-[11.5px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="h-7 px-2.5 rounded-md bg-white hover:border-[#0E131F] border border-[#E2E5EB] text-[11.5px] font-semibold text-[#0E131F] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <RefreshCw
                         className={`w-3 h-3 ${checkingReplyId === 'ALL' ? 'animate-spin' : ''}`}
@@ -683,7 +679,7 @@ export function SupportChatWidget() {
                   {replyLookupError && (
                     <p
                       role="alert"
-                      className="rounded-lg bg-rose-500/20 border border-rose-300/40 px-3 py-2 text-[12px] text-rose-100"
+                      className="rounded-[10px] bg-rose-50 border border-rose-200 px-3 py-2 text-[12px] text-rose-700"
                     >
                       {replyLookupError}
                     </p>
@@ -699,40 +695,40 @@ export function SupportChatWidget() {
                       return (
                         <div
                           key={ticket.ticketId}
-                          className="rounded-xl bg-[#052FAE] border border-white/15 p-3 space-y-2"
+                          className="rounded-[14px] bg-white border border-[#E2E5EB] p-3 space-y-2"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-[12px] font-semibold text-white leading-snug line-clamp-1">
+                            <p className="text-[12px] font-bold text-[#0E131F] leading-snug line-clamp-1">
                               {ticket.tourInterest}
                             </p>
                             <span
-                              className={`shrink-0 px-2 py-0.5 rounded-md text-[10.5px] font-semibold uppercase tracking-wide border ${
+                              className={`shrink-0 text-[10.5px] font-semibold uppercase tracking-wide ${
                                 status === 'resolved'
-                                  ? 'bg-emerald-500/20 border-emerald-300/40 text-emerald-100'
+                                  ? 'text-emerald-700'
                                   : status === 'answered'
-                                    ? 'bg-[#1D4ED8] border-white/30 text-white'
-                                    : 'bg-[#001B73] border-white/20 text-blue-200'
+                                    ? 'text-[#0F2BD6]'
+                                    : 'text-[#64748B]'
                               }`}
                             >
                               {status}
                             </span>
                           </div>
 
-                          <p className="text-[12.5px] text-blue-100 whitespace-pre-wrap break-words">
+                          <p className="text-[12.5px] text-[#334155] whitespace-pre-wrap break-words">
                             {ticket.question}
                           </p>
 
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-blue-200/80">
+                          <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B]">
                             <span className="font-mono">{ticket.ticketId.slice(0, 14)}...</span>
                             <span>{formatShortDate(ticket.createdAtIso)}</span>
                           </div>
 
                           {replyState?.replyText ? (
-                            <div className="rounded-lg bg-[#001B73] border border-white/20 p-2.5 space-y-1">
-                              <p className="text-[11px] font-semibold text-blue-200">
+                            <div className="rounded-[10px] bg-[#F4F5F7] border border-[#E2E5EB] p-2.5 space-y-1">
+                              <p className="text-[11px] font-semibold text-[#0F2BD6]">
                                 Reply from {replyState.repliedByName || 'Tours Club Agent'}
                               </p>
-                              <p className="text-[12.5px] text-white whitespace-pre-wrap break-words">
+                              <p className="text-[12.5px] text-[#0E131F] whitespace-pre-wrap break-words">
                                 {replyState.replyText}
                               </p>
                             </div>
@@ -741,7 +737,7 @@ export function SupportChatWidget() {
                               type="button"
                               onClick={() => void checkReply(ticket.ticketId)}
                               disabled={isChecking}
-                              className="w-full h-8 rounded-lg bg-[#001B73] hover:bg-[#1D4ED8] border border-white/20 text-[12px] font-semibold text-white inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                              className="w-full h-8 rounded-[9px] bg-[#F4F5F7] hover:border-[#0E131F] border border-[#E2E5EB] text-[12px] font-semibold text-[#0E131F] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
                             >
                               <RefreshCw
                                 className={`w-3 h-3 ${isChecking ? 'animate-spin' : ''}`}
