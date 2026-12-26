@@ -705,7 +705,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     return (
       <section className="py-20">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-10 text-center">
-          <p className="text-[15px] text-[#475569]">Loading partner portal...</p>
+          <p className="text-[15px] text-[#1E3A2F]">Loading partner portal...</p>
         </div>
       </section>
     );
@@ -719,7 +719,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#64748B] hover:text-[#0F2BD6] mb-8 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2C4A3E] hover:text-[#0B6B46] mb-8 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Overview</span>
@@ -727,13 +727,13 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-7">
-              <p className="text-[13px] font-medium text-[#64748B] mb-2">
+              <p className="text-[13px] font-semibold text-[#0B6B46] mb-2">
                 Hyderabad Tours Club Partner Program
               </p>
-              <h1 className="font-display text-[38px] lg:text-[50px] font-medium text-[#0E131F] tracking-tight leading-[1.08] text-balance mb-5">
+              <h1 className="font-display text-[38px] lg:text-[50px] font-bold text-[#0E131F] tracking-tight leading-[1.08] text-balance mb-5">
                 Agent Login &amp; Multi-Tier Referral Network
               </h1>
-              <p className="text-[15.5px] leading-[1.65] text-[#475569] max-w-xl mb-8">
+              <p className="text-[15.5px] leading-[1.65] text-[#2C4A3E] max-w-xl mb-8">
                 Sign in with your verified Google account to unlock your personal referral link, downline team tree, booking commission tracker, and payout dashboard.
               </p>
 
@@ -752,7 +752,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                 </div>
               </div>
 
-              <p className="text-[12.5px] text-[#64748B] mt-5 max-w-xl">
+              <p className="text-[12.5px] text-[#2C4A3E] mt-5 max-w-xl">
                 All commissions are earned strictly from verified, completed tour bookings—there are zero sign-up or recruitment fees.
               </p>
             </div>
@@ -820,7 +820,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#64748B] hover:text-[#0F2BD6] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2C4A3E] hover:text-[#0B6B46] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Overview</span>
@@ -828,7 +828,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={() => void signOutUser()}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#64748B] hover:text-[#0F2BD6] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#2C4A3E] hover:text-[#0B6B46] cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -1077,18 +1077,18 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
           {/* Main Dashboard Workspace */}
           <div className="min-w-0">
-            <div className="pb-6 border-b border-[#E2E5EB] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="pb-6 border-b border-[#BDDAC9] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <p className="text-[12.5px] font-medium tracking-[0.06em] text-[#0F2BD6] mb-1.5">
+                <p className="text-[12.5px] font-semibold tracking-[0.06em] text-[#0B6B46] mb-1.5">
                   Partner Hub Console
                 </p>
-                <h1 className="font-display text-[34px] lg:text-[42px] font-medium text-[#0E131F] tracking-tight leading-[1.08]">
+                <h1 className="font-display text-[34px] lg:text-[42px] font-bold text-[#0E131F] tracking-tight leading-[1.08]">
                   Welcome, {agent.displayName}
                 </h1>
               </div>
-              <div className="flex items-center gap-2 text-[12.5px] text-[#64748B] font-mono">
+              <div className="flex items-center gap-2 text-[12.5px] text-[#2C4A3E] font-mono">
                 <span>Code:</span>
-                <span className="text-[#0F2BD6] font-semibold">{agent.referralCode}</span>
+                <span className="text-[#0B6B46] font-semibold">{agent.referralCode}</span>
               </div>
             </div>
 

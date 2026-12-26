@@ -11,16 +11,20 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color: #0E131F;
-    background-color: #F4F5F7;
+    background-color: #E6F4EC;
   }
 
   body {
-    background-color: #F4F5F7;
+    background-color: #E6F4EC;
+    background-image:
+      radial-gradient(ellipse 85% 55% at 50% -10%, rgba(247, 253, 249, 0.9), transparent 65%),
+      radial-gradient(ellipse 65% 50% at 95% 85%, rgba(187, 224, 203, 0.55), transparent 65%);
+    background-attachment: fixed;
     color: #0E131F;
   }
 
   ::selection {
-    background-color: rgba(15, 43, 214, 0.16);
+    background-color: rgba(11, 107, 70, 0.18);
     color: #0E131F;
   }
 

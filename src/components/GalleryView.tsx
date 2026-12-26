@@ -164,7 +164,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
           <div className="flex items-center gap-3">
             <label
               htmlFor="gallery-category"
-              className="text-[13px] font-medium text-[#475569] whitespace-nowrap"
+              className="text-[13px] font-medium text-[#1E3A2F] whitespace-nowrap"
             >
               Theme
             </label>
@@ -172,7 +172,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
               id="gallery-category"
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value as TourCategory)}
-              className="h-10 px-3.5 bg-white border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+              className="h-10 px-3.5 bg-white border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] focus:outline-none focus:border-[#0B6B46]"
             >
               {CATEGORY_OPTIONS.map((category) => (
                 <option key={category} value={category} className="bg-white text-[#0E131F]">
@@ -180,7 +180,7 @@ export function GalleryView({ onSelectTour, onBackToHome }: GalleryViewProps) {
                 </option>
               ))}
             </select>
-            <span className="text-[13px] font-medium text-[#64748B] tabular-nums whitespace-nowrap hidden md:inline">
+            <span className="text-[13px] font-medium text-[#2C4A3E] tabular-nums whitespace-nowrap hidden md:inline">
               {visibleTours.length} {visibleTours.length === 1 ? 'photo' : 'photos'}
             </span>
           </div>

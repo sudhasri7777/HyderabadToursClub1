@@ -163,7 +163,13 @@ export default function App() {
 
   const handleSelectTab = (tab: AppTab, sectionId?: string) => {
     setActiveTab(tab);
-    if (tab === 'all-tours' || tab === 'gallery' || tab === 'agent-login') {
+    if (
+      tab === 'domestic-tours' ||
+      tab === 'international-tours' ||
+      tab === 'all-tours' ||
+      tab === 'gallery' ||
+      tab === 'agent-login'
+    ) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -179,7 +185,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F5F7] text-[#0E131F]">
+    <div className="min-h-screen flex flex-col bg-transparent text-[#0E131F]">
       <Navbar
         activeTab={activeTab}
         bookingCount={totalSeatsInCart}
@@ -189,8 +195,30 @@ export default function App() {
       />
 
       <main className="flex-1">
-        {activeTab === 'all-tours' ? (
+        {activeTab === 'domestic-tours' ? (
           <AllToursView
+            key="domestic-tours"
+            regionMode="domestic"
+            cartTourIds={cartTourIds}
+            onSelectTour={setActiveTour}
+            onQuickBook={handleQuickBook}
+            onBackToHome={() => handleSelectTab('home', 'top')}
+            onGoToPrivateInquiry={() => handleSelectTab('home', 'group-inquiry')}
+          />
+        ) : activeTab === 'international-tours' ? (
+          <AllToursView
+            key="international-tours"
+            regionMode="international"
+            cartTourIds={cartTourIds}
+            onSelectTour={setActiveTour}
+            onQuickBook={handleQuickBook}
+            onBackToHome={() => handleSelectTab('home', 'top')}
+            onGoToPrivateInquiry={() => handleSelectTab('home', 'group-inquiry')}
+          />
+        ) : activeTab === 'all-tours' ? (
+          <AllToursView
+            key="all-tours"
+            regionMode="all"
             cartTourIds={cartTourIds}
             onSelectTour={setActiveTour}
             onQuickBook={handleQuickBook}

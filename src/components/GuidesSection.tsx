@@ -80,9 +80,9 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
             return (
               <blockquote
                 key={review.traveler}
-                className={`rounded-[26px] p-8 lg:p-10 flex flex-col justify-between ${
+                className={`rounded-[26px] border border-[#0E131F]/10 p-8 lg:p-10 flex flex-col justify-between ${
                   isCobalt
-                    ? 'bg-[#0F2BD6] text-white'
+                    ? 'bg-[#0F3D2E] text-white'
                     : 'bg-[#0E131F] text-white'
                 }`}
               >

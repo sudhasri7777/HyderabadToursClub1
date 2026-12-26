@@ -1,4 +1,4 @@
-export type AppTab = 'home' | 'all-tours' | 'gallery' | 'agent-login';
+export type AppTab = 'home' | 'domestic-tours' | 'international-tours' | 'all-tours' | 'gallery' | 'agent-login';
 
 interface NavbarProps {
   activeTab: AppTab;
@@ -16,25 +16,25 @@ export function Navbar({
   onOpenBookings,
 }: NavbarProps) {
   const linkClass = (isActive: boolean) =>
-    `text-[#334155] hover:text-[#0F2BD6] hover:underline underline-offset-8 decoration-[#0F2BD6] transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F2BD6] ${
-      isActive ? 'text-[#0E131F] font-semibold underline decoration-[#0F2BD6]' : ''
+    `text-[#1E3A2F] hover:text-[#0B6B46] hover:underline underline-offset-8 decoration-[#0B6B46] transition-colors whitespace-nowrap shrink-0 py-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B6B46] ${
+      isActive ? 'text-[#0E131F] font-semibold underline decoration-[#0B6B46]' : ''
     }`;
 
   const agentLabel = isAgentSignedIn ? 'Partner Hub' : 'Agent Login';
 
   return (
-    <header className="sticky top-0 z-40 bg-[#F4F5F7]/90 backdrop-blur-xl border-b border-[#E2E5EB]">
+    <header className="sticky top-0 z-40 bg-[#E6F4EC]/92 backdrop-blur-xl border-b border-[#C5DFD1]">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10 h-[82px] sm:h-[92px] flex items-center justify-between gap-6 lg:gap-8">
         {/* Zone 1: Emblem logo + single-line brand wordmark */}
         <button
           type="button"
           onClick={() => onSelectTab('home', 'top')}
-          className="inline-flex items-center gap-3.5 font-display text-[20px] sm:text-[23px] lg:text-[25px] font-bold tracking-[-0.02em] text-[#0E131F] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F2BD6]"
+          className="inline-flex items-center gap-3.5 font-display text-[20px] sm:text-[23px] lg:text-[25px] font-bold tracking-[-0.02em] text-[#0E131F] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0B6B46]"
         >
           <img
             src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
             alt="Hyderabad Tours Club emblem"
-            className="w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-full object-cover ring-2 ring-[#E2E5EB] shrink-0"
+            className="w-14 h-14 sm:w-[68px] sm:h-[68px] rounded-full object-cover ring-2 ring-[#BDDAC9] shrink-0"
           />
           <span>Hyderabad Tours Club</span>
         </button>
@@ -46,10 +46,10 @@ export function Navbar({
         >
           <button
             type="button"
-            onClick={() => onSelectTab('home', 'tours')}
-            className={linkClass(activeTab === 'home')}
+            onClick={() => onSelectTab('domestic-tours')}
+            className={linkClass(activeTab === 'domestic-tours')}
           >
-            Guided Tours
+            Domestic Tours
           </button>
           <button
             type="button"
@@ -67,10 +67,10 @@ export function Navbar({
           </button>
           <button
             type="button"
-            onClick={() => onSelectTab('home', 'guides')}
-            className={linkClass(false)}
+            onClick={() => onSelectTab('international-tours')}
+            className={linkClass(activeTab === 'international-tours')}
           >
-            Our Guides
+            International Tours
           </button>
           <button
             type="button"
@@ -93,7 +93,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenBookings}
-            className="px-5 py-2.5 text-[13px] font-semibold text-white bg-[#0F2BD6] hover:bg-[#0A21B0] rounded-[12px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6] tabular-nums"
+            className="px-5 py-2.5 text-[13px] font-semibold text-white bg-[#0B6B46] hover:bg-[#085437] rounded-[12px] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B6B46] tabular-nums"
           >
             {bookingCount > 0 ? `Tour Cart (${bookingCount})` : 'Tour Cart'}
           </button>
@@ -103,14 +103,14 @@ export function Navbar({
       {/* Mobile & tablet scrollable tab strip */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden border-t border-[#E2E5EB] px-5 py-2.5 flex items-center gap-6 overflow-x-auto text-[13px] font-medium"
+        className="lg:hidden border-t border-[#C5DFD1] px-5 py-2.5 flex items-center gap-6 overflow-x-auto text-[13px] font-medium"
       >
         <button
           type="button"
-          onClick={() => onSelectTab('home', 'tours')}
-          className={linkClass(activeTab === 'home')}
+          onClick={() => onSelectTab('domestic-tours')}
+          className={linkClass(activeTab === 'domestic-tours')}
         >
-          Guided Tours
+          Domestic Tours
         </button>
         <button
           type="button"
@@ -128,10 +128,10 @@ export function Navbar({
         </button>
         <button
           type="button"
-          onClick={() => onSelectTab('home', 'guides')}
-          className={linkClass(false)}
+          onClick={() => onSelectTab('international-tours')}
+          className={linkClass(activeTab === 'international-tours')}
         >
-          Our Guides
+          International Tours
         </button>
         <button
           type="button"

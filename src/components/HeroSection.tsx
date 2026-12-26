@@ -165,8 +165,8 @@ export function HeroSection({
 
         {/* Middle Row: Bold Cobalt Key Metrics Tile + Interactive Finder Bento Tile */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Bold Electric Cobalt Metrics Tile */}
-          <div className="lg:col-span-4 bg-[#0F2BD6] text-white rounded-[26px] p-6 sm:p-7 grid grid-cols-2 gap-x-5 gap-y-6">
+          {/* Bold Deep Forest Metrics Tile */}
+          <div className="lg:col-span-4 bg-[#0F3D2E] text-white rounded-[26px] p-6 sm:p-7 grid grid-cols-2 gap-x-5 gap-y-6">
             <div>
               <p className="font-display text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums">
                 {TOURS.length}
@@ -295,8 +295,8 @@ export function HeroSection({
                 onClick={() => setActiveIndex(idx)}
                 className={`group text-left rounded-[20px] p-3 border transition-colors flex items-center gap-3.5 cursor-pointer ${
                   isActive
-                    ? 'bg-[#0E131F] border-[#0E131F] text-white'
-                    : 'bg-white border-[#E2E5EB] hover:border-[#0F2BD6]/45 text-[#0E131F]'
+                    ? 'bg-[#0E131F] border-white/25 text-white'
+                    : 'bg-white border-[#E2E5EB] hover:border-[#FCD34D] text-[#0E131F]'
                 }`}
               >
                 <div className="w-14 h-14 rounded-[12px] overflow-hidden shrink-0 bg-[#E2E5EB]">

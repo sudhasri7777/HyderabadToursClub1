@@ -171,7 +171,7 @@ export function BookingDrawer({
                 onClick={onClose}
                 className="px-5 py-2.5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold rounded-[12px] cursor-pointer"
               >
-                Explore Guided Tours
+                Explore Tours
               </button>
             </div>
           ) : (
