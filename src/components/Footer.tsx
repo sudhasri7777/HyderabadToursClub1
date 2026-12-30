@@ -6,53 +6,73 @@ interface FooterProps {
 
 export function Footer({ onSelectTab }: FooterProps) {
   return (
-    <footer className="border-t border-[#BDDAC9] bg-[#D6EBDF] py-14 text-[#0E131F]">
-      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-        <div>
-          <button
-            type="button"
-            onClick={() => onSelectTab('home', 'top')}
-            className="inline-flex items-center gap-3 font-display text-[22px] font-bold tracking-[-0.02em] text-[#0E131F] cursor-pointer"
-          >
-            <img
-              src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
-              alt="Hyderabad Tours Club emblem"
-              className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full object-cover ring-2 ring-[#BDDAC9] shrink-0"
-            />
-            <span>Hyderabad Tours Club</span>
-          </button>
-          <p className="text-[13px] text-[#2C4A3E] mt-2">
-            Hyderabad · Kochi · Colombo — Small-Group &amp; Private Guided Tours
-          </p>
+    <footer className="border-t border-white/15 bg-[#00155A] py-14 text-white">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/15">
+          {/* Brand & Offices */}
+          <div className="md:col-span-5">
+            <button
+              type="button"
+              onClick={() => onSelectTab('home', 'top')}
+              className="inline-flex items-center gap-3 font-display text-[22px] font-bold tracking-[-0.02em] text-white cursor-pointer"
+            >
+              <img
+                src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
+                alt="Hyderabad Tours Club emblem"
+                className="w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full object-cover ring-2 ring-white/25 shrink-0"
+              />
+              <span>Hyderabad Tours Club</span>
+            </button>
+            <p className="text-[13.5px] leading-[1.6] text-white/75 mt-3 max-w-sm">
+              Small-group and private guided tours across India and worldwide, coordinated from our desks in Hyderabad, Kochi, and Colombo.
+            </p>
+          </div>
+
+          {/* Quick Links */}
+          <div className="md:col-span-3">
+            <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-3.5">
+              Quick Links
+            </p>
+            <nav aria-label="Footer navigation" className="grid grid-cols-1 gap-2.5 text-[13.5px] font-medium text-white/85">
+              <button type="button" onClick={() => onSelectTab('domestic-tours')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                Domestic Tours (14)
+              </button>
+              <button type="button" onClick={() => onSelectTab('international-tours')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                International Tours (8)
+              </button>
+              <button type="button" onClick={() => onSelectTab('all-tours')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                All Tours Directory
+              </button>
+              <button type="button" onClick={() => onSelectTab('gallery')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                Photo Gallery
+              </button>
+              <button type="button" onClick={() => onSelectTab('home', 'group-inquiry')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                Private Tour Request
+              </button>
+              <button type="button" onClick={() => onSelectTab('agent-login')} className="text-left hover:text-[#FCD34D] transition-colors cursor-pointer">
+                Agent Login / Partner Hub
+              </button>
+            </nav>
+          </div>
+
+          {/* Key Traveler Info */}
+          <div className="md:col-span-4">
+            <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-3.5">
+              Good to Know
+            </p>
+            <ul className="space-y-2.5 text-[13.5px] text-white/80">
+              <li>Small groups capped at 10 guests per guide</li>
+              <li>Free date rescheduling up to 48 hours before departure</li>
+              <li>Transparent INR (Rs.) per-person pricing on every tour</li>
+              <li>Custom private itineraries replied to within 24 hours</li>
+            </ul>
+          </div>
         </div>
 
-        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6 text-[13px] font-medium text-[#1E3A2F]">
-          <button type="button" onClick={() => onSelectTab('domestic-tours')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            Domestic Tours
-          </button>
-          <button type="button" onClick={() => onSelectTab('all-tours')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            All Tours
-          </button>
-          <button type="button" onClick={() => onSelectTab('gallery')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            Gallery
-          </button>
-          <button type="button" onClick={() => onSelectTab('international-tours')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            International Tours
-          </button>
-          <button type="button" onClick={() => onSelectTab('home', 'reviews')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            Reviews
-          </button>
-          <button type="button" onClick={() => onSelectTab('home', 'group-inquiry')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            Private Tours
-          </button>
-          <button type="button" onClick={() => onSelectTab('agent-login')} className="hover:text-[#0B6B46] transition-colors cursor-pointer">
-            Agent Login
-          </button>
-        </nav>
-
-        <p className="text-[12px] text-[#355A4B]">
-          © 2027 Hyderabad Tours Club. Free 48-hour rescheduling on all departures.
-        </p>
+        <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-white/65">
+          <p>© 2027 Hyderabad Tours Club. All rights reserved.</p>
+          <p>Hyderabad · Kochi · Colombo</p>
+        </div>
       </div>
     </footer>
   );

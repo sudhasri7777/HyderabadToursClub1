@@ -11,20 +11,20 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     color: #0E131F;
-    background-color: #E6F4EC;
+    background-color: #012390;
   }
 
   body {
-    background-color: #E6F4EC;
+    background-color: #012390;
     background-image:
-      radial-gradient(ellipse 85% 55% at 50% -10%, rgba(247, 253, 249, 0.9), transparent 65%),
-      radial-gradient(ellipse 65% 50% at 95% 85%, rgba(187, 224, 203, 0.55), transparent 65%);
+      radial-gradient(ellipse 85% 55% at 50% -10%, rgba(25, 68, 214, 0.45), transparent 65%),
+      radial-gradient(ellipse 65% 50% at 95% 85%, rgba(0, 21, 90, 0.65), transparent 65%);
     background-attachment: fixed;
     color: #0E131F;
   }
 
   ::selection {
-    background-color: rgba(11, 107, 70, 0.18);
+    background-color: rgba(252, 211, 77, 0.35);
     color: #0E131F;
   }
 

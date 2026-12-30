@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TOURS, Tour, TourCategory, TourFormat } from './data/tours';
+import { TOURS, Tour, TourCategory, TourRegion } from './data/tours';
 import { Navbar, AppTab } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { ToursSection, TourSortOrder } from './components/ToursSection';
@@ -28,8 +28,8 @@ export default function App() {
     }
   });
   const [selectedCategory, setSelectedCategory] = useState<TourCategory>('All Tours');
-  const [selectedFormat, setSelectedFormat] = useState<TourFormat>('All Durations');
-  const [selectedGuests, setSelectedGuests] = useState<number>(2);
+  const [selectedRegion, setSelectedRegion] = useState<TourRegion>('All Regions');
+  const [selectedGuests, setSelectedGuests] = useState<number>(1);
   const [sortOrder, setSortOrder] = useState<TourSortOrder>('featured');
 
   const [cartItems, setCartItems] = useState<CartBookingItem[]>(() => {
@@ -59,7 +59,7 @@ export default function App() {
       if (selectedCategory !== 'All Tours' && tour.category !== selectedCategory) {
         return false;
       }
-      if (selectedFormat !== 'All Durations' && tour.format !== selectedFormat) {
+      if (selectedRegion !== 'All Regions' && tour.region !== selectedRegion) {
         return false;
       }
       const hasEnoughSpots = tour.departures.some((d) => d.spotsLeft >= selectedGuests);
@@ -76,7 +76,7 @@ export default function App() {
       return [...filtered].sort((a, b) => b.pricePerPerson - a.pricePerPerson);
     }
     return filtered;
-  }, [selectedCategory, selectedFormat, selectedGuests, sortOrder]);
+  }, [selectedCategory, selectedRegion, selectedGuests, sortOrder]);
 
   const totalSeatsInCart = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.seats, 0),
@@ -156,7 +156,7 @@ export default function App() {
 
   const resetFilters = () => {
     setSelectedCategory('All Tours');
-    setSelectedFormat('All Durations');
+    setSelectedRegion('All Regions');
     setSelectedGuests(1);
     setSortOrder('featured');
   };
@@ -235,25 +235,22 @@ export default function App() {
         ) : (
           <>
             <HeroSection
-              selectedCategory={selectedCategory}
-              selectedFormat={selectedFormat}
-              selectedGuests={selectedGuests}
-              onCategoryChange={setSelectedCategory}
-              onFormatChange={setSelectedFormat}
-              onGuestsChange={setSelectedGuests}
-              onResetFilters={resetFilters}
-              onOpenAllTours={() => handleSelectTab('all-tours')}
-              matchingCount={filteredTours.length}
+              onOpenDomesticTours={() => handleSelectTab('domestic-tours')}
+              onOpenInternationalTours={() => handleSelectTab('international-tours')}
+              onSelectTour={setActiveTour}
             />
 
             <ToursSection
               tours={filteredTours}
+              totalCount={TOURS.length}
               selectedCategory={selectedCategory}
-              selectedFormat={selectedFormat}
+              selectedRegion={selectedRegion}
+              selectedGuests={selectedGuests}
               sortOrder={sortOrder}
               cartTourIds={cartTourIds}
               onCategoryChange={setSelectedCategory}
-              onFormatChange={setSelectedFormat}
+              onRegionChange={setSelectedRegion}
+              onGuestsChange={setSelectedGuests}
               onSortChange={setSortOrder}
               onResetFilters={resetFilters}
               onSelectTour={setActiveTour}

@@ -37,34 +37,49 @@ export function InquirySection() {
     <section id="group-inquiry" className="py-12 lg:py-16 pb-20">
       <div className="max-w-[1360px] mx-auto px-5 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Left Stacked Bento Context Column */}
+          {/* Left Stacked Context Column */}
           <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="bg-[#0E131F] text-white rounded-[26px] p-8 lg:p-10 flex-1 flex flex-col justify-between">
+            <div className="bg-[#0E131F] text-white rounded-[24px] p-7 sm:p-9 flex-1 flex flex-col justify-between">
               <div>
-                <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-3">
-                  Private Group &amp; Custom Tours
+                <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-2">
+                  Private &amp; Family Tours
                 </p>
-                <h2 className="font-display text-[34px] lg:text-[42px] font-bold tracking-[-0.025em] leading-[1.06] text-balance mb-5">
-                  Reserve a private guide for your group
+                <h2 className="font-display text-[30px] lg:text-[38px] font-bold tracking-[-0.025em] leading-[1.08] text-balance mb-4">
+                  Need a custom date or private guide?
                 </h2>
-                <p className="text-[15px] leading-[1.65] text-white/80">
-                  Traveling with family, colleagues, or a photography club? Any day tour or multi-day trek can be booked privately on your preferred date with custom pickup and pacing.
+                <p className="text-[14.5px] leading-[1.65] text-white/80 mb-6">
+                  Any domestic or international tour can be arranged privately for your family, friends, or company team with flexible pickup and pacing.
                 </p>
+
+                <ol className="space-y-3 text-[13.5px] text-white/85 pt-5 border-t border-white/15">
+                  <li className="flex gap-3">
+                    <span className="font-mono text-[#FCD34D] font-semibold shrink-0">1.</span>
+                    <span>Send your preferred tour, dates, and group size.</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-mono text-[#FCD34D] font-semibold shrink-0">2.</span>
+                    <span>We check guide &amp; hotel availability within 24 hours.</span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="font-mono text-[#FCD34D] font-semibold shrink-0">3.</span>
+                    <span>Review your clear Rs. quote and adjust stops before booking.</span>
+                  </li>
+                </ol>
               </div>
             </div>
 
-            <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-7 space-y-4 text-[13.5px]">
+            <div className="bg-white border border-[#E2E5EB] rounded-[22px] p-6 space-y-3.5 text-[13.5px]">
               <div className="flex justify-between gap-4 pb-3 border-b border-[#E2E5EB]">
-                <span className="text-[#64748B]">Private Group Size</span>
+                <span className="text-[#64748B]">Group Size</span>
                 <span className="font-semibold text-[#0E131F] tabular-nums">2 to 16 travelers</span>
               </div>
               <div className="flex justify-between gap-4 pb-3 border-b border-[#E2E5EB]">
-                <span className="text-[#64748B]">Custom Pickups</span>
-                <span className="font-semibold text-[#0E131F]">Hotel, rail station, or harbor</span>
+                <span className="text-[#64748B]">Pickups</span>
+                <span className="font-semibold text-[#0E131F]">Airport, hotel, or rail station</span>
               </div>
               <div className="flex justify-between gap-4">
-                <span className="text-[#64748B]">Proposal Turnaround</span>
-                <span className="font-semibold text-[#0F2BD6]">Under 24 hours</span>
+                <span className="text-[#64748B]">Quote Reply</span>
+                <span className="font-semibold text-[#0F2BD6]">Within 24 hours</span>
               </div>
             </div>
           </div>

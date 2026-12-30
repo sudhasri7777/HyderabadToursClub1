@@ -53,6 +53,7 @@ export function AllToursView({
   );
   const [selectedCategory, setSelectedCategory] = useState<TourCategory>('All Tours');
   const [searchQuery, setSearchQuery] = useState('');
+  const [sortOrder, setSortOrder] = useState<'featured' | 'price-asc' | 'price-desc'>('featured');
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
@@ -78,14 +79,20 @@ export function AllToursView({
     });
   }, [effectiveRegion, isLockedRegion, selectedCategory, normalizedQuery]);
 
+  const sortTours = (list: Tour[]) => {
+    if (sortOrder === 'price-asc') return [...list].sort((a, b) => a.pricePerPerson - b.pricePerPerson);
+    if (sortOrder === 'price-desc') return [...list].sort((a, b) => b.pricePerPerson - a.pricePerPerson);
+    return list;
+  };
+
   const indiaTours = useMemo(
-    () => (isInternationalOnly ? [] : matchingTours.filter((tour) => tour.region === 'India')),
-    [isInternationalOnly, matchingTours]
+    () => (isInternationalOnly ? [] : sortTours(matchingTours.filter((tour) => tour.region === 'India'))),
+    [isInternationalOnly, matchingTours, sortOrder]
   );
 
   const internationalTours = useMemo(
-    () => (isDomesticOnly ? [] : matchingTours.filter((tour) => tour.region === 'Worldwide')),
-    [isDomesticOnly, matchingTours]
+    () => (isDomesticOnly ? [] : sortTours(matchingTours.filter((tour) => tour.region === 'Worldwide'))),
+    [isDomesticOnly, matchingTours, sortOrder]
   );
 
   const totalIndiaCount = useMemo(
@@ -266,9 +273,21 @@ export function AllToursView({
             </div>
           )}
 
-          <p className="text-[13px] font-medium text-[#2C4A3E] tabular-nums">
-            Showing {matchingTours.length} {matchingTours.length === 1 ? 'tour' : 'tours'}
-          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <select
+              aria-label="Sort tours by price"
+              value={sortOrder}
+              onChange={(e) => setSortOrder(e.target.value as 'featured' | 'price-asc' | 'price-desc')}
+              className="h-10 px-3.5 bg-white border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] focus:outline-none focus:border-[#FCD34D]"
+            >
+              <option value="featured">Sort: Recommended</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+            <p className="text-[13px] font-medium text-white/80 tabular-nums whitespace-nowrap">
+              Showing {matchingTours.length} {matchingTours.length === 1 ? 'tour' : 'tours'}
+            </p>
+          </div>
         </div>
 
         {/* Empty Search State */}
@@ -318,26 +337,25 @@ export function AllToursView({
             {/* Domestic (India) Tours Section */}
             {indiaTours.length > 0 && (
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5 pb-3 border-b border-[#BDDAC9]">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5 pb-3 border-b border-white/20">
                   <div>
-                    <h2 className="font-display text-[28px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em]">
+                    <h2 className="font-display text-[28px] lg:text-[32px] font-bold text-white tracking-[-0.02em]">
                       Domestic Tours
                     </h2>
-                    <p className="text-[14px] text-[#2C4A3E] mt-0.5">
+                    <p className="text-[14px] text-white/75 mt-0.5">
                       Kerala, Kashmir, Gujarat, Rajasthan, Goa, Karnataka, Tamil Nadu, Varanasi, Madhya Pradesh, Assam, West Bengal &amp; Coastal India
                     </p>
                   </div>
-                  <span className="text-[13px] font-semibold text-[#0B6B46] tabular-nums shrink-0">
+                  <span className="text-[13px] font-semibold text-[#FCD34D] tabular-nums shrink-0">
                     {indiaTours.length} {indiaTours.length === 1 ? 'Itinerary' : 'Itineraries'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {indiaTours.map((tour, index) => (
+                  {indiaTours.map((tour) => (
                     <TourCard
                       key={tour.id}
                       tour={tour}
-                      featured={index === 0 && indiaTours.length >= 4 && !normalizedQuery}
                       isInCart={cartTourIds.includes(tour.id)}
                       onSelect={onSelectTour}
                       onQuickBook={onQuickBook}
@@ -350,26 +368,25 @@ export function AllToursView({
             {/* International Tours Section */}
             {internationalTours.length > 0 && (
               <div>
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5 pb-3 border-b border-[#BDDAC9]">
+                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5 pb-3 border-b border-white/20">
                   <div>
-                    <h2 className="font-display text-[28px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em]">
+                    <h2 className="font-display text-[28px] lg:text-[32px] font-bold text-white tracking-[-0.02em]">
                       International Tours
                     </h2>
-                    <p className="text-[14px] text-[#2C4A3E] mt-0.5">
+                    <p className="text-[14px] text-white/75 mt-0.5">
                       Bali, Sri Lanka, Kyoto, Italian Dolomites, Norway Fjords &amp; Lofoten, Greece &amp; Atacama Desert
                     </p>
                   </div>
-                  <span className="text-[13px] font-semibold text-[#0B6B46] tabular-nums shrink-0">
+                  <span className="text-[13px] font-semibold text-[#FCD34D] tabular-nums shrink-0">
                     {internationalTours.length} {internationalTours.length === 1 ? 'Itinerary' : 'Itineraries'}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {internationalTours.map((tour, index) => (
+                  {internationalTours.map((tour) => (
                     <TourCard
                       key={tour.id}
                       tour={tour}
-                      featured={index === 0 && internationalTours.length >= 4 && !normalizedQuery}
                       isInCart={cartTourIds.includes(tour.id)}
                       onSelect={onSelectTour}
                       onQuickBook={onQuickBook}

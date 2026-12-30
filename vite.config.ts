@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'HTC Tours',
           description:
             'Curated small-group and private guided tours across Kerala, Kullu Manali, Darjeeling, Rajasthan, Bali, and Sri Lanka.',
-          theme_color: '#E6F4EC',
-          background_color: '#E6F4EC',
+          theme_color: '#012390',
+          background_color: '#012390',
           display: 'standalone',
           start_url: '/',
           scope: '/',
