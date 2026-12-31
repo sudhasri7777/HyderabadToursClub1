@@ -29,7 +29,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#012390] text-[#0E131F] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-gradient-to-b from-[#00155A] via-[#FBB019] to-[#00155A] text-[#0E131F] flex items-center justify-center p-6">
           <div className="max-w-md w-full rounded-[24px] bg-white border border-[#E2E5EB] p-8 text-center">
             <h1 className="font-display text-[28px] font-bold mb-3">
               Something went wrong
@@ -40,7 +40,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="h-11 px-6 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[12px] cursor-pointer"
+              className="h-11 px-6 bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[14px] font-semibold rounded-[12px] cursor-pointer"
             >
               Reload Page
             </button>

@@ -1,6 +1,9 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, Minus, Plus, Trash2, X } from 'lucide-react';
 import { TOURS } from '../data/tours';
+import { ALL_PILGRIM_TOURS } from '../data/pilgrimTours';
+import { INTERNATIONAL_TOURS } from '../data/internationalTours';
+import { HOLIDAY_PACKAGES } from '../data/holidayPackages';
 import { ResilientImage } from './ResilientImage';
 
 export interface CartBookingItem {
@@ -52,7 +55,7 @@ export function BookingDrawer({
 
   const resolvedItems = items
     .map((item) => {
-      const tour = TOURS.find((t) => t.id === item.tourId);
+      const tour = [...TOURS, ...ALL_PILGRIM_TOURS, ...INTERNATIONAL_TOURS, ...HOLIDAY_PACKAGES].find((t) => t.id === item.tourId);
       if (!tour) return null;
       const departure =
         tour.departures.find((d) => d.id === item.departureId) ?? tour.departures[0];
@@ -138,7 +141,7 @@ export function BookingDrawer({
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {voucherCode && confirmedSummary ? (
             <div className="bg-[#F4F5F7] border border-[#E2E5EB] rounded-[20px] p-6 space-y-4">
-              <div className="flex items-center gap-2.5 text-[#0F2BD6]">
+              <div className="flex items-center gap-2.5 text-[#B45309]">
                 <CheckCircle2 className="w-6 h-6 shrink-0" />
                 <span className="font-mono text-[13px] font-semibold tabular-nums">
                   Booking Confirmed · Voucher #{voucherCode}
@@ -153,7 +156,7 @@ export function BookingDrawer({
               <button
                 type="button"
                 onClick={resetVoucherView}
-                className="w-full h-11 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold rounded-[12px] transition-colors cursor-pointer"
+                className="w-full h-11 bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[13px] font-semibold rounded-[12px] transition-colors cursor-pointer"
               >
                 Return to Tours
               </button>
@@ -169,7 +172,7 @@ export function BookingDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-5 py-2.5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold rounded-[12px] cursor-pointer"
+                className="px-5 py-2.5 bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[13px] font-semibold rounded-[12px] cursor-pointer"
               >
                 Explore Tours
               </button>
@@ -198,7 +201,7 @@ export function BookingDrawer({
                         <h3 className="font-display text-[17px] font-bold text-[#0E131F] leading-snug line-clamp-2">
                           {entry.tour.title}
                         </h3>
-                        <p className="text-[12px] text-[#0F2BD6] font-semibold mt-0.5 tabular-nums">
+                        <p className="text-[12px] text-[#B45309] font-semibold mt-0.5 tabular-nums">
                           {entry.departure.dateLabel}
                         </p>
                       </div>
@@ -259,7 +262,7 @@ export function BookingDrawer({
                     value={leadName}
                     onChange={(e) => setLeadName(e.target.value)}
                     placeholder="Marcus Vance"
-                    className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -274,7 +277,7 @@ export function BookingDrawer({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="marcus@example.com"
-                      className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                     />
                   </div>
                   <div>
@@ -288,7 +291,7 @@ export function BookingDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+1 415 555 0194"
-                      className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                     />
                   </div>
                 </div>
@@ -302,7 +305,7 @@ export function BookingDrawer({
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Vegetarian lunch, hotel pickup..."
-                    className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-10 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[10px] text-[13.5px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
 
@@ -327,7 +330,7 @@ export function BookingDrawer({
             <button
               type="submit"
               form="tour-checkout-form"
-              className="w-full h-11 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[12px] transition-colors cursor-pointer"
+              className="w-full h-11 px-5 bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[14px] font-semibold rounded-[12px] transition-colors cursor-pointer"
             >
               Confirm Tour Reservation
             </button>

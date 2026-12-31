@@ -705,7 +705,9 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     return (
       <section className="py-20">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-10 text-center">
-          <p className="text-[15px] text-white/85">Loading partner portal...</p>
+          <p className="inline-block bg-white/95 border border-[#E2E5EB] rounded-[14px] px-5 py-3 text-[15px] font-semibold text-[#0E131F]">
+            Loading partner portal...
+          </p>
         </div>
       </section>
     );
@@ -719,40 +721,40 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           <button
             type="button"
             onClick={onBackToHome}
-            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80 hover:text-[#FCD34D] mb-8 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/95 border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] hover:text-[#92400E] mb-6 cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Overview</span>
           </button>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-            <div className="lg:col-span-7">
-              <p className="text-[13px] font-semibold text-[#FCD34D] mb-2">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7 bg-white/95 border border-white/80 rounded-[26px] p-7 sm:p-9 shadow-[0_12px_32px_-12px_rgba(0,21,90,0.3)]">
+              <p className="text-[13px] font-bold text-[#B45309] mb-2">
                 Hyderabad Tours Club Partner Program
               </p>
-              <h1 className="font-display text-[38px] lg:text-[50px] font-bold text-white tracking-tight leading-[1.08] text-balance mb-5">
+              <h1 className="font-display text-[36px] lg:text-[46px] font-bold text-[#0E131F] tracking-tight leading-[1.08] text-balance mb-4">
                 Agent Login &amp; Multi-Tier Referral Network
               </h1>
-              <p className="text-[15.5px] leading-[1.65] text-white/80 max-w-xl mb-8">
+              <p className="text-[15px] leading-[1.65] text-[#475569] max-w-xl mb-7">
                 Sign in with your verified Google account to unlock your personal referral link, downline team tree, booking commission tracker, and payout dashboard.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
-                <div className="bg-white border border-[#E2E5EB] rounded-[18px] p-4">
+                <div className="bg-[#FEF3C7] border border-[#D97706]/30 rounded-[18px] p-4">
                   <p className="font-mono text-[24px] font-semibold text-[#0E131F] tabular-nums">{COMMISSION_RATES.level1}%</p>
-                  <p className="text-[13px] text-[#475569] mt-1">Level 1 · Direct tour bookings</p>
+                  <p className="text-[13px] text-[#334155] mt-1">Level 1 · Direct tour bookings</p>
                 </div>
-                <div className="bg-white border border-[#E2E5EB] rounded-[18px] p-4">
+                <div className="bg-[#FEF3C7] border border-[#D97706]/30 rounded-[18px] p-4">
                   <p className="font-mono text-[24px] font-semibold text-[#0E131F] tabular-nums">{COMMISSION_RATES.level2}%</p>
-                  <p className="text-[13px] text-[#475569] mt-1">Level 2 · Team member sales</p>
+                  <p className="text-[13px] text-[#334155] mt-1">Level 2 · Team member sales</p>
                 </div>
-                <div className="bg-white border border-[#E2E5EB] rounded-[18px] p-4">
+                <div className="bg-[#FEF3C7] border border-[#D97706]/30 rounded-[18px] p-4">
                   <p className="font-mono text-[24px] font-semibold text-[#0E131F] tabular-nums">{COMMISSION_RATES.level3}%</p>
-                  <p className="text-[13px] text-[#475569] mt-1">Level 3, L4, ... · Extended network (no limit)</p>
+                  <p className="text-[13px] text-[#334155] mt-1">Level 3, L4, ... · Extended network (no limit)</p>
                 </div>
               </div>
 
-              <p className="text-[12.5px] text-white/75 mt-5 max-w-xl">
+              <p className="text-[12.5px] font-medium text-[#64748B] mt-5 max-w-xl">
                 All commissions are earned strictly from verified, completed tour bookings—there are zero sign-up or recruitment fees.
               </p>
             </div>
@@ -794,7 +796,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     clearAuthError();
                     void signInWithGoogle();
                   }}
-                  className="w-full h-12 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] border border-[#0F2BD6] text-white text-[14px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full h-12 px-5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>Continue with Google</span>
@@ -820,7 +822,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={onBackToHome}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80 hover:text-[#FCD34D] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/95 border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] hover:text-[#92400E] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Back to Overview</span>
@@ -828,7 +830,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={() => void signOutUser()}
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/80 hover:text-[#FCD34D] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white/95 border border-[#E2E5EB] rounded-[12px] text-[13px] font-semibold text-[#0E131F] hover:text-[#92400E] cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span>Sign Out</span>
@@ -860,7 +862,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="Ravi Kumar"
-                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
                 <div>
@@ -875,7 +877,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
               </div>
@@ -893,7 +895,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={regCity}
                     onChange={(e) => setRegCity(e.target.value)}
                     placeholder="Hyderabad"
-                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
 
@@ -912,7 +914,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                         setSponsorVerifiedName(null);
                       }}
                       placeholder="HTCXXXX1234"
-                      className="flex-1 min-w-0 h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                      className="flex-1 min-w-0 h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                     />
                     <button
                       type="button"
@@ -945,7 +947,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   value={regAmount}
                   onChange={(e) => setRegAmount(e.target.value)}
                   placeholder="0"
-                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                 />
                 <p className="mt-2 text-[12.5px] text-[#64748B] flex items-center justify-between gap-2 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg px-3 py-2">
                   <span>Root Partner Commission ({COMMISSION_RATES.level1}% of amount)</span>
@@ -970,7 +972,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <button
                 type="submit"
                 disabled={regSubmitting}
-                className="w-full h-11 px-6 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+                className="w-full h-11 px-6 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
               >
                 {regSubmitting ? 'Activating Account...' : 'Activate Partner Account'}
               </button>
@@ -1003,12 +1005,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <button
                 type="button"
                 onClick={onBackToHome}
-                className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#64748B] hover:text-[#0F2BD6] mb-4 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#64748B] hover:text-[#B45309] mb-4 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to Overview</span>
               </button>
-              <p className="text-[11.5px] font-mono uppercase tracking-[0.08em] text-[#0F2BD6]">
+              <p className="text-[11.5px] font-mono uppercase tracking-[0.08em] text-[#B45309]">
                 {agent.tier}
                 {isAdmin ? ' · Admin' : ''}
               </p>
@@ -1036,7 +1038,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     onClick={() => setPortalTab(tab.id)}
                     className={`w-auto lg:w-full text-left px-3.5 py-2.5 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
-                        ? 'bg-[#0F2BD6] text-white font-semibold'
+                        ? 'bg-[#FBB019] text-[#0E131F] font-semibold'
                         : 'text-[#475569] hover:text-[#0E131F] hover:bg-[#F4F5F7]'
                     }`}
                   >
@@ -1077,18 +1079,18 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
           {/* Main Dashboard Workspace */}
           <div className="min-w-0">
-            <div className="pb-6 border-b border-white/20 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="bg-white/95 border border-white/80 rounded-[22px] px-6 py-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_8px_24px_-10px_rgba(0,21,90,0.28)]">
               <div>
-                <p className="text-[12.5px] font-semibold tracking-[0.06em] text-[#FCD34D] mb-1.5">
+                <p className="text-[12.5px] font-bold tracking-[0.06em] text-[#B45309] mb-1">
                   Partner Hub Console
                 </p>
-                <h1 className="font-display text-[34px] lg:text-[42px] font-bold text-white tracking-tight leading-[1.08]">
+                <h1 className="font-display text-[32px] lg:text-[40px] font-bold text-[#0E131F] tracking-tight leading-[1.08]">
                   Welcome, {agent.displayName}
                 </h1>
               </div>
-              <div className="flex items-center gap-2 text-[12.5px] text-white/80 font-mono">
+              <div className="flex items-center gap-2 text-[12.5px] text-[#475569] font-mono font-medium">
                 <span>Code:</span>
-                <span className="text-[#FCD34D] font-semibold">{agent.referralCode}</span>
+                <span className="text-[#92400E] font-bold">{agent.referralCode}</span>
               </div>
             </div>
 
@@ -1114,7 +1116,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
             <button
               type="button"
               onClick={() => void handleCopy(referralShareLink, 'link')}
-              className="h-10 px-4 bg-[#0F2BD6] hover:bg-[#0A21B0] border border-[#0F2BD6] rounded-lg text-[13px] font-semibold text-white inline-flex items-center gap-2 cursor-pointer"
+              className="h-10 px-4 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] rounded-lg text-[13px] font-semibold text-[#0E131F] inline-flex items-center gap-2 cursor-pointer"
             >
               {copiedKey === 'link' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copiedKey === 'link' ? 'Link Copied' : 'Copy Invite Link'}</span>
@@ -1184,7 +1186,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               </p>
             </div>
             <div className="pl-0 sm:pl-8 sm:border-l sm:border-[#E2E5EB]">
-              <p className="text-[12.5px] font-medium text-[#0F2BD6]">
+              <p className="text-[12.5px] font-medium text-[#B45309]">
                 Level 1 Total Commission ({COMMISSION_RATES.level1}% + {COMMISSION_RATES.level2}% + {COMMISSION_RATES.level3}% per L3+ level)
               </p>
               <p className="font-mono text-[22px] font-semibold text-[#0E131F] tabular-nums mt-0.5">
@@ -1224,12 +1226,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               aria-label="Partner profile amount"
               value={profileAmountInput}
               onChange={(e) => setProfileAmountInput(e.target.value)}
-              className="w-40 sm:w-48 h-10 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+              className="w-40 sm:w-48 h-10 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
             />
             <button
               type="submit"
               disabled={savingProfileAmount}
-              className="h-10 px-4 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] rounded-lg text-[13px] font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-10 px-4 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] rounded-lg text-[13px] font-semibold text-[#0E131F] whitespace-nowrap shrink-0 cursor-pointer"
             >
               {savingProfileAmount ? 'Saving...' : 'Save Amount'}
             </button>
@@ -1260,8 +1262,8 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {portalTab === 'network' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#F4F5F7] border border-[#0F2BD6]/35 rounded-[18px] p-5">
-                <p className="text-[12px] font-semibold text-[#0F2BD6] uppercase tracking-wide mb-1">
+              <div className="bg-[#F4F5F7] border border-[#D97706]/35 rounded-[18px] p-5">
+                <p className="text-[12px] font-semibold text-[#B45309] uppercase tracking-wide mb-1">
                   Level 1 · Direct Sales
                 </p>
                 <p className="font-mono text-[22px] font-semibold text-[#0E131F] tabular-nums mb-1">
@@ -1388,7 +1390,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     id="mlm-tour"
                     value={bookingTourId}
                     onChange={(e) => setBookingTourId(e.target.value)}
-                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13.5px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13.5px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
                   >
                     {TOURS.map((t) => (
                       <option key={t.id} value={t.id} className="bg-[#F4F5F7] text-[#0E131F]">
@@ -1410,7 +1412,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       max={20}
                       value={bookingSeats}
                       onChange={(e) => setBookingSeats(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] tabular-nums focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] tabular-nums focus:outline-none focus:border-[#D97706]"
                     />
                   </div>
                   <div>
@@ -1424,7 +1426,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       value={bookingRef}
                       onChange={(e) => setBookingRef(e.target.value.toUpperCase().replace(/[^A-Z0-9\-]/g, ''))}
                       placeholder="MT-4821"
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                     />
                   </div>
                 </div>
@@ -1441,7 +1443,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={bookingCustomerLabel}
                     onChange={(e) => setBookingCustomerLabel(e.target.value)}
                     placeholder="Srinivas Family (no phone/email)"
-                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
 
@@ -1479,7 +1481,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                 <button
                   type="submit"
                   disabled={bookingSubmitting}
-                  className="w-full h-11 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+                  className="w-full h-11 px-5 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   {bookingSubmitting ? 'Saving Booking...' : 'Submit Booking for Commission'}
                 </button>
@@ -1546,7 +1548,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                               <button
                                 type="button"
                                 onClick={() => void handleCancelBooking(b.bookingId)}
-                                className="text-[12px] text-rose-700 hover:text-[#0F2BD6] underline cursor-pointer"
+                                className="text-[12px] text-rose-700 hover:text-[#B45309] underline cursor-pointer"
                               >
                                 Cancel
                               </button>
@@ -1593,7 +1595,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={payoutAmount}
                     onChange={(e) => setPayoutAmount(e.target.value)}
                     placeholder="500"
-                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] tabular-nums focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] tabular-nums focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
 
@@ -1605,7 +1607,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     id="pay-method"
                     value={payoutMethod}
                     onChange={(e) => setPayoutMethod(e.target.value as PayoutMethod)}
-                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
                   >
                     <option value="upi" className="bg-[#F4F5F7] text-[#0E131F]">UPI</option>
                     <option value="bank_transfer" className="bg-[#F4F5F7] text-[#0E131F]">Bank Transfer (IMPS / NEFT)</option>
@@ -1624,14 +1626,14 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     value={payoutDestination}
                     onChange={(e) => setPayoutDestination(e.target.value)}
                     placeholder={payoutMethod === 'upi' ? 'name@upi' : 'Acct 4321 · HDFC0001234'}
-                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={payoutSubmitting}
-                  className="w-full h-11 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+                  className="w-full h-11 px-5 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
                 >
                   {payoutSubmitting ? 'Submitting...' : 'Submit Payout Request'}
                 </button>
@@ -1757,20 +1759,20 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                                     [p.ownerId]: e.target.value,
                                   }))
                                 }
-                                className="w-32 h-9 px-2.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13px] font-mono tabular-nums text-[#0E131F] text-right focus:outline-none focus:border-[#0F2BD6]"
+                                className="w-32 h-9 px-2.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13px] font-mono tabular-nums text-[#0E131F] text-right focus:outline-none focus:border-[#D97706]"
                               />
                               <button
                                 type="button"
                                 disabled={savingAdminAmountId === p.ownerId}
                                 onClick={() => void handleAdminSaveAmount(p)}
-                                className="h-9 px-3 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] rounded-lg text-[12px] font-semibold text-white whitespace-nowrap cursor-pointer"
+                                className="h-9 px-3 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] rounded-lg text-[12px] font-semibold text-[#0E131F] whitespace-nowrap cursor-pointer"
                               >
                                 {savingAdminAmountId === p.ownerId ? 'Saving...' : 'Save'}
                               </button>
                             </div>
                           </td>
                           <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <p className="font-mono font-semibold text-[#0F2BD6] tabular-nums">
+                            <p className="font-mono font-semibold text-[#B45309] tabular-nums">
                               Rs.{' '}
                               {pBreakdown.totalLevel1Commission.toLocaleString('en-IN', {
                                 maximumFractionDigits: 2,
@@ -1840,7 +1842,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                           <button
                             type="button"
                             onClick={() => void handleAdminBookingAction(b.bookingId, 'verified')}
-                            className="h-9 px-3.5 bg-[#0F2BD6] hover:bg-[#0A21B0] border border-[#0F2BD6] rounded-lg text-[12.5px] font-semibold text-white cursor-pointer"
+                            className="h-9 px-3.5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] rounded-lg text-[12.5px] font-semibold text-[#0E131F] cursor-pointer"
                           >
                             Verify
                           </button>
@@ -1898,7 +1900,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                           <button
                             type="button"
                             onClick={() => void handleAdminPayoutAction(p.payoutId, 'paid')}
-                            className="h-9 px-3.5 bg-[#0F2BD6] hover:bg-[#0A21B0] border border-[#0F2BD6] rounded-lg text-[12.5px] font-semibold text-white cursor-pointer"
+                            className="h-9 px-3.5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] rounded-lg text-[12.5px] font-semibold text-[#0E131F] cursor-pointer"
                           >
                             Mark Paid
                           </button>
@@ -1978,7 +1980,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   maxLength={BLUEPRINT_LIMITS.displayNameMax}
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                 />
               </div>
 
@@ -1995,7 +1997,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     maxLength={BLUEPRINT_LIMITS.phoneMax}
                     value={editPhone}
                     onChange={(e) => setEditPhone(e.target.value)}
-                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
                 <div>
@@ -2010,7 +2012,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     maxLength={BLUEPRINT_LIMITS.cityMax}
                     value={editCity}
                     onChange={(e) => setEditCity(e.target.value)}
-                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6]"
+                    className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
                   />
                 </div>
               </div>
@@ -2025,7 +2027,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       id="edit-partner-tier"
                       value={editTier}
                       onChange={(e) => setEditTier(e.target.value as AgentTier)}
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
                     >
                       <option value="Partner" className="bg-[#F4F5F7] text-[#0E131F]">Partner</option>
                       <option value="Senior Partner" className="bg-[#F4F5F7] text-[#0E131F]">Senior Partner</option>
@@ -2040,7 +2042,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       id="edit-partner-status"
                       value={editStatus}
                       onChange={(e) => setEditStatus(e.target.value as AgentStatus)}
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
                     >
                       <option value="active" className="bg-[#F4F5F7] text-[#0E131F]">Active</option>
                       <option value="suspended" className="bg-[#F4F5F7] text-[#0E131F]">Suspended</option>
@@ -2062,7 +2064,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   step="any"
                   value={editAmount}
                   onChange={(e) => setEditAmount(e.target.value)}
-                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] focus:outline-none focus:border-[#0F2BD6]"
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] focus:outline-none focus:border-[#D97706]"
                 />
               </div>
 
@@ -2087,7 +2089,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                 <button
                   type="submit"
                   disabled={savingEditProfile}
-                  className="h-10 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 border border-[#0F2BD6] rounded-lg text-[13px] font-semibold text-white cursor-pointer"
+                  className="h-10 px-5 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] rounded-lg text-[13px] font-semibold text-[#0E131F] cursor-pointer"
                 >
                   {savingEditProfile ? 'Saving...' : 'Save Changes'}
                 </button>
@@ -2138,7 +2140,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <div className="mt-5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-[18px] p-4 space-y-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-[12.5px] text-[#64748B]">Partner ID</span>
-                  <span className="font-mono text-[15px] font-semibold text-[#0F2BD6]">
+                  <span className="font-mono text-[15px] font-semibold text-[#B45309]">
                     {registrationConfirmation.partnerId}
                   </span>
                 </div>
@@ -2191,7 +2193,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <button
                 type="button"
                 onClick={() => setRegistrationConfirmation(null)}
-                className="mt-3 w-full h-10 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] border border-[#0F2BD6] rounded-lg text-[13.5px] font-semibold text-white cursor-pointer"
+                className="mt-3 w-full h-10 px-5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] rounded-lg text-[13.5px] font-semibold text-[#0E131F] cursor-pointer"
               >
                 Go to Dashboard
               </button>

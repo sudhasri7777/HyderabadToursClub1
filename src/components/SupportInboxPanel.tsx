@@ -164,7 +164,7 @@ export function SupportInboxPanel({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E5EB]">
         <div>
           <h2 className="font-display text-[22px] font-bold text-[#0E131F] inline-flex items-center gap-2.5">
-            <Headphones className="w-5 h-5 text-[#0F2BD6]" />
+            <Headphones className="w-5 h-5 text-[#B45309]" />
             <span>Customer Support Inbox</span>
           </h2>
           <p className="text-[13.5px] text-[#475569] mt-1">
@@ -201,7 +201,7 @@ export function SupportInboxPanel({
               onClick={() => setFilter(item.id)}
               className={`h-9 px-3.5 rounded-[10px] text-[12.5px] font-semibold border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-[#0F2BD6] border-[#0F2BD6] text-white'
+                  ? 'bg-[#FBB019] border-[#D97706] text-[#0E131F]'
                   : 'bg-[#F4F5F7] border-[#E2E5EB] text-[#475569] hover:text-[#0E131F]'
               }`}
             >
@@ -264,7 +264,7 @@ export function SupportInboxPanel({
                           ticket.status === 'resolved'
                             ? 'text-emerald-700'
                             : ticket.status === 'answered'
-                              ? 'text-[#0F2BD6]'
+                              ? 'text-[#B45309]'
                               : 'text-[#64748B]'
                         }`}
                       >
@@ -279,9 +279,9 @@ export function SupportInboxPanel({
 
                   <div className="flex items-center gap-2 shrink-0 bg-white border border-[#E2E5EB] rounded-[10px] px-3 py-1.5">
                     {ticket.contactChannel === 'email' ? (
-                      <Mail className="w-3.5 h-3.5 text-[#0F2BD6] shrink-0" />
+                      <Mail className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
                     ) : (
-                      <Phone className="w-3.5 h-3.5 text-[#0F2BD6] shrink-0" />
+                      <Phone className="w-3.5 h-3.5 text-[#B45309] shrink-0" />
                     )}
                     <span className="text-[12.5px] font-mono text-[#0E131F] select-all">
                       {ticket.contactValue}
@@ -345,7 +345,7 @@ export function SupportInboxPanel({
                       }
                       placeholder="Write a helpful reply for this customer..."
                       aria-label={`Reply to ${ticket.customerName}`}
-                      className="w-full px-3.5 py-2.5 rounded-[12px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#0F2BD6] resize-y"
+                      className="w-full px-3.5 py-2.5 rounded-[12px] bg-white border border-[#E2E5EB] text-[13px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706] resize-y"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11.5px] text-[#64748B] font-mono tabular-nums">
@@ -356,7 +356,7 @@ export function SupportInboxPanel({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleUpdateTicket(ticket, 'answered')}
-                          className="h-9 px-4 rounded-[10px] bg-[#0F2BD6] hover:bg-[#0A21B0] disabled:opacity-60 text-[12.5px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                          className="h-9 px-4 rounded-[10px] bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 text-[12.5px] font-semibold text-[#0E131F] inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           {isBusy ? (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />

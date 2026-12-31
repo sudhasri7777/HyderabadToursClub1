@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown } from 'lucide-react';
-import { TOUR_GUIDES, TOUR_REVIEWS, TOURS, Tour } from '../data/tours';
-
-interface GuidesSectionProps {
-  onSelectTour: (tour: Tour) => void;
-}
+import { Check, ChevronDown } from 'lucide-react';
+import { TOUR_REVIEWS } from '../data/tours';
 
 const BOOKING_STEPS = [
   {
@@ -59,7 +55,7 @@ const FAQ_ITEMS = [
   },
 ];
 
-export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
+export function GuidesSection() {
   const [openFaqIndex, setOpenFaqIndex] = useState<number>(0);
 
   return (
@@ -68,7 +64,7 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
         {/* How Booking Works & Standard Inclusions */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           <div className="lg:col-span-7 bg-white border border-[#E2E5EB] rounded-[24px] p-7 sm:p-9">
-            <p className="text-[12.5px] font-semibold text-[#0F2BD6] mb-1.5">
+            <p className="text-[12.5px] font-semibold text-[#B45309] mb-1.5">
               How It Works
             </p>
             <h2 className="font-display text-[28px] lg:text-[34px] font-bold text-[#0E131F] tracking-[-0.02em] leading-[1.1] mb-7">
@@ -81,7 +77,7 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
                   key={step.number}
                   className={`flex gap-4 ${idx < BOOKING_STEPS.length - 1 ? 'pb-5 border-b border-[#E2E5EB]' : ''}`}
                 >
-                  <span className="font-mono text-[13px] font-semibold text-[#0F2BD6] tabular-nums pt-0.5 shrink-0">
+                  <span className="font-mono text-[13px] font-semibold text-[#B45309] tabular-nums pt-0.5 shrink-0">
                     {step.number}
                   </span>
                   <div>
@@ -97,9 +93,9 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-5 bg-[#00155A] border border-white/10 text-white rounded-[24px] p-7 sm:p-9 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[#FEF3C7] border border-[#D97706]/30 text-[#0E131F] rounded-[24px] p-7 sm:p-9 flex flex-col justify-between">
             <div>
-              <p className="text-[12.5px] font-semibold text-[#FCD34D] mb-1.5">
+              <p className="text-[12.5px] font-bold text-[#92400E] mb-1.5">
                 Standard Inclusions
               </p>
               <h2 className="font-display text-[26px] lg:text-[30px] font-bold tracking-[-0.02em] leading-[1.12] mb-6">
@@ -108,75 +104,17 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
 
               <ul className="space-y-3.5">
                 {STANDARD_INCLUSIONS.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-[14px] leading-[1.55] text-white/90">
-                    <Check className="w-4 h-4 text-[#FCD34D] shrink-0 mt-1" />
+                  <li key={item} className="flex items-start gap-3 text-[14px] leading-[1.55] text-[#1E293B]">
+                    <Check className="w-4 h-4 text-[#B45309] shrink-0 mt-1" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <p className="text-[12.5px] text-white/70 pt-6 mt-6 border-t border-white/15">
+            <p className="text-[12.5px] text-[#475569] pt-6 mt-6 border-t border-[#D97706]/25">
               Exact inclusions, exclusions, and packing tips are listed inside every individual tour’s Details popup.
             </p>
-          </div>
-        </div>
-
-        {/* Local Guides */}
-        <div id="guides" className="space-y-4 pt-4">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-white/20">
-            <div>
-              <h2 className="font-display text-[28px] lg:text-[34px] font-bold text-white tracking-[-0.02em]">
-                Meet Your Local Guides
-              </h2>
-              <p className="text-[14.5px] text-white/75 mt-1">
-                Resident specialists who lead trips directly—never handed off to unknown operators.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {TOUR_GUIDES.map((guide) => {
-              const linkedTour = TOURS.find((t) => t.id === guide.featuredTourId);
-              return (
-                <article
-                  key={guide.name}
-                  className="bg-white border border-[#E2E5EB] rounded-[22px] p-6 flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-[12px] font-medium text-[#64748B] mb-4">
-                      <span>{guide.region}</span>
-                      <span className="font-mono tabular-nums font-semibold text-[#0F2BD6]">
-                        {guide.yearsGuiding} yrs exp
-                      </span>
-                    </div>
-                    <h3 className="font-display text-[23px] font-bold text-[#0E131F] tracking-[-0.015em] leading-tight">
-                      {guide.name}
-                    </h3>
-                    <p className="text-[13px] font-semibold text-[#0F2BD6] mt-1 mb-3">
-                      {guide.specialty}
-                    </p>
-                    <p className="text-[14px] leading-[1.6] text-[#475569] mb-5">
-                      {guide.bio}
-                    </p>
-                  </div>
-
-                  <div className="pt-3.5 border-t border-[#E2E5EB] flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-[#64748B]">{guide.languages}</span>
-                    {linkedTour && (
-                      <button
-                        type="button"
-                        onClick={() => onSelectTour(linkedTour)}
-                        className="text-[12.5px] font-semibold text-[#0E131F] hover:text-[#0F2BD6] inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        <span>View Tour</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
           </div>
         </div>
 
@@ -187,24 +125,26 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
             {TOUR_REVIEWS.map((review, index) => (
               <blockquote
                 key={review.traveler}
-                className={`rounded-[22px] border border-white/10 p-6 sm:p-7 ${
-                  index % 2 === 1 ? 'bg-[#00155A] text-white' : 'bg-[#0E131F] text-white'
+                className={`rounded-[22px] border p-6 sm:p-7 ${
+                  index % 2 === 1
+                    ? 'bg-[#FEF3C7] border-[#D97706]/30 text-[#0E131F]'
+                    : 'bg-[#0E131F] border-white/10 text-white'
                 }`}
               >
-                <p className="text-[12px] font-semibold text-[#FCD34D] mb-3">
+                <p className={`text-[12px] font-bold mb-3 ${index % 2 === 1 ? 'text-[#92400E]' : 'text-[#FCD34D]'}`}>
                   Traveler Review
                 </p>
-                <p className="font-display text-[19px] sm:text-[21px] font-medium leading-[1.35] text-white mb-5">
+                <p className={`font-display text-[19px] sm:text-[21px] font-medium leading-[1.35] mb-5 ${index % 2 === 1 ? 'text-[#0E131F]' : 'text-white'}`}>
                   “{review.quote}”
                 </p>
-                <footer className="pt-4 border-t border-white/15">
-                  <p className="text-[13.5px] font-semibold text-white">
-                    {review.traveler} · <span className="font-normal text-white/75">{review.origin}</span>
+                <footer className={`pt-4 border-t ${index % 2 === 1 ? 'border-[#D97706]/25' : 'border-white/15'}`}>
+                  <p className={`text-[13.5px] font-semibold ${index % 2 === 1 ? 'text-[#0E131F]' : 'text-white'}`}>
+                    {review.traveler} · <span className={`font-normal ${index % 2 === 1 ? 'text-[#475569]' : 'text-white/75'}`}>{review.origin}</span>
                   </p>
-                  <p className="text-[12.5px] text-[#FCD34D] mt-0.5">
+                  <p className={`text-[12.5px] mt-0.5 font-medium ${index % 2 === 1 ? 'text-[#B45309]' : 'text-[#FCD34D]'}`}>
                     {review.tourTitle}
                   </p>
-                  <p className="text-[12px] text-white/65 mt-1 tabular-nums">
+                  <p className={`text-[12px] mt-1 tabular-nums ${index % 2 === 1 ? 'text-[#475569]' : 'text-white/65'}`}>
                     {review.verifiedDetail}
                   </p>
                 </footer>
@@ -214,7 +154,7 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
 
           {/* Expandable FAQ Column */}
           <div className="lg:col-span-7 bg-white border border-[#E2E5EB] rounded-[24px] p-6 sm:p-8">
-            <p className="text-[12.5px] font-semibold text-[#0F2BD6] mb-1.5">
+            <p className="text-[12.5px] font-semibold text-[#B45309] mb-1.5">
               Common Questions
             </p>
             <h2 className="font-display text-[26px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em] leading-[1.1] mb-5">
@@ -232,12 +172,12 @@ export function GuidesSection({ onSelectTour }: GuidesSectionProps) {
                       aria-expanded={isOpen}
                       className="w-full flex items-center justify-between gap-4 text-left py-1 cursor-pointer group"
                     >
-                      <span className="text-[15px] font-semibold text-[#0E131F] group-hover:text-[#0F2BD6] transition-colors">
+                      <span className="text-[15px] font-semibold text-[#0E131F] group-hover:text-[#B45309] transition-colors">
                         {item.question}
                       </span>
                       <ChevronDown
                         className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform duration-200 ${
-                          isOpen ? 'rotate-180 text-[#0F2BD6]' : ''
+                          isOpen ? 'rotate-180 text-[#B45309]' : ''
                         }`}
                       />
                     </button>

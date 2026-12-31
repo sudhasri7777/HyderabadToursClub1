@@ -17,14 +17,24 @@
   body {
     background-color: #012390;
     background-image:
-      radial-gradient(ellipse 85% 55% at 50% -10%, rgba(25, 68, 214, 0.45), transparent 65%),
-      radial-gradient(ellipse 65% 50% at 95% 85%, rgba(0, 21, 90, 0.65), transparent 65%);
+      linear-gradient(
+        180deg,
+        #00155A 0%,
+        #012390 16%,
+        #1D4ED8 30%,
+        #FCD34D 45%,
+        #FBB019 52%,
+        #FCD34D 59%,
+        #1D4ED8 74%,
+        #012390 88%,
+        #00155A 100%
+      );
     background-attachment: fixed;
     color: #0E131F;
   }
 
   ::selection {
-    background-color: rgba(252, 211, 77, 0.35);
+    background-color: rgba(251, 176, 25, 0.4);
     color: #0E131F;
   }
 
@@ -41,22 +51,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes hero-marquee {
-  0% {
-    transform: translate3d(0, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
-.animate-hero-marquee {
-  animation: hero-marquee 60s linear infinite;
-  will-change: transform;
-}
-
-.animate-hero-marquee:hover {
-  animation-play-state: paused;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

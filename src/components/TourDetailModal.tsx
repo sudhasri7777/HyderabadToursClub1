@@ -58,7 +58,7 @@ export function TourDetailModal({
         {/* Top Modal Header */}
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-[#E2E5EB] px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-[#64748B]">
-            <span className="text-[#0F2BD6] font-semibold">{tour.category}</span>
+            <span className="text-[#B45309] font-semibold">{tour.category}</span>
             <span aria-hidden="true">·</span>
             <span>{tour.city}, {tour.country}</span>
             <span aria-hidden="true">·</span>
@@ -132,7 +132,7 @@ export function TourDetailModal({
                 {tour.schedule.map((stop) => (
                   <div key={stop.marker} className="p-4 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4">
                     <div className="sm:col-span-3">
-                      <span className="font-mono text-[12px] font-semibold text-[#0F2BD6] tabular-nums">
+                      <span className="font-mono text-[12px] font-semibold text-[#B45309] tabular-nums">
                         {stop.marker}
                       </span>
                       <p className="text-[12px] text-[#64748B] mt-0.5">{stop.location}</p>
@@ -157,7 +157,7 @@ export function TourDetailModal({
                 <ul className="space-y-2">
                   {tour.included.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-[13.5px] text-[#334155]">
-                      <Check className="w-4 h-4 text-[#0F2BD6] shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-[#B45309] shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -170,7 +170,7 @@ export function TourDetailModal({
                 <ul className="space-y-2">
                   {tour.toBring.map((item) => (
                     <li key={item} className="flex items-start gap-2 text-[13.5px] text-[#334155]">
-                      <span className="text-[#0F2BD6] font-bold shrink-0">·</span>
+                      <span className="text-[#B45309] font-bold shrink-0">·</span>
                       <span>{item}</span>
                     </li>
                   ))}
@@ -211,8 +211,8 @@ export function TourDetailModal({
                         onClick={() => setSelectedDepartureId(dep.id)}
                         className={`w-full px-3.5 py-2.5 rounded-[12px] border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                           active
-                            ? 'bg-[#0F2BD6] border-[#0F2BD6] text-white'
-                            : 'bg-white border-[#E2E5EB] text-[#0E131F] hover:border-[#0F2BD6]/50'
+                            ? 'bg-[#FBB019] border-[#D97706] text-[#0E131F]'
+                            : 'bg-white border-[#E2E5EB] text-[#0E131F] hover:border-[#D97706]/60'
                         }`}
                       >
                         <span className="text-[13px] font-semibold tabular-nums">
@@ -268,7 +268,7 @@ export function TourDetailModal({
                   onClick={() =>
                     onAddToBooking(tour, selectedDeparture.id, clampedGuests, true)
                   }
-                  className="w-full h-11 px-5 bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[14px] font-semibold rounded-[12px] transition-colors cursor-pointer"
+                  className="w-full h-11 px-5 bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[14px] font-semibold rounded-[12px] transition-colors cursor-pointer"
                 >
                   Book Now &amp; Checkout
                 </button>

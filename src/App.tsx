@@ -1,9 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TOURS, Tour, TourCategory, TourRegion } from './data/tours';
+import { TOURS, Tour } from './data/tours';
+import { ALL_PILGRIM_TOURS } from './data/pilgrimTours';
+import { INTERNATIONAL_TOURS } from './data/internationalTours';
+import { HOLIDAY_PACKAGES } from './data/holidayPackages';
 import { Navbar, AppTab } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { ToursSection, TourSortOrder } from './components/ToursSection';
-import { AllToursView } from './components/AllToursView';
+import { ToursSection } from './components/ToursSection';
+import { AllToursView, DomesticTripType } from './components/AllToursView';
+import { AboutUsView } from './components/AboutUsView';
 import { GalleryView } from './components/GalleryView';
 import { AgentPortalView } from './components/AgentPortalView';
 import { GuidesSection } from './components/GuidesSection';
@@ -27,10 +31,8 @@ export default function App() {
       return 'home';
     }
   });
-  const [selectedCategory, setSelectedCategory] = useState<TourCategory>('All Tours');
-  const [selectedRegion, setSelectedRegion] = useState<TourRegion>('All Regions');
-  const [selectedGuests, setSelectedGuests] = useState<number>(1);
-  const [sortOrder, setSortOrder] = useState<TourSortOrder>('featured');
+  const [selectedDomesticType, setSelectedDomesticType] = useState<DomesticTripType>('All Domestic');
+  const [selectedGuests] = useState<number>(1);
 
   const [cartItems, setCartItems] = useState<CartBookingItem[]>(() => {
     try {
@@ -54,29 +56,6 @@ export default function App() {
     }
   }, [cartItems]);
 
-  const filteredTours = useMemo(() => {
-    const filtered = TOURS.filter((tour) => {
-      if (selectedCategory !== 'All Tours' && tour.category !== selectedCategory) {
-        return false;
-      }
-      if (selectedRegion !== 'All Regions' && tour.region !== selectedRegion) {
-        return false;
-      }
-      const hasEnoughSpots = tour.departures.some((d) => d.spotsLeft >= selectedGuests);
-      if (!hasEnoughSpots) {
-        return false;
-      }
-      return true;
-    });
-
-    if (sortOrder === 'price-asc') {
-      return [...filtered].sort((a, b) => a.pricePerPerson - b.pricePerPerson);
-    }
-    if (sortOrder === 'price-desc') {
-      return [...filtered].sort((a, b) => b.pricePerPerson - a.pricePerPerson);
-    }
-    return filtered;
-  }, [selectedCategory, selectedRegion, selectedGuests, sortOrder]);
 
   const totalSeatsInCart = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.seats, 0),
@@ -131,7 +110,7 @@ export default function App() {
   };
 
   const handleUpdateSeats = (tourId: string, departureId: string, delta: number) => {
-    const tour = TOURS.find((t) => t.id === tourId);
+    const tour = [...TOURS, ...ALL_PILGRIM_TOURS, ...INTERNATIONAL_TOURS, ...HOLIDAY_PACKAGES].find((t) => t.id === tourId);
     const dep = tour?.departures.find((d) => d.id === departureId);
     const maxSpots = dep?.spotsLeft ?? 10;
 
@@ -154,19 +133,13 @@ export default function App() {
     );
   };
 
-  const resetFilters = () => {
-    setSelectedCategory('All Tours');
-    setSelectedRegion('All Regions');
-    setSelectedGuests(1);
-    setSortOrder('featured');
-  };
 
   const handleSelectTab = (tab: AppTab, sectionId?: string) => {
     setActiveTab(tab);
     if (
       tab === 'domestic-tours' ||
       tab === 'international-tours' ||
-      tab === 'all-tours' ||
+      tab === 'about-us' ||
       tab === 'gallery' ||
       tab === 'agent-login'
     ) {
@@ -184,21 +157,30 @@ export default function App() {
     }
   };
 
+  const handleSelectDomesticType = (type: DomesticTripType) => {
+    setSelectedDomesticType(type);
+    setActiveTab('domestic-tours');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[#0E131F]">
       <Navbar
         activeTab={activeTab}
+        activeDomesticType={selectedDomesticType}
         bookingCount={totalSeatsInCart}
         isAgentSignedIn={Boolean(user)}
         onSelectTab={handleSelectTab}
+        onSelectDomesticType={handleSelectDomesticType}
         onOpenBookings={() => setIsCartOpen(true)}
       />
 
       <main className="flex-1">
         {activeTab === 'domestic-tours' ? (
           <AllToursView
-            key="domestic-tours"
+            key={`domestic-tours-${selectedDomesticType}`}
             regionMode="domestic"
+            initialDomesticType={selectedDomesticType}
             cartTourIds={cartTourIds}
             onSelectTour={setActiveTour}
             onQuickBook={handleQuickBook}
@@ -215,15 +197,13 @@ export default function App() {
             onBackToHome={() => handleSelectTab('home', 'top')}
             onGoToPrivateInquiry={() => handleSelectTab('home', 'group-inquiry')}
           />
-        ) : activeTab === 'all-tours' ? (
-          <AllToursView
-            key="all-tours"
-            regionMode="all"
-            cartTourIds={cartTourIds}
-            onSelectTour={setActiveTour}
-            onQuickBook={handleQuickBook}
+        ) : activeTab === 'about-us' ? (
+          <AboutUsView
             onBackToHome={() => handleSelectTab('home', 'top')}
+            onOpenDomesticTours={() => handleSelectDomesticType('All Domestic')}
+            onOpenInternationalTours={() => handleSelectTab('international-tours')}
             onGoToPrivateInquiry={() => handleSelectTab('home', 'group-inquiry')}
+            onSelectTour={setActiveTour}
           />
         ) : activeTab === 'gallery' ? (
           <GalleryView
@@ -234,30 +214,11 @@ export default function App() {
           <AgentPortalView onBackToHome={() => handleSelectTab('home', 'top')} />
         ) : (
           <>
-            <HeroSection
-              onOpenDomesticTours={() => handleSelectTab('domestic-tours')}
-              onOpenInternationalTours={() => handleSelectTab('international-tours')}
-              onSelectTour={setActiveTour}
-            />
+            <HeroSection onSelectTour={setActiveTour} />
 
-            <ToursSection
-              tours={filteredTours}
-              totalCount={TOURS.length}
-              selectedCategory={selectedCategory}
-              selectedRegion={selectedRegion}
-              selectedGuests={selectedGuests}
-              sortOrder={sortOrder}
-              cartTourIds={cartTourIds}
-              onCategoryChange={setSelectedCategory}
-              onRegionChange={setSelectedRegion}
-              onGuestsChange={setSelectedGuests}
-              onSortChange={setSortOrder}
-              onResetFilters={resetFilters}
-              onSelectTour={setActiveTour}
-              onQuickBook={handleQuickBook}
-            />
+            <ToursSection onSelectDomesticType={handleSelectDomesticType} />
 
-            <GuidesSection onSelectTour={setActiveTour} />
+            <GuidesSection />
 
             <InquirySection />
           </>

@@ -15,7 +15,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => void install()}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-[14px] border border-[#E2E5EB] bg-white hover:border-[#0E131F] text-[#0E131F] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6]"
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-[14px] border border-[#E2E5EB] bg-white hover:border-[#0E131F] text-[#0E131F] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
       >
         <Download className="w-4 h-4" />
         <span>Install App</span>
@@ -28,7 +28,7 @@ export function PWAInstallButton() {
       <button
         type="button"
         onClick={() => setShowGuideModal(true)}
-        className="inline-flex items-center gap-2 px-4 py-3 rounded-[14px] border border-[#E2E5EB] bg-white hover:border-[#0E131F] text-[#0E131F] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F2BD6]"
+        className="inline-flex items-center gap-2 px-4 py-3 rounded-[14px] border border-[#E2E5EB] bg-white hover:border-[#0E131F] text-[#0E131F] text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D97706]"
       >
         <Download className="w-4 h-4" />
         <span>{isIOS ? 'Install on iOS' : 'Install App'}</span>
@@ -63,7 +63,7 @@ export function PWAInstallButton() {
               <div className="text-[14px] leading-[1.6] text-[#475569] space-y-2">
                 <p>Add this tour app to your iPhone or iPad home screen for offline itinerary access:</p>
                 <p className="flex items-center gap-1.5 text-[#0E131F] font-medium">
-                  1. Tap <Share className="w-4 h-4 text-[#0F2BD6] inline" /> <strong>Share</strong> in Safari&apos;s toolbar.
+                  1. Tap <Share className="w-4 h-4 text-[#B45309] inline" /> <strong>Share</strong> in Safari&apos;s toolbar.
                 </p>
                 <p className="text-[#0E131F] font-medium">
                   2. Scroll down and tap <strong>Add to Home Screen</strong>.
@@ -84,7 +84,7 @@ export function PWAInstallButton() {
             <button
               type="button"
               onClick={() => setShowGuideModal(false)}
-              className="mt-5 w-full h-10 rounded-[12px] bg-[#0F2BD6] hover:bg-[#0A21B0] text-white text-[13px] font-semibold transition-colors cursor-pointer"
+              className="mt-5 w-full h-10 rounded-[12px] bg-[#FBB019] hover:bg-[#E59D0A] text-[#0E131F] text-[13px] font-semibold transition-colors cursor-pointer"
             >
               Done
             </button>

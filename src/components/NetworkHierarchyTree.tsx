@@ -94,13 +94,13 @@ function levelBadge(level: number): string {
 
 function nodeSurfaceClass(level: number, isRoot?: boolean): string {
   if (isRoot) {
-    return 'bg-[#0F2BD6] border-[#0E131F] text-white shadow-sm';
+    return 'bg-[#FBB019] border-[#0E131F] text-[#0E131F] shadow-sm';
   }
   if (level === 1) {
     return 'bg-[#0E131F] border-[#0E131F] text-white';
   }
   if (level === 2) {
-    return 'bg-[#F4F5F7] border-[#0F2BD6]/40 text-[#0E131F]';
+    return 'bg-[#F4F5F7] border-[#D97706]/50 text-[#0E131F]';
   }
   return 'bg-white border-[#CBD5E1] text-[#0E131F]';
 }
@@ -169,7 +169,7 @@ function ChartNode({
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <span
             className={`text-[11px] font-mono font-semibold uppercase tracking-wide tabular-nums ${
-              dark ? 'text-[#FCD34D]' : 'text-[#0F2BD6]'
+              dark ? 'text-[#FCD34D]' : 'text-[#B45309]'
             }`}
           >
             {levelBadge(node.level)}
@@ -211,7 +211,7 @@ function ChartNode({
             type="button"
             onClick={() => onToggle(node.id)}
             aria-label={isCollapsed ? `Expand ${node.displayName}'s team` : `Collapse ${node.displayName}'s team`}
-            className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 h-7 px-2.5 rounded-full bg-white hover:bg-[#0F2BD6] border border-[#0E131F] text-[#0E131F] hover:text-white text-[11px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer shadow-sm z-10 whitespace-nowrap transition-colors"
+            className="absolute -bottom-3.5 left-1/2 -translate-x-1/2 h-7 px-2.5 rounded-full bg-white hover:bg-[#FBB019] border border-[#0E131F] text-[#0E131F] hover:text-[#0E131F] text-[11px] font-mono font-semibold inline-flex items-center gap-1 cursor-pointer shadow-sm z-10 whitespace-nowrap transition-colors"
           >
             {isCollapsed ? (
               <ChevronRight className="w-3.5 h-3.5" />
@@ -246,12 +246,12 @@ function ChartNode({
             </ul>
           ) : (
             <div className="relative w-[240px] rounded-[18px] border-2 border-dashed border-[#CBD5E1] bg-[#F4F5F7] px-4 py-4 text-center">
-              <UserPlus className="w-5 h-5 text-[#0F2BD6] mx-auto mb-1.5" />
+              <UserPlus className="w-5 h-5 text-[#B45309] mx-auto mb-1.5" />
               <p className="text-[13px] font-bold text-[#0E131F]">
                 Open Level 2 Slot
               </p>
               <p className="text-[12px] text-[#475569] mt-1">
-                Share <span className="font-mono font-semibold text-[#0F2BD6]">{rootCode}</span> to place partners under you.
+                Share <span className="font-mono font-semibold text-[#B45309]">{rootCode}</span> to place partners under you.
               </p>
             </div>
           )}
@@ -316,7 +316,7 @@ function OutlineNode({ node, collapsedIds, onToggle }: OutlineNodeProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`text-[11px] font-mono font-semibold uppercase ${
-                  dark ? 'text-[#FCD34D]' : 'text-[#0F2BD6]'
+                  dark ? 'text-[#FCD34D]' : 'text-[#B45309]'
                 }`}
               >
                 {levelBadge(node.level)}
@@ -468,7 +468,7 @@ export function NetworkHierarchyTree({
                   setCollapsedIds(new Set());
                 }}
                 className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] cursor-pointer transition-colors ${
-                  scope === 'mine' ? 'bg-[#0F2BD6] text-white' : 'text-[#475569] hover:text-[#0E131F]'
+                  scope === 'mine' ? 'bg-[#FBB019] text-[#0E131F]' : 'text-[#475569] hover:text-[#0E131F]'
                 }`}
               >
                 My Tree
@@ -480,7 +480,7 @@ export function NetworkHierarchyTree({
                   setCollapsedIds(new Set());
                 }}
                 className={`px-3 py-1.5 text-[12.5px] font-semibold rounded-[9px] cursor-pointer transition-colors ${
-                  scope === 'all' ? 'bg-[#0F2BD6] text-white' : 'text-[#475569] hover:text-[#0E131F]'
+                  scope === 'all' ? 'bg-[#FBB019] text-[#0E131F]' : 'text-[#475569] hover:text-[#0E131F]'
                 }`}
               >
                 All Trees ({orgRoots.length})
