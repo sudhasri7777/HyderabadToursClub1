@@ -1,5 +1,10 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getApps, initializeApp } from 'firebase/app';
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  signOut,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -9,6 +14,69 @@ export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export function agentCodeToAuthEmail(referralCode: string): string {
+  return `${referralCode.trim().toLowerCase()}@agent.vishwadarshini.in`;
+}
+
+export async function createAgentAuthUserWithPassword(
+  referralCode: string,
+  password: string
+): Promise<{ uid: string; rollback: () => Promise<void> }> {
+  const secondaryApp =
+    getApps().find((existingApp) => existingApp.name === 'agentCreator') ??
+    initializeApp(firebaseConfig, 'agentCreator');
+  const secondaryAuth = getAuth(secondaryApp);
+  const authEmail = agentCodeToAuthEmail(referralCode);
+
+  try {
+    const cred = await createUserWithEmailAndPassword(secondaryAuth, authEmail, password);
+    const createdUser = cred.user;
+    const uid = createdUser.uid;
+    return {
+      uid,
+      rollback: async () => {
+        try {
+          await createdUser.delete();
+        } catch {
+          // Best-effort cleanup
+        } finally {
+          try {
+            await signOut(secondaryAuth);
+          } catch {
+            // Ignore secondary signOut failure
+          }
+        }
+      },
+    };
+  } catch (error) {
+    const code = (error as { code?: string })?.code ?? '';
+    if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
+      throw new Error(
+        'Email/Password sign-in is not enabled yet in Firebase Console. Enable Authentication → Sign-in method → Email/Password first.'
+      );
+    }
+    if (code === 'auth/email-already-in-use') {
+      throw new Error(
+        `A login account already exists for referral code ${referralCode.toUpperCase()}. Please use a different referral code.`
+      );
+    }
+    if (code === 'auth/weak-password') {
+      throw new Error('Password is too weak. Please enter at least 6 characters.');
+    }
+    throw new Error('Could not create login credentials for this agent. Please try again.');
+  }
+}
+
+export async function finalizeSecondaryAuthSignOut(): Promise<void> {
+  const secondaryApp = getApps().find((existingApp) => existingApp.name === 'agentCreator');
+  if (!secondaryApp) return;
+  try {
+    await signOut(getAuth(secondaryApp));
+  } catch {
+    // Ignore secondary signOut failure
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',

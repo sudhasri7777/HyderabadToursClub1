@@ -12,7 +12,13 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  createAgentAuthUserWithPassword,
+  db,
+  finalizeSecondaryAuthSignOut,
+  handleFirestoreError,
+  OperationType,
+} from '../lib/firebase';
 
 export const ADMIN_EMAIL = 'vishwadarshini.official@gmail.com';
 export const ADMIN_EMAILS = ['vishwadarshini.official@gmail.com'] as const;
@@ -801,6 +807,7 @@ export async function createPartnerByAdmin(params: {
   city: string;
   sponsorCode: string;
   referralCode?: string;
+  password?: string;
   tier?: AgentTier;
   amount?: number;
 }): Promise<{ agent: AgentProfile; directory: AgentDirectoryEntry }> {
@@ -809,6 +816,7 @@ export async function createPartnerByAdmin(params: {
   const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
   const sponsorCode = params.sponsorCode.trim().toUpperCase();
   const manualCode = (params.referralCode ?? '').trim().toUpperCase();
+  const password = params.password ?? '';
   const tier: AgentTier = params.tier ?? 'Partner';
   const rawAmount = params.amount === undefined ? 0 : params.amount;
   const amount = Math.round(rawAmount * 100) / 100;
@@ -834,6 +842,9 @@ export async function createPartnerByAdmin(params: {
       throw new Error('Agent code cannot be the same as the sponsor code.');
     }
   }
+  if (password && (password.length < 6 || password.length > 128)) {
+    throw new Error('Login password must be 6 to 128 characters.');
+  }
   if (!BLUEPRINT_LIMITS.sponsorCodePattern.test(sponsorCode)) {
     throw new Error('Sponsor code must be 6–16 uppercase letters and numbers.');
   }
@@ -841,7 +852,7 @@ export async function createPartnerByAdmin(params: {
     throw new Error('Amount must be a number between 0 and 10,00,00,000.');
   }
 
-  const agentId = generateDocId('agent');
+  let agentId = generateDocId('agent');
   let level1ParentId = '';
   let level2ParentId = '';
   let level3ParentId = '';
@@ -895,6 +906,12 @@ export async function createPartnerByAdmin(params: {
     if (existingGenerated) {
       referralCode = generateReferralCode(`${agentId}${Math.floor(10 + Math.random() * 89)}`);
     }
+  }
+
+  let authCreated: { uid: string; rollback: () => Promise<void> } | null = null;
+  if (password) {
+    authCreated = await createAgentAuthUserWithPassword(referralCode, password);
+    agentId = authCreated.uid;
   }
 
   const now = serverTimestamp();
@@ -953,7 +970,13 @@ export async function createPartnerByAdmin(params: {
 
   try {
     await batch.commit();
+    if (authCreated) {
+      await finalizeSecondaryAuthSignOut();
+    }
   } catch (error) {
+    if (authCreated) {
+      await authCreated.rollback();
+    }
     handleFirestoreError(error, OperationType.WRITE, `agents/${agentId}`);
   }
 

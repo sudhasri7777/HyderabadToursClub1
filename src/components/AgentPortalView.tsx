@@ -56,8 +56,16 @@ interface AgentPortalViewProps {
 type PortalTab = 'network' | 'bookings' | 'payouts' | 'inbox' | 'admin';
 
 export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
-  const { user, authReady, isAdmin, authError, signInWithGoogle, signOutUser, clearAuthError } =
-    useAuth();
+  const {
+    user,
+    authReady,
+    isAdmin,
+    authError,
+    signInWithGoogle,
+    signInWithCodeAndPassword,
+    signOutUser,
+    clearAuthError,
+  } = useAuth();
 
   const [portalTab, setPortalTab] = useState<PortalTab>('network');
   const [openSupportCount, setOpenSupportCount] = useState(0);
@@ -73,6 +81,11 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [allDirectory, setAllDirectory] = useState<AgentDirectoryEntry[]>([]);
   const [bookings, setBookings] = useState<ReferralBooking[]>([]);
   const [payouts, setPayouts] = useState<PayoutRequest[]>([]);
+
+  // Agent Referral Code / Password sign-in state
+  const [loginCode, setLoginCode] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signingInWithCode, setSigningInWithCode] = useState(false);
 
   // Registration state
   const [regName, setRegName] = useState('');
@@ -133,6 +146,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [newAgentSponsorName, setNewAgentSponsorName] = useState<string | null>(null);
   const [newAgentTier, setNewAgentTier] = useState<AgentTier>('Partner');
   const [newAgentAmount, setNewAgentAmount] = useState('');
+  const [newAgentPassword, setNewAgentPassword] = useState('');
   const [creatingAgent, setCreatingAgent] = useState(false);
 
   const [copiedKey, setCopiedKey] = useState<'code' | 'link' | 'regMessage' | null>(null);
@@ -472,14 +486,20 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setActionError('Agent code must be 6–16 uppercase letters and numbers (or leave blank to auto-generate).');
       return;
     }
+    if (newAgentPassword && (newAgentPassword.length < 6 || newAgentPassword.length > 128)) {
+      setActionError('Login password must be 6 to 128 characters (or leave blank).');
+      return;
+    }
     setCreatingAgent(true);
     try {
+      const hasPassword = Boolean(newAgentPassword);
       const { agent: createdAgent, directory: createdDirectory } = await createPartnerByAdmin({
         displayName: newAgentName,
         phone: newAgentPhone,
         city: newAgentCity,
         sponsorCode: newAgentSponsorCode,
         referralCode: cleanedCode || undefined,
+        password: newAgentPassword || undefined,
         tier: newAgentTier,
         amount: parsedAmount,
       });
@@ -497,14 +517,29 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setNewAgentSponsorName(null);
       setNewAgentTier('Partner');
       setNewAgentAmount('');
+      setNewAgentPassword('');
       setActionSuccess(
-        `Agent created: ${createdAgent.displayName} · Code: ${createdAgent.referralCode}.`
+        hasPassword
+          ? `Agent created: ${createdAgent.displayName} · Code: ${createdAgent.referralCode} (Password login enabled).`
+          : `Agent created: ${createdAgent.displayName} · Code: ${createdAgent.referralCode}.`
       );
       await loadDashboardData(user.uid, isAdmin);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not create agent.');
     } finally {
       setCreatingAgent(false);
+    }
+  };
+
+  const handleCodePasswordLogin = async (e: FormEvent) => {
+    e.preventDefault();
+    clearAuthError();
+    setSigningInWithCode(true);
+    try {
+      await signInWithCodeAndPassword(loginCode, loginPassword);
+      setLoginPassword('');
+    } finally {
+      setSigningInWithCode(false);
     }
   };
 
@@ -988,7 +1023,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                 Agent Login &amp; Multi-Tier Referral Network
               </h1>
               <p className="text-[15px] leading-[1.65] text-[#475569] max-w-xl mb-7">
-                Sign in with your verified Google account to unlock your personal referral link, downline team tree, booking commission tracker, and payout dashboard.
+                Sign in with your Agent Referral Code and Password, or your verified Google account, to unlock your personal referral link, downline team tree, booking commission tracker, and payout dashboard.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
@@ -1029,8 +1064,8 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   </div>
                 </div>
 
-                <p className="text-[14px] leading-[1.6] text-[#475569] mb-6">
-                  After signing in, the full partner referral network, tour commission log, and payout workspace will unlock automatically.
+                <p className="text-[14px] leading-[1.6] text-[#475569] mb-5">
+                  Sign in with your Agent Referral Code and Password, or continue with Google for Admin and Google-enrolled accounts.
                 </p>
 
                 {authError && (
@@ -1042,20 +1077,76 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   </p>
                 )}
 
+                <form onSubmit={(e) => void handleCodePasswordLogin(e)} className="space-y-3.5 mb-5">
+                  <div>
+                    <label htmlFor="login-referral-code" className="block text-[12.5px] font-semibold text-[#475569] mb-1">
+                      Referral Code
+                    </label>
+                    <input
+                      id="login-referral-code"
+                      type="text"
+                      required
+                      autoComplete="username"
+                      maxLength={BLUEPRINT_LIMITS.codeMax}
+                      value={loginCode}
+                      onChange={(e) => {
+                        clearAuthError();
+                        setLoginCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''));
+                      }}
+                      placeholder="e.g. VDHYD00002"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="login-password" className="block text-[12.5px] font-semibold text-[#475569] mb-1">
+                      Password
+                    </label>
+                    <input
+                      id="login-password"
+                      type="password"
+                      required
+                      autoComplete="current-password"
+                      minLength={6}
+                      maxLength={128}
+                      value={loginPassword}
+                      onChange={(e) => {
+                        clearAuthError();
+                        setLoginPassword(e.target.value);
+                      }}
+                      placeholder="Enter your password"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={signingInWithCode}
+                    className="w-full h-11 px-5 bg-[#0E131F] hover:bg-[#1E293B] disabled:opacity-60 text-white text-[14px] font-semibold rounded-lg transition-colors cursor-pointer"
+                  >
+                    {signingInWithCode ? 'Signing in...' : 'Sign In with Referral Code'}
+                  </button>
+                </form>
+
+                <div className="relative flex items-center justify-center mb-5">
+                  <div className="w-full border-t border-[#E2E5EB]" />
+                  <span className="px-3 bg-white text-[12px] font-medium uppercase tracking-wider text-[#64748B]">
+                    or
+                  </span>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => {
                     clearAuthError();
                     void signInWithGoogle();
                   }}
-                  className="w-full h-12 px-5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+                  className="w-full h-11 px-5 bg-[#FBB019] hover:bg-[#E59D0A] border border-[#D97706] text-[#0E131F] text-[14px] font-semibold rounded-lg transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>Continue with Google</span>
                 </button>
 
                 <p className="text-[12px] text-[#64748B] text-center mt-4">
-                  New agents can enter a sponsor referral code right after signing in.
+                  New agents can enroll with Google or receive a Referral Code &amp; Password from Admin.
                 </p>
               </div>
             </div>
@@ -1292,9 +1383,18 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <p className="text-[12px] font-mono text-[#64748B] mt-1 truncate">
                 {agent.referralCode} · {agent.city}
               </p>
-              <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate" title={user.email ?? undefined}>
-                {user.email}
-              </p>
+              {(agent.email || (user.email && !user.email.endsWith('@agent.vishwadarshini.in')) || agent.phone) && (
+                <p
+                  className="text-[11.5px] text-[#64748B] mt-0.5 truncate"
+                  title={
+                    agent.email ||
+                    (user.email && !user.email.endsWith('@agent.vishwadarshini.in') ? user.email : agent.phone)
+                  }
+                >
+                  {agent.email ||
+                    (user.email && !user.email.endsWith('@agent.vishwadarshini.in') ? user.email : agent.phone)}
+                </p>
+              )}
             </div>
 
             <nav
@@ -2028,7 +2128,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <div>
                     <label htmlFor="admin-create-code" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
                       Agent Referral Code
@@ -2079,6 +2179,28 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                       </p>
                     )}
                   </div>
+                  <div>
+                    <label htmlFor="admin-create-password" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Login Password (Optional, 6+ chars)
+                    </label>
+                    <input
+                      id="admin-create-password"
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={6}
+                      maxLength={128}
+                      value={newAgentPassword}
+                      onChange={(e) => setNewAgentPassword(e.target.value)}
+                      placeholder="Min 6 chars for agent login"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                    <p className="text-[11.5px] text-[#64748B] mt-1">
+                      Set a password so this agent can sign in using their Referral Code &amp; Password.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label htmlFor="admin-create-tier" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
                       Partner Tier

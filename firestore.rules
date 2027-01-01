@@ -32,6 +32,18 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAgentPasswordUser() {
+      return isSignedIn()
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('^[a-z0-9]{6,16}@agent\\.vishwadarshini\\.in$');
+    }
+
+    function isAuthorizedAgentSession() {
+      return isEmailVerified() || isAgentPasswordUser();
+    }
+
     function isOwner(uid) {
       return isSignedIn() && request.auth.uid == uid;
     }
@@ -235,7 +247,7 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/agentDirectory/$(agentId))
         && existsAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode));
 
-      allow update: if isEmailVerified()
+      allow update: if isAuthorizedAgentSession()
         && isValidId(agentId)
         && isValidAgentProfile(incoming(), agentId)
         && incoming().ownerId == existing().ownerId
@@ -298,7 +310,7 @@ service cloud.firestore {
             : incoming().level3ParentId == get(/databases/$(database)/documents/agentDirectory/$(incoming().level2ParentId)).data.level1ParentId
         );
 
-      allow update: if isEmailVerified()
+      allow update: if isAuthorizedAgentSession()
         && isValidId(agentId)
         && isValidDirectoryEntry(incoming(), agentId)
         && incoming().agentId == existing().agentId
@@ -355,7 +367,7 @@ service cloud.firestore {
         || resource.data.level3AgentId == request.auth.uid
       );
 
-      allow create: if isEmailVerified()
+      allow create: if isAuthorizedAgentSession()
         && isValidId(bookingId)
         && isValidReferralBooking(incoming(), bookingId)
         && incoming().agentId == request.auth.uid
@@ -366,7 +378,7 @@ service cloud.firestore {
         && incoming().level2AgentId == get(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.level1ParentId
         && incoming().level3AgentId == get(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.level2ParentId;
 
-      allow update: if isEmailVerified()
+      allow update: if isAuthorizedAgentSession()
         && isValidId(bookingId)
         && isValidReferralBooking(incoming(), bookingId)
         && incoming().bookingId == existing().bookingId
@@ -408,7 +420,7 @@ service cloud.firestore {
         isAdmin() || resource.data.agentId == request.auth.uid
       );
 
-      allow create: if isEmailVerified()
+      allow create: if isAuthorizedAgentSession()
         && isValidId(payoutId)
         && isValidPayoutRequest(incoming(), payoutId)
         && incoming().agentId == request.auth.uid
@@ -496,7 +508,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && existsAfter(/databases/$(database)/documents/supportReplies/$(ticketId));
 
-      allow update: if isEmailVerified()
+      allow update: if isAuthorizedAgentSession()
         && isValidTicketId(ticketId)
         && isRegisteredAgent()
         && isValidSupportTicket(incoming(), ticketId)
@@ -529,7 +541,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && existsAfter(/databases/$(database)/documents/supportTickets/$(ticketId));
 
-      allow update: if isEmailVerified()
+      allow update: if isAuthorizedAgentSession()
         && isValidTicketId(ticketId)
         && isRegisteredAgent()
         && isValidSupportReply(incoming(), ticketId)

@@ -7,12 +7,13 @@ import {
 } from 'react';
 import {
   onAuthStateChanged,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   User,
 } from 'firebase/auth';
-import { auth, googleProvider, testConnection } from '../lib/firebase';
-import { checkIsAdminUser } from '../services/partnerService';
+import { agentCodeToAuthEmail, auth, googleProvider, testConnection } from '../lib/firebase';
+import { BLUEPRINT_LIMITS, checkIsAdminUser } from '../services/partnerService';
 
 interface AuthContextValue {
   user: User | null;
@@ -20,6 +21,7 @@ interface AuthContextValue {
   isAdmin: boolean;
   authError: string;
   signInWithGoogle: () => Promise<void>;
+  signInWithCodeAndPassword: (referralCode: string, password: string) => Promise<void>;
   signOutUser: () => Promise<void>;
   clearAuthError: () => void;
 }
@@ -68,6 +70,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const signInWithCodeAndPassword = async (referralCode: string, password: string) => {
+    setAuthError('');
+    const cleanedCode = referralCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (
+      cleanedCode.length < BLUEPRINT_LIMITS.codeMin ||
+      cleanedCode.length > BLUEPRINT_LIMITS.codeMax ||
+      !BLUEPRINT_LIMITS.codePattern.test(cleanedCode)
+    ) {
+      setAuthError('Please enter a valid 6–16 character Referral Code (e.g. VDHYD00002).');
+      return;
+    }
+    if (!password || password.length < 6) {
+      setAuthError('Please enter your password (at least 6 characters).');
+      return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, agentCodeToAuthEmail(cleanedCode), password);
+    } catch (error) {
+      const code = (error as { code?: string })?.code ?? '';
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setAuthError('Invalid Referral Code or Password. Please check your credentials.');
+      } else if (code === 'auth/too-many-requests') {
+        setAuthError('Too many failed sign-in attempts. Please wait a few minutes and try again.');
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Referral Code & Password sign-in is not enabled yet. Enable Email/Password in Firebase Console → Authentication → Sign-in method.'
+        );
+      } else {
+        setAuthError('Could not sign in right now. Please try again.');
+      }
+    }
+  };
+
   const signOutUser = async () => {
     setAuthError('');
     try {
@@ -85,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         authError,
         signInWithGoogle,
+        signInWithCodeAndPassword,
         signOutUser,
         clearAuthError: () => setAuthError(''),
       }}
