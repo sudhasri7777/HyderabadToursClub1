@@ -20,9 +20,8 @@
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "description": "Verified agent email address (PII, restricted to owner and admin).",
-          "minLength": 5,
+          "description": "Optional agent email address (PII, restricted to owner and admin).",
+          "minLength": 0,
           "maxLength": 120
         },
         "phone": {
@@ -91,7 +90,6 @@
       "required": [
         "ownerId",
         "displayName",
-        "email",
         "phone",
         "city",
         "referralCode",

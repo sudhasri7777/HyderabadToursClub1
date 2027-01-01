@@ -15,6 +15,13 @@ import {
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
 export const ADMIN_EMAIL = 'vishwadarshini.official@gmail.com';
+export const ADMIN_EMAILS = ['vishwadarshini.official@gmail.com'] as const;
+
+export function isAdminEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return ADMIN_EMAILS.some((adminEmail) => adminEmail === normalized);
+}
 
 export const COMMISSION_RATES = {
   level1: 5,
@@ -61,7 +68,7 @@ export type PayoutStatus = 'requested' | 'approved' | 'paid' | 'rejected';
 export interface AgentProfile {
   ownerId: string;
   displayName: string;
-  email: string;
+  email?: string;
   phone: string;
   city: string;
   referralCode: string;
@@ -596,7 +603,7 @@ export async function updateOwnAgentProfile(params: {
 }
 
 export async function checkIsAdminUser(uid: string, email?: string | null, emailVerified?: boolean): Promise<boolean> {
-  if (email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() && emailVerified) return true;
+  if (isAdminEmail(email) && emailVerified) return true;
   const path = `admins/${uid}`;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
@@ -622,7 +629,7 @@ export async function lookupReferralCode(rawCode: string): Promise<ReferralCodeM
 
 export async function registerPartnerAgent(params: {
   uid: string;
-  email: string;
+  email?: string;
   displayName: string;
   phone: string;
   city: string;
@@ -730,7 +737,7 @@ export async function registerPartnerAgent(params: {
   const agentData: AgentProfile = {
     ownerId: params.uid,
     displayName,
-    email: params.email.trim().slice(0, 120),
+    email: (params.email ?? '').trim().slice(0, 120),
     phone,
     city,
     referralCode,
@@ -788,6 +795,171 @@ export async function registerPartnerAgent(params: {
   return agentData;
 }
 
+export async function createPartnerByAdmin(params: {
+  displayName: string;
+  phone: string;
+  city: string;
+  sponsorCode: string;
+  referralCode?: string;
+  tier?: AgentTier;
+  amount?: number;
+}): Promise<{ agent: AgentProfile; directory: AgentDirectoryEntry }> {
+  const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
+  const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
+  const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
+  const sponsorCode = params.sponsorCode.trim().toUpperCase();
+  const manualCode = (params.referralCode ?? '').trim().toUpperCase();
+  const tier: AgentTier = params.tier ?? 'Partner';
+  const rawAmount = params.amount === undefined ? 0 : params.amount;
+  const amount = Math.round(rawAmount * 100) / 100;
+
+  if (displayName.length < BLUEPRINT_LIMITS.displayNameMin) {
+    throw new Error('Please enter full name (at least 2 characters).');
+  }
+  if (phone.length < BLUEPRINT_LIMITS.phoneMin || !BLUEPRINT_LIMITS.phonePattern.test(phone)) {
+    throw new Error('Please enter a valid contact phone number.');
+  }
+  if (city.length < BLUEPRINT_LIMITS.cityMin) {
+    throw new Error('Please enter a city.');
+  }
+  if (manualCode) {
+    if (
+      manualCode.length < BLUEPRINT_LIMITS.codeMin ||
+      manualCode.length > BLUEPRINT_LIMITS.codeMax ||
+      !BLUEPRINT_LIMITS.codePattern.test(manualCode)
+    ) {
+      throw new Error('Agent code must be 6–16 uppercase letters and numbers.');
+    }
+    if (sponsorCode && manualCode === sponsorCode) {
+      throw new Error('Agent code cannot be the same as the sponsor code.');
+    }
+  }
+  if (!BLUEPRINT_LIMITS.sponsorCodePattern.test(sponsorCode)) {
+    throw new Error('Sponsor code must be 6–16 uppercase letters and numbers.');
+  }
+  if (!Number.isFinite(amount) || amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
+    throw new Error('Amount must be a number between 0 and 10,00,00,000.');
+  }
+
+  const agentId = generateDocId('agent');
+  let level1ParentId = '';
+  let level2ParentId = '';
+  let level3ParentId = '';
+  let ancestorIds: string[] = [];
+
+  if (sponsorCode) {
+    const sponsor = await lookupReferralCode(sponsorCode);
+    if (!sponsor) {
+      throw new Error('Sponsor referral code was not found. Check the code or leave it blank.');
+    }
+    const sponsorAncestors = Array.isArray(sponsor.ancestorIds)
+      ? sponsor.ancestorIds
+      : [sponsor.level1ParentId, sponsor.level2ParentId].filter((id): id is string => Boolean(id));
+
+    ancestorIds = [
+      sponsor.agentId,
+      ...sponsorAncestors.filter((id) => Boolean(id) && id !== sponsor.agentId && id !== agentId),
+    ].slice(0, 200);
+
+    level1ParentId = ancestorIds[0] ?? '';
+    level2ParentId = ancestorIds[1] ?? '';
+    level3ParentId = ancestorIds[2] ?? '';
+
+    if (level2ParentId && !level3ParentId) {
+      try {
+        const gpSnap = await getDoc(doc(db, 'agentDirectory', level2ParentId));
+        if (gpSnap.exists()) {
+          const gpParent = (gpSnap.data() as AgentDirectoryEntry).level1ParentId || '';
+          if (gpParent) {
+            level3ParentId = gpParent;
+            if (!ancestorIds.includes(gpParent) && gpParent !== agentId) {
+              ancestorIds = [...ancestorIds, gpParent].slice(0, 200);
+            }
+          }
+        }
+      } catch {
+        level3ParentId = '';
+      }
+    }
+  }
+
+  let referralCode = manualCode;
+  if (referralCode) {
+    const existing = await lookupReferralCode(referralCode);
+    if (existing) {
+      throw new Error(`Agent code ${referralCode} is already taken. Please enter a different code.`);
+    }
+  } else {
+    referralCode = generateReferralCode(agentId);
+    const existingGenerated = await lookupReferralCode(referralCode);
+    if (existingGenerated) {
+      referralCode = generateReferralCode(`${agentId}${Math.floor(10 + Math.random() * 89)}`);
+    }
+  }
+
+  const now = serverTimestamp();
+
+  const agentData: AgentProfile = {
+    ownerId: agentId,
+    displayName,
+    email: '',
+    phone,
+    city,
+    referralCode,
+    sponsorCode,
+    level1ParentId,
+    level2ParentId,
+    tier,
+    status: 'active',
+    amount,
+  };
+
+  const directoryData: AgentDirectoryEntry = {
+    agentId,
+    displayName,
+    city,
+    referralCode,
+    level1ParentId,
+    level2ParentId,
+    level3ParentId,
+    ancestorIds,
+    tier,
+    amount,
+  };
+
+  const codeData: ReferralCodeMap = {
+    code: referralCode,
+    agentId,
+    displayName,
+    level1ParentId,
+    level2ParentId,
+    ancestorIds,
+  };
+
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'agents', agentId), {
+    ...agentData,
+    createdAt: now,
+    updatedAt: now,
+  });
+  batch.set(doc(db, 'agentDirectory', agentId), {
+    ...directoryData,
+    createdAt: now,
+  });
+  batch.set(doc(db, 'referralCodes', referralCode), {
+    ...codeData,
+    createdAt: now,
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `agents/${agentId}`);
+  }
+
+  return { agent: agentData, directory: directoryData };
+}
+
 export async function deletePartnerAccount(uid: string, referralCode?: string): Promise<void> {
   const batch = writeBatch(db);
   batch.delete(doc(db, 'agents', uid));
@@ -799,6 +971,17 @@ export async function deletePartnerAccount(uid: string, referralCode?: string): 
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `agents/${uid}`);
+  }
+}
+
+export async function deleteReferralCodeOnly(referralCode: string): Promise<void> {
+  const normalized = referralCode.toUpperCase().trim();
+  if (!normalized) return;
+  const path = `referralCodes/${normalized}`;
+  try {
+    await deleteDoc(doc(db, 'referralCodes', normalized));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 

@@ -29,6 +29,7 @@ import {
   calculateCommission,
   calculatePartnerNetworkCommissionFromTree,
   calculateRootPartnerCommission,
+  createPartnerByAdmin,
   createPayoutRequest,
   createReferralBooking,
   fetchAllAgentProfiles,
@@ -45,6 +46,7 @@ import {
   updatePayoutStatus,
   updateReferralBookingStatus,
   deletePartnerAccount,
+  deleteReferralCodeOnly,
 } from '../services/partnerService';
 
 interface AgentPortalViewProps {
@@ -117,7 +119,21 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [payoutDestination, setPayoutDestination] = useState('');
   const [payoutSubmitting, setPayoutSubmitting] = useState(false);
   const [manualDeleteUid, setManualDeleteUid] = useState('');
+  const [confirmManualDelete, setConfirmManualDelete] = useState(false);
   const [deletingManualId, setDeletingManualId] = useState(false);
+  const [confirmDeleteRowId, setConfirmDeleteRowId] = useState<string | null>(null);
+  const [deletingRowId, setDeletingRowId] = useState<string | null>(null);
+
+  // Admin Create Agent (no email required) state
+  const [newAgentName, setNewAgentName] = useState('');
+  const [newAgentPhone, setNewAgentPhone] = useState('');
+  const [newAgentCity, setNewAgentCity] = useState('Hyderabad');
+  const [newAgentCode, setNewAgentCode] = useState('');
+  const [newAgentSponsorCode, setNewAgentSponsorCode] = useState('');
+  const [newAgentSponsorName, setNewAgentSponsorName] = useState<string | null>(null);
+  const [newAgentTier, setNewAgentTier] = useState<AgentTier>('Partner');
+  const [newAgentAmount, setNewAgentAmount] = useState('');
+  const [creatingAgent, setCreatingAgent] = useState(false);
 
   const [copiedKey, setCopiedKey] = useState<'code' | 'link' | 'regMessage' | null>(null);
   const [registrationConfirmation, setRegistrationConfirmation] = useState<{
@@ -360,7 +376,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
   const handleRegisterAgent = async (e: FormEvent) => {
     e.preventDefault();
-    if (!user || !user.email) return;
+    if (!user) return;
     setActionError('');
     setActionSuccess('');
     setRegSubmitting(true);
@@ -384,7 +400,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       }
       const profile = await registerPartnerAgent({
         uid: user.uid,
-        email: user.email,
+        email: user.email ?? '',
         displayName: regName,
         phone: regPhone,
         city: regCity,
@@ -409,6 +425,86 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setActionError(err instanceof Error ? err.message : 'Registration failed. Please check your details.');
     } finally {
       setRegSubmitting(false);
+    }
+  };
+
+  const handleVerifyNewAgentSponsor = async () => {
+    setActionError('');
+    setNewAgentSponsorName(null);
+    const cleaned = newAgentSponsorCode.trim().toUpperCase();
+    if (!cleaned) {
+      setActionError('Enter a sponsor referral code to verify.');
+      return;
+    }
+    try {
+      const match = await lookupReferralCode(cleaned);
+      if (!match) {
+        setActionError('No partner found with that sponsor referral code.');
+        return;
+      }
+      setNewAgentSponsorName(match.displayName);
+    } catch {
+      setActionError('Unable to verify sponsor code right now. Please try again.');
+    }
+  };
+
+  const handleAdminCreateAgent = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user || !isAdmin) return;
+    setActionError('');
+    setActionSuccess('');
+    const parsedAmount = newAgentAmount.trim() === '' ? 0 : Number(newAgentAmount);
+    if (
+      !Number.isFinite(parsedAmount) ||
+      parsedAmount < BLUEPRINT_LIMITS.profileAmountMin ||
+      parsedAmount > BLUEPRINT_LIMITS.profileAmountMax
+    ) {
+      setActionError('Amount must be a valid number between 0 and 10,00,00,000.');
+      return;
+    }
+    const cleanedCode = newAgentCode.trim().toUpperCase();
+    if (
+      cleanedCode &&
+      (cleanedCode.length < BLUEPRINT_LIMITS.codeMin ||
+        cleanedCode.length > BLUEPRINT_LIMITS.codeMax ||
+        !BLUEPRINT_LIMITS.codePattern.test(cleanedCode))
+    ) {
+      setActionError('Agent code must be 6–16 uppercase letters and numbers (or leave blank to auto-generate).');
+      return;
+    }
+    setCreatingAgent(true);
+    try {
+      const { agent: createdAgent, directory: createdDirectory } = await createPartnerByAdmin({
+        displayName: newAgentName,
+        phone: newAgentPhone,
+        city: newAgentCity,
+        sponsorCode: newAgentSponsorCode,
+        referralCode: cleanedCode || undefined,
+        tier: newAgentTier,
+        amount: parsedAmount,
+      });
+      setAllProfiles((prev) => [createdAgent, ...prev]);
+      setAllDirectory((prev) => [createdDirectory, ...prev]);
+      setAdminAmountDrafts((prev) => ({
+        ...prev,
+        [createdAgent.ownerId]: String(createdAgent.amount ?? 0),
+      }));
+      setNewAgentName('');
+      setNewAgentPhone('');
+      setNewAgentCity('Hyderabad');
+      setNewAgentCode('');
+      setNewAgentSponsorCode('');
+      setNewAgentSponsorName(null);
+      setNewAgentTier('Partner');
+      setNewAgentAmount('');
+      setActionSuccess(
+        `Agent created: ${createdAgent.displayName} · Code: ${createdAgent.referralCode}.`
+      );
+      await loadDashboardData(user.uid, isAdmin);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not create agent.');
+    } finally {
+      setCreatingAgent(false);
     }
   };
 
@@ -484,35 +580,94 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
   const handleManualDeleteProfile = async (e: FormEvent) => {
     e.preventDefault();
-    const targetUid = manualDeleteUid.trim();
-    if (!targetUid) {
-      setActionError('Please enter a partner ID (ownerId / UID) to delete.');
+    const rawTokens = manualDeleteUid
+      .split(/[\s,;]+/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+
+    if (rawTokens.length === 0) {
+      setActionError('Please enter one or more referral codes (e.g. VDHYD00002, VDHYD00003) or partner UIDs to delete.');
       return;
     }
-    if (targetUid === user?.uid) {
-      setActionError('You cannot delete your own root admin account.');
+
+    if (!confirmManualDelete) {
+      setActionError('');
+      setConfirmManualDelete(true);
       return;
     }
-    const targetProf = allProfiles.find((p) => p.ownerId === targetUid);
-    if (!window.confirm(`Are you sure you want to delete partner account ${targetProf?.displayName || targetUid}?`)) {
-      return;
-    }
+
     setActionError('');
     setActionSuccess('');
     setDeletingManualId(true);
     try {
-      await deletePartnerAccount(targetUid, targetProf?.referralCode);
-      setAllProfiles((prev) => prev.filter((p) => p.ownerId !== targetUid));
-      setAllDirectory((prev) => prev.filter((d) => d.agentId !== targetUid));
-      setLevel1Team((prev) => prev.filter((d) => d.agentId !== targetUid));
-      setLevel2Team((prev) => prev.filter((d) => d.agentId !== targetUid));
-      setLevel3Team((prev) => prev.filter((d) => d.agentId !== targetUid));
+      const deletedUids = new Set<string>();
+      const deletedLabels: string[] = [];
+      const notFoundTokens: string[] = [];
+
+      for (const token of rawTokens) {
+        const upperToken = token.toUpperCase();
+        const targetProf = allProfiles.find(
+          (p) => p.ownerId === token || p.referralCode.toUpperCase() === upperToken
+        );
+
+        if (targetProf) {
+          if (targetProf.ownerId === user?.uid) {
+            throw new Error('You cannot delete your own root admin account.');
+          }
+          await deletePartnerAccount(targetProf.ownerId, targetProf.referralCode);
+          deletedUids.add(targetProf.ownerId);
+          deletedLabels.push(`${targetProf.displayName} (${targetProf.referralCode})`);
+          continue;
+        }
+
+        const codeMatch = await lookupReferralCode(upperToken);
+        if (codeMatch) {
+          if (codeMatch.agentId === user?.uid) {
+            throw new Error('You cannot delete your own root admin account.');
+          }
+          await deletePartnerAccount(codeMatch.agentId, codeMatch.code);
+          deletedUids.add(codeMatch.agentId);
+          deletedLabels.push(`${codeMatch.displayName} (${codeMatch.code})`);
+          continue;
+        }
+
+        if (BLUEPRINT_LIMITS.codePattern.test(upperToken)) {
+          await deleteReferralCodeOnly(upperToken);
+          notFoundTokens.push(upperToken);
+        } else {
+          if (token === user?.uid) {
+            throw new Error('You cannot delete your own root admin account.');
+          }
+          await deletePartnerAccount(token);
+          deletedUids.add(token);
+          deletedLabels.push(token);
+        }
+      }
+
+      if (deletedUids.size > 0) {
+        setAllProfiles((prev) => prev.filter((p) => !deletedUids.has(p.ownerId)));
+        setAllDirectory((prev) => prev.filter((d) => !deletedUids.has(d.agentId)));
+        setLevel1Team((prev) => prev.filter((d) => !deletedUids.has(d.agentId)));
+        setLevel2Team((prev) => prev.filter((d) => !deletedUids.has(d.agentId)));
+        setLevel3Team((prev) => prev.filter((d) => !deletedUids.has(d.agentId)));
+      }
+
       setManualDeleteUid('');
-      setActionSuccess(`Partner account ${targetUid} deleted successfully.`);
+      setConfirmManualDelete(false);
+      if (deletedLabels.length > 0) {
+        setActionSuccess(
+          `Deleted partner account(s): ${deletedLabels.join(', ')}.${
+            notFoundTokens.length > 0 ? ` Cleaned up code(s): ${notFoundTokens.join(', ')}.` : ''
+          }`
+        );
+      } else if (notFoundTokens.length > 0) {
+        setActionSuccess(`Deleted referral code(s): ${notFoundTokens.join(', ')}.`);
+      }
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not delete partner account.');
     } finally {
       setDeletingManualId(false);
+      setConfirmManualDelete(false);
     }
   };
 
@@ -521,11 +676,9 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setActionError('You cannot delete your own root admin account.');
       return;
     }
-    if (!window.confirm(`Are you sure you want to delete ${profile.displayName} (${profile.ownerId})?`)) {
-      return;
-    }
     setActionError('');
     setActionSuccess('');
+    setDeletingRowId(profile.ownerId);
     try {
       await deletePartnerAccount(profile.ownerId, profile.referralCode);
       setAllProfiles((prev) => prev.filter((p) => p.ownerId !== profile.ownerId));
@@ -533,9 +686,12 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setLevel1Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
       setLevel2Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
       setLevel3Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
-      setActionSuccess(`Partner account ${profile.displayName} deleted successfully.`);
+      setConfirmDeleteRowId(null);
+      setActionSuccess(`Partner account ${profile.displayName} (${profile.referralCode}) deleted successfully.`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not delete partner account.');
+    } finally {
+      setDeletingRowId(null);
     }
   };
 
@@ -935,7 +1091,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
           <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-6 sm:p-9">
             <p className="text-[13px] font-medium text-[#64748B] mb-1.5">
-              One-Time Agent Onboarding · {user.email}
+              One-Time Agent Onboarding
             </p>
             <h1 className="font-display text-[32px] lg:text-[38px] font-medium text-[#0E131F] leading-tight mb-3">
               Complete your Partner Profile
@@ -1809,27 +1965,204 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {portalTab === 'admin' && isAdmin && (
           <div className="space-y-6">
             <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-[#E2E5EB]">
+                <div>
+                  <h2 className="font-display text-[24px] font-medium text-[#0E131F]">
+                    Create New Agent
+                  </h2>
+                  <p className="text-[13px] text-[#64748B]">
+                    Add a partner directly with a custom or auto-generated code—no email address required.
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={(e) => void handleAdminCreateAgent(e)} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label htmlFor="admin-create-name" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Full Name
+                    </label>
+                    <input
+                      id="admin-create-name"
+                      type="text"
+                      required
+                      minLength={BLUEPRINT_LIMITS.displayNameMin}
+                      maxLength={BLUEPRINT_LIMITS.displayNameMax}
+                      value={newAgentName}
+                      onChange={(e) => setNewAgentName(e.target.value)}
+                      placeholder="Ravi Kumar"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-create-phone" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Mobile Phone
+                    </label>
+                    <input
+                      id="admin-create-phone"
+                      type="tel"
+                      required
+                      minLength={BLUEPRINT_LIMITS.phoneMin}
+                      maxLength={BLUEPRINT_LIMITS.phoneMax}
+                      value={newAgentPhone}
+                      onChange={(e) => setNewAgentPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-create-city" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      City
+                    </label>
+                    <input
+                      id="admin-create-city"
+                      type="text"
+                      required
+                      minLength={BLUEPRINT_LIMITS.cityMin}
+                      maxLength={BLUEPRINT_LIMITS.cityMax}
+                      value={newAgentCity}
+                      onChange={(e) => setNewAgentCity(e.target.value)}
+                      placeholder="Hyderabad"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label htmlFor="admin-create-code" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Agent Referral Code
+                    </label>
+                    <input
+                      id="admin-create-code"
+                      type="text"
+                      maxLength={BLUEPRINT_LIMITS.codeMax}
+                      value={newAgentCode}
+                      onChange={(e) =>
+                        setNewAgentCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                      }
+                      placeholder="e.g. VDHYD00002"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="admin-create-sponsor" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Sponsor Code (Optional)
+                    </label>
+                    <div className="flex gap-2">
+                      <input
+                        id="admin-create-sponsor"
+                        type="text"
+                        maxLength={BLUEPRINT_LIMITS.codeMax}
+                        value={newAgentSponsorCode}
+                        onChange={(e) => {
+                          setNewAgentSponsorCode(
+                            e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
+                          );
+                          setNewAgentSponsorName(null);
+                        }}
+                        placeholder="VDHYD00001"
+                        className="flex-1 min-w-0 h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => void handleVerifyNewAgentSponsor()}
+                        className="h-11 px-3 bg-[#F4F5F7] hover:bg-[#E7EAF0] border border-[#E2E5EB] rounded-lg text-[12.5px] font-semibold text-[#0E131F] whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Verify
+                      </button>
+                    </div>
+                    {newAgentSponsorName && (
+                      <p className="text-[11.5px] text-emerald-700 mt-1 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>{newAgentSponsorName}</span>
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label htmlFor="admin-create-tier" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Partner Tier
+                    </label>
+                    <select
+                      id="admin-create-tier"
+                      value={newAgentTier}
+                      onChange={(e) => setNewAgentTier(e.target.value as AgentTier)}
+                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
+                    >
+                      <option value="Partner" className="bg-[#F4F5F7] text-[#0E131F]">Partner</option>
+                      <option value="Senior Partner" className="bg-[#F4F5F7] text-[#0E131F]">Senior Partner</option>
+                      <option value="Regional Lead" className="bg-[#F4F5F7] text-[#0E131F]">Regional Lead</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="admin-create-amount" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Amount (Number)
+                    </label>
+                    <input
+                      id="admin-create-amount"
+                      type="number"
+                      inputMode="decimal"
+                      min={BLUEPRINT_LIMITS.profileAmountMin}
+                      max={BLUEPRINT_LIMITS.profileAmountMax}
+                      step="any"
+                      value={newAgentAmount}
+                      onChange={(e) => setNewAgentAmount(e.target.value)}
+                      placeholder="0"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono tabular-nums text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={creatingAgent}
+                    className="h-10 px-5 bg-[#FBB019] hover:bg-[#E59D0A] disabled:opacity-60 border border-[#D97706] rounded-lg text-[13px] font-semibold text-[#0E131F] cursor-pointer"
+                  >
+                    {creatingAgent ? 'Creating Agent...' : 'Create Agent'}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-[#E2E5EB]">
                 <h2 className="font-display text-[24px] font-medium text-[#0E131F]">
                   Partner Profiles
                 </h2>
-                <div className="flex items-center gap-3">
-                  <form onSubmit={handleManualDeleteProfile} className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-3">
+                  <form onSubmit={handleManualDeleteProfile} className="flex flex-wrap items-center gap-2">
                     <input
                       type="text"
                       value={manualDeleteUid}
-                      onChange={(e) => setManualDeleteUid(e.target.value)}
-                      placeholder="Enter ID to delete..."
-                      aria-label="Enter partner ID to delete"
-                      className="h-9 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706] w-48 sm:w-56"
+                      onChange={(e) => {
+                        setManualDeleteUid(e.target.value);
+                        setConfirmManualDelete(false);
+                      }}
+                      placeholder="Codes/IDs (e.g. VDHYD00002, VDHYD00003)"
+                      aria-label="Enter partner referral codes or IDs to delete"
+                      className="h-9 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706] w-56 sm:w-72"
                     />
                     <button
                       type="submit"
                       disabled={deletingManualId || !manualDeleteUid.trim()}
                       className="h-9 px-3.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[12.5px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      {deletingManualId ? 'Deleting...' : 'Delete ID'}
+                      {deletingManualId
+                        ? 'Deleting...'
+                        : confirmManualDelete
+                          ? 'Confirm Delete'
+                          : 'Delete'}
                     </button>
+                    {confirmManualDelete && !deletingManualId && (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmManualDelete(false)}
+                        className="h-9 px-3 bg-[#F4F5F7] hover:bg-[#E7EAF0] border border-[#E2E5EB] text-[#0E131F] text-[12.5px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Cancel
+                      </button>
+                    )}
                   </form>
                   <span className="text-[13px] font-mono text-[#64748B] tabular-nums shrink-0">
                     {allProfiles.length} profiles
@@ -1868,7 +2201,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                         <tr key={p.ownerId}>
                           <td className="py-3 pr-4">
                             <p className="font-semibold text-[#0E131F]">{p.displayName}</p>
-                            <p className="text-[12px] text-[#64748B]">{p.email}</p>
+                            {p.email && <p className="text-[12px] text-[#64748B]">{p.email}</p>}
                           </td>
                           <td className="py-3 px-4 text-[#475569]">{p.city}</td>
                           <td className="py-3 px-4 font-mono text-[#0E131F]">{p.referralCode}</td>
@@ -1934,13 +2267,34 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                               <span>Edit</span>
                             </button>
                             {p.ownerId !== user?.uid && (
-                              <button
-                                type="button"
-                                onClick={() => void handleRowDelete(p)}
-                                className="h-9 px-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg text-[12px] font-semibold text-rose-700 inline-flex items-center gap-1.5 cursor-pointer"
-                              >
-                                <span>Delete</span>
-                              </button>
+                              confirmDeleteRowId === p.ownerId ? (
+                                <span className="inline-flex items-center gap-1.5">
+                                  <button
+                                    type="button"
+                                    disabled={deletingRowId === p.ownerId}
+                                    onClick={() => void handleRowDelete(p)}
+                                    className="h-9 px-3 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 rounded-lg text-[12px] font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer"
+                                  >
+                                    <span>{deletingRowId === p.ownerId ? 'Deleting...' : 'Confirm'}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={deletingRowId === p.ownerId}
+                                    onClick={() => setConfirmDeleteRowId(null)}
+                                    className="h-9 px-2.5 bg-[#F4F5F7] hover:bg-[#E7EAF0] border border-[#E2E5EB] rounded-lg text-[12px] font-semibold text-[#0E131F] cursor-pointer"
+                                  >
+                                    Cancel
+                                  </button>
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteRowId(p.ownerId)}
+                                  className="h-9 px-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg text-[12px] font-semibold text-rose-700 inline-flex items-center gap-1.5 cursor-pointer"
+                                >
+                                  <span>Delete</span>
+                                </button>
+                              )
                             )}
                           </td>
                         </tr>
@@ -2102,7 +2456,8 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                   {editingProfile.mode === 'admin' ? 'Edit Partner Profile' : 'Edit My Profile'}
                 </h2>
                 <p className="text-[12.5px] font-mono text-[#64748B] mt-1">
-                  {editingProfile.profile.email} · {editingProfile.profile.referralCode}
+                  {editingProfile.profile.email ? `${editingProfile.profile.email} · ` : ''}
+                  {editingProfile.profile.referralCode}
                 </p>
               </div>
               <button
