@@ -47,7 +47,7 @@ export function PWAInstallButton() {
           <div className="w-full max-w-sm rounded-[22px] bg-white border border-[#E2E5EB] p-6 shadow-2xl text-[#0E131F]">
             <div className="flex items-start justify-between gap-4 mb-3">
               <h3 id="pwa-install-title" className="font-display text-[22px] font-bold text-[#0E131F]">
-                Install Hyderabad Tours Club
+                Install Vishwadarshini
               </h3>
               <button
                 type="button"
@@ -76,7 +76,7 @@ export function PWAInstallButton() {
                   1. Open your browser menu (or address bar install icon).
                 </p>
                 <p className="text-[#0E131F] font-medium">
-                  2. Choose <strong>Install Hyderabad Tours Club</strong> / <strong>Add to Home screen</strong>.
+                  2. Choose <strong>Install Vishwadarshini</strong> / <strong>Add to Home screen</strong>.
                 </p>
               </div>
             )}

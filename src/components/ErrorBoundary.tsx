@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               Something went wrong
             </h1>
             <p className="text-[14px] text-[#475569] leading-[1.6] mb-6">
-              Please reload the page to continue using Hyderabad Tours Club.
+              Please reload the page to continue using Vishwadarshini.
             </p>
             <button
               type="button"

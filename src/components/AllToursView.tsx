@@ -15,7 +15,6 @@ import {
   HOLIDAY_PACKAGES,
   HolidayPackage,
 } from '../data/holidayPackages';
-import { TourCard } from './TourCard';
 import { OvalTourCard } from './OvalTourCard';
 
 export type TourRegionMode = 'all' | 'domestic' | 'international';
@@ -117,12 +116,35 @@ const INTERNATIONAL_CATEGORY_FILTERS: { id: TourCategory; label: string }[] = [
   { id: 'Desert & Astronomy', label: 'Desert & Astronomy' },
 ];
 
+const SHORT_TOUR_TITLES: Record<string, string> = {
+  'kerala-backwaters-5n6d-tour': 'Kerala Backwaters',
+  'kullu-manali-4n5d-tour': 'Kullu & Manali',
+  'darjeeling-3n4d-tour': 'Darjeeling Tea Hills',
+  'rajasthan-royal-8n9d-tour': 'Royal Rajasthan',
+  'gujarat-rann-gir-5n6d-tour': 'Gujarat Rann & Gir',
+  'madhya-pradesh-heritage-wildlife-5n6d-tour': 'Madhya Pradesh Heritage',
+  'goa-beaches-heritage-3n4d-tour': 'Goa Beaches & Heritage',
+  'varanasi-ganga-sarnath-3n4d-tour': 'Varanasi & Sarnath',
+  'konkan-gokarna-coastal-4n5d-tour': 'Konkan & Gokarna',
+  'tamilnadu-temples-coast-5n6d-tour': 'Tamil Nadu Temples',
+  'karnataka-hampi-coorg-5n6d-tour': 'Karnataka Hampi & Coorg',
+  'assam-kaziranga-majuli-4n5d-tour': 'Assam Kaziranga & Majuli',
+  'west-bengal-kolkata-sundarbans-4n5d-tour': 'Kolkata & Sundarbans',
+  'kashmir-srinagar-gulmarg-5n6d-tour': 'Kashmir Valley',
+  'bali-ubud-5n6d-tour': 'Bali & Ubud',
+  'srilanka-scenic-8n9d-tour': 'Sri Lanka',
+  'kyoto-ryokan-5n6d-tour': 'Kyoto, Japan',
+  'dolomites-alpine-5n6d-tour': 'Italian Dolomites',
+  'hardangerfjord-norway-4n5d-tour': 'Norway Fjords',
+  'lofoten-arctic-5n6d-tour': 'Lofoten Arctic',
+  'paros-cyclades-4n5d-tour': 'Paros, Greece',
+  'atacama-desert-4n5d-tour': 'Atacama, Chile',
+};
+
 export function AllToursView({
   regionMode = 'all',
   initialDomesticType = 'All Domestic',
-  cartTourIds,
   onSelectTour,
-  onQuickBook,
   onBackToHome,
   onGoToPrivateInquiry,
 }: AllToursViewProps) {
@@ -622,13 +644,13 @@ export function AllToursView({
             </div>
           </div>
         ) : (
-          <div className="space-y-14">
+          <div className="space-y-8">
             {/* Domestic (India) Tours Section */}
             {indiaTours.length > 0 && (
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 bg-white/95 border border-white/80 rounded-[20px] px-6 py-4 shadow-[0_8px_24px_-10px_rgba(0,21,90,0.28)]">
+              <div className="bg-white/95 border border-white/80 rounded-[26px] p-6 sm:p-8 shadow-[0_12px_32px_-12px_rgba(0,21,90,0.3)]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-[#E2E5EB]">
                   <div>
-                    <h2 className="font-display text-[26px] lg:text-[30px] font-bold text-[#0E131F] tracking-[-0.02em]">
+                    <h2 className="font-display text-[26px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em]">
                       {isDomesticOnly && selectedDomesticType !== 'All Domestic'
                         ? selectedDomesticType
                         : 'Domestic Tours'}
@@ -644,14 +666,21 @@ export function AllToursView({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div
+                  className={
+                    indiaTours.length <= 3
+                      ? 'flex flex-wrap justify-center gap-5 sm:gap-6'
+                      : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5 justify-items-center'
+                  }
+                >
                   {indiaTours.map((tour) => (
-                    <TourCard
+                    <OvalTourCard
                       key={tour.id}
-                      tour={tour}
-                      isInCart={cartTourIds.includes(tour.id)}
-                      onSelect={onSelectTour}
-                      onQuickBook={onQuickBook}
+                      image={tour.image}
+                      imageAlt={tour.imageAlt}
+                      title={SHORT_TOUR_TITLES[tour.id] ?? tour.city}
+                      meta={tour.durationLabel.replace(' Nights / ', 'N / ').replace(' Days', 'D')}
+                      onClick={() => onSelectTour(tour)}
                     />
                   ))}
                 </div>
@@ -660,10 +689,10 @@ export function AllToursView({
 
             {/* International Tours Section */}
             {internationalTours.length > 0 && (
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5 bg-white/95 border border-white/80 rounded-[20px] px-6 py-4 shadow-[0_8px_24px_-10px_rgba(0,21,90,0.28)]">
+              <div className="bg-white/95 border border-white/80 rounded-[26px] p-6 sm:p-8 shadow-[0_12px_32px_-12px_rgba(0,21,90,0.3)]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6 pb-4 border-b border-[#E2E5EB]">
                   <div>
-                    <h2 className="font-display text-[26px] lg:text-[30px] font-bold text-[#0E131F] tracking-[-0.02em]">
+                    <h2 className="font-display text-[26px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em]">
                       International Tours
                     </h2>
                     <p className="text-[14px] text-[#475569] mt-0.5 font-medium">
@@ -677,32 +706,28 @@ export function AllToursView({
                   </span>
                 </div>
 
-                {isInternationalOnly ? (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5 justify-items-center">
-                    {internationalTours.map((tour) => (
-                      <OvalTourCard
-                        key={tour.id}
-                        image={tour.image}
-                        imageAlt={tour.imageAlt}
-                        title={'shortTitle' in tour ? (tour as InternationalTour).shortTitle : tour.city}
-                        meta={tour.durationLabel.replace(' Nights / ', 'N / ').replace(' Days', 'D')}
-                        onClick={() => onSelectTour(tour)}
-                      />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {internationalTours.map((tour) => (
-                      <TourCard
-                        key={tour.id}
-                        tour={tour}
-                        isInCart={cartTourIds.includes(tour.id)}
-                        onSelect={onSelectTour}
-                        onQuickBook={onQuickBook}
-                      />
-                    ))}
-                  </div>
-                )}
+                <div
+                  className={
+                    internationalTours.length <= 3
+                      ? 'flex flex-wrap justify-center gap-5 sm:gap-6'
+                      : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5 justify-items-center'
+                  }
+                >
+                  {internationalTours.map((tour) => (
+                    <OvalTourCard
+                      key={tour.id}
+                      image={tour.image}
+                      imageAlt={tour.imageAlt}
+                      title={
+                        'shortTitle' in tour
+                          ? (tour as InternationalTour).shortTitle
+                          : SHORT_TOUR_TITLES[tour.id] ?? tour.city
+                      }
+                      meta={tour.durationLabel.replace(' Nights / ', 'N / ').replace(' Days', 'D')}
+                      onClick={() => onSelectTour(tour)}
+                    />
+                  ))}
+                </div>
               </div>
             )}
           </div>
