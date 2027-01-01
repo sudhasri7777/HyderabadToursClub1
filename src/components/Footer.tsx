@@ -50,7 +50,7 @@ export function Footer({ onSelectTab }: FooterProps) {
                 Photo Gallery
               </button>
               <button type="button" onClick={() => onSelectTab('agent-login')} className="text-left hover:text-[#B45309] transition-colors cursor-pointer">
-                Agent Login / Partner Hub
+                Partner Hub
               </button>
             </nav>
           </div>

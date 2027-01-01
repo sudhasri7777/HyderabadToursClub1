@@ -17,7 +17,6 @@ interface NavbarProps {
   activeTab: AppTab;
   activeDomesticType: DomesticTripType;
   bookingCount: number;
-  isAgentSignedIn: boolean;
   onSelectTab: (tab: AppTab, sectionId?: string) => void;
   onSelectDomesticType: (type: DomesticTripType) => void;
   onOpenBookings: () => void;
@@ -27,7 +26,6 @@ export function Navbar({
   activeTab,
   activeDomesticType,
   bookingCount,
-  isAgentSignedIn,
   onSelectTab,
   onSelectDomesticType,
   onOpenBookings,
@@ -61,7 +59,7 @@ export function Navbar({
       isActive ? 'text-black font-semibold underline decoration-black' : ''
     }`;
 
-  const agentLabel = isAgentSignedIn ? 'Partner Hub' : 'Agent Login';
+  const agentLabel = 'Partner Hub';
 
   const handleChooseDomestic = (type: DomesticTripType) => {
     setDomesticMenuOpen(false);

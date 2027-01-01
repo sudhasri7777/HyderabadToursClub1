@@ -17,12 +17,10 @@ import { TourDetailModal } from './components/TourDetailModal';
 import { BookingDrawer, CartBookingItem } from './components/BookingDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SupportChatWidget } from './components/SupportChatWidget';
-import { useAuth } from './contexts/AuthContext';
 
 const CART_STORAGE_KEY = 'htc_tour_cart_v1';
 
 export default function App() {
-  const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<AppTab>(() => {
     try {
       const hasRef = new URLSearchParams(window.location.search).has('ref');
@@ -169,7 +167,6 @@ export default function App() {
         activeTab={activeTab}
         activeDomesticType={selectedDomesticType}
         bookingCount={totalSeatsInCart}
-        isAgentSignedIn={Boolean(user)}
         onSelectTab={handleSelectTab}
         onSelectDomesticType={handleSelectDomesticType}
         onOpenBookings={() => setIsCartOpen(true)}
