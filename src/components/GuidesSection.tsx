@@ -118,46 +118,13 @@ export function GuidesSection() {
           </div>
         </div>
 
-        {/* Traveler Reviews & Common Questions */}
-        <div id="reviews" className="grid grid-cols-1 lg:grid-cols-12 gap-4 pt-4 items-start">
-          {/* Reviews Column */}
-          <div className="lg:col-span-5 space-y-4">
-            {TOUR_REVIEWS.map((review, index) => (
-              <blockquote
-                key={review.traveler}
-                className={`rounded-[22px] border p-6 sm:p-7 ${
-                  index % 2 === 1
-                    ? 'bg-[#FEF3C7] border-[#D97706]/30 text-[#0E131F]'
-                    : 'bg-[#0E131F] border-white/10 text-white'
-                }`}
-              >
-                <p className={`text-[12px] font-bold mb-3 ${index % 2 === 1 ? 'text-[#92400E]' : 'text-[#FCD34D]'}`}>
-                  Traveler Review
-                </p>
-                <p className={`font-display text-[19px] sm:text-[21px] font-medium leading-[1.35] mb-5 ${index % 2 === 1 ? 'text-[#0E131F]' : 'text-white'}`}>
-                  “{review.quote}”
-                </p>
-                <footer className={`pt-4 border-t ${index % 2 === 1 ? 'border-[#D97706]/25' : 'border-white/15'}`}>
-                  <p className={`text-[13.5px] font-semibold ${index % 2 === 1 ? 'text-[#0E131F]' : 'text-white'}`}>
-                    {review.traveler} · <span className={`font-normal ${index % 2 === 1 ? 'text-[#475569]' : 'text-white/75'}`}>{review.origin}</span>
-                  </p>
-                  <p className={`text-[12.5px] mt-0.5 font-medium ${index % 2 === 1 ? 'text-[#B45309]' : 'text-[#FCD34D]'}`}>
-                    {review.tourTitle}
-                  </p>
-                  <p className={`text-[12px] mt-1 tabular-nums ${index % 2 === 1 ? 'text-[#475569]' : 'text-white/65'}`}>
-                    {review.verifiedDetail}
-                  </p>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-
-          {/* Expandable FAQ Column */}
-          <div className="lg:col-span-7 bg-white border border-[#E2E5EB] rounded-[24px] p-6 sm:p-8">
-            <p className="text-[12.5px] font-semibold text-[#B45309] mb-1.5">
+        {/* Common Questions */}
+        <div id="reviews" className="pt-4">
+          <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-6 sm:p-9 max-w-3xl mx-auto">
+            <p className="text-[12.5px] font-semibold text-[#B45309] mb-1.5 text-center">
               Common Questions
             </p>
-            <h2 className="font-display text-[26px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em] leading-[1.1] mb-5">
+            <h2 className="font-display text-[26px] lg:text-[32px] font-bold text-[#0E131F] tracking-[-0.02em] leading-[1.1] mb-6 text-center">
               Helpful details before you book
             </h2>
 

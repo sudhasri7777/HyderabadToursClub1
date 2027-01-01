@@ -43,6 +43,7 @@ import {
   updateOwnAgentProfile,
   updatePayoutStatus,
   updateReferralBookingStatus,
+  deletePartnerAccount,
 } from '../services/partnerService';
 
 interface AgentPortalViewProps {
@@ -112,6 +113,8 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [payoutMethod, setPayoutMethod] = useState<PayoutMethod>('upi');
   const [payoutDestination, setPayoutDestination] = useState('');
   const [payoutSubmitting, setPayoutSubmitting] = useState(false);
+  const [manualDeleteUid, setManualDeleteUid] = useState('');
+  const [deletingManualId, setDeletingManualId] = useState(false);
 
   const [copiedKey, setCopiedKey] = useState<'code' | 'link' | 'regMessage' | null>(null);
   const [registrationConfirmation, setRegistrationConfirmation] = useState<{
@@ -458,6 +461,63 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       setActionError(err instanceof Error ? err.message : 'Could not update partner amount.');
     } finally {
       setSavingAdminAmountId(null);
+    }
+  };
+
+  const handleManualDeleteProfile = async (e: FormEvent) => {
+    e.preventDefault();
+    const targetUid = manualDeleteUid.trim();
+    if (!targetUid) {
+      setActionError('Please enter a partner ID (ownerId / UID) to delete.');
+      return;
+    }
+    if (targetUid === user?.uid) {
+      setActionError('You cannot delete your own root admin account.');
+      return;
+    }
+    const targetProf = allProfiles.find((p) => p.ownerId === targetUid);
+    if (!window.confirm(`Are you sure you want to delete partner account ${targetProf?.displayName || targetUid}?`)) {
+      return;
+    }
+    setActionError('');
+    setActionSuccess('');
+    setDeletingManualId(true);
+    try {
+      await deletePartnerAccount(targetUid, targetProf?.referralCode);
+      setAllProfiles((prev) => prev.filter((p) => p.ownerId !== targetUid));
+      setAllDirectory((prev) => prev.filter((d) => d.agentId !== targetUid));
+      setLevel1Team((prev) => prev.filter((d) => d.agentId !== targetUid));
+      setLevel2Team((prev) => prev.filter((d) => d.agentId !== targetUid));
+      setLevel3Team((prev) => prev.filter((d) => d.agentId !== targetUid));
+      setManualDeleteUid('');
+      setActionSuccess(`Partner account ${targetUid} deleted successfully.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete partner account.');
+    } finally {
+      setDeletingManualId(false);
+    }
+  };
+
+  const handleRowDelete = async (profile: AgentProfile) => {
+    if (profile.ownerId === user?.uid) {
+      setActionError('You cannot delete your own root admin account.');
+      return;
+    }
+    if (!window.confirm(`Are you sure you want to delete ${profile.displayName} (${profile.ownerId})?`)) {
+      return;
+    }
+    setActionError('');
+    setActionSuccess('');
+    try {
+      await deletePartnerAccount(profile.ownerId, profile.referralCode);
+      setAllProfiles((prev) => prev.filter((p) => p.ownerId !== profile.ownerId));
+      setAllDirectory((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
+      setLevel1Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
+      setLevel2Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
+      setLevel3Team((prev) => prev.filter((d) => d.agentId !== profile.ownerId));
+      setActionSuccess(`Partner account ${profile.displayName} deleted successfully.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not delete partner account.');
     }
   };
 
@@ -1689,13 +1749,32 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         {portalTab === 'admin' && isAdmin && (
           <div className="space-y-6">
             <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-6">
-              <div className="flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E2E5EB]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4 pb-3 border-b border-[#E2E5EB]">
                 <h2 className="font-display text-[24px] font-medium text-[#0E131F]">
                   Partner Profiles
                 </h2>
-                <span className="text-[13px] font-mono text-[#64748B] tabular-nums">
-                  {allProfiles.length} profiles
-                </span>
+                <div className="flex items-center gap-3">
+                  <form onSubmit={handleManualDeleteProfile} className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={manualDeleteUid}
+                      onChange={(e) => setManualDeleteUid(e.target.value)}
+                      placeholder="Enter ID to delete..."
+                      aria-label="Enter partner ID to delete"
+                      className="h-9 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[13px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706] w-48 sm:w-56"
+                    />
+                    <button
+                      type="submit"
+                      disabled={deletingManualId || !manualDeleteUid.trim()}
+                      className="h-9 px-3.5 bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white text-[12.5px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {deletingManualId ? 'Deleting...' : 'Delete ID'}
+                    </button>
+                  </form>
+                  <span className="text-[13px] font-mono text-[#64748B] tabular-nums shrink-0">
+                    {allProfiles.length} profiles
+                  </span>
+                </div>
               </div>
 
               {allProfiles.length === 0 ? (
@@ -1785,7 +1864,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                               {pBreakdown.maxDisplayLevel > 3 ? ` (L3–L${pBreakdown.maxDisplayLevel})` : ''}
                             </p>
                           </td>
-                          <td className="py-3 pl-4 text-right whitespace-nowrap">
+                          <td className="py-3 pl-4 text-right whitespace-nowrap space-x-2">
                             <button
                               type="button"
                               onClick={() => openEditModal(p, 'admin')}
@@ -1794,6 +1873,15 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                               <Pencil className="w-3.5 h-3.5" />
                               <span>Edit</span>
                             </button>
+                            {p.ownerId !== user?.uid && (
+                              <button
+                                type="button"
+                                onClick={() => void handleRowDelete(p)}
+                                className="h-9 px-3 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg text-[12px] font-semibold text-rose-700 inline-flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <span>Delete</span>
+                              </button>
+                            )}
                           </td>
                         </tr>
                         );

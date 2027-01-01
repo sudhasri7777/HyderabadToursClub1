@@ -1,5 +1,6 @@
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -707,6 +708,38 @@ export async function registerPartnerAgent(params: {
   }
 
   return agentData;
+}
+
+export async function deletePartnerAccount(uid: string, referralCode?: string): Promise<void> {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'agents', uid));
+  batch.delete(doc(db, 'agentDirectory', uid));
+  if (referralCode) {
+    batch.delete(doc(db, 'referralCodes', referralCode.toUpperCase().trim()));
+  }
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, `agents/${uid}`);
+  }
+}
+
+export async function deleteBookingRecord(bookingId: string): Promise<void> {
+  const path = `referralBookings/${bookingId}`;
+  try {
+    await deleteDoc(doc(db, 'referralBookings', bookingId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function deletePayoutRecord(payoutId: string): Promise<void> {
+  const path = `payoutRequests/${payoutId}`;
+  try {
+    await deleteDoc(doc(db, 'payoutRequests', payoutId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 }
 
 export async function fetchDownlineNetwork(

@@ -241,7 +241,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'amount', 'updatedAt']))
         );
 
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // ---- /agentDirectory/{agentId} (Non-PII Network Tree Cards) ----
@@ -296,7 +296,7 @@ service cloud.firestore {
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'amount']))
         );
 
-      allow delete: if false;
+      allow delete: if isAdmin();
     }
 
     // ---- /referralCodes/{code} (Exact Code Lookup Only) ----
