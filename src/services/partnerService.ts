@@ -14,7 +14,7 @@ import {
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 
-export const ADMIN_EMAIL = 'sudhasri7777@gmail.com';
+export const ADMIN_EMAIL = 'vishwadarshini.official@gmail.com';
 
 export const COMMISSION_RATES = {
   level1: 5,
@@ -336,7 +336,10 @@ export function calculatePartnerNetworkCommission(params: {
   };
 }
 
-export function generateReferralCode(uid: string): string {
+export function generateReferralCode(uid: string, email?: string | null): string {
+  if (email === 'vishwadarshini.official@gmail.com') {
+    return 'VDHYD00001';
+  }
   const cleanUid = uid.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
   const randomDigits = Math.floor(1000 + Math.random() * 9000);
   return `HTC${cleanUid}${randomDigits}`.slice(0, 11);
@@ -646,7 +649,7 @@ export async function registerPartnerAgent(params: {
     }
   }
 
-  const referralCode = generateReferralCode(params.uid);
+  const referralCode = generateReferralCode(params.uid, params.email);
   const now = serverTimestamp();
 
   const agentData: AgentProfile = {
