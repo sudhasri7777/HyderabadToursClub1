@@ -38,7 +38,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isSignedIn() && (
-        (request.auth.token.email == 'vishwadarshini.official@gmail.com' && request.auth.token.email_verified == true) ||
+        ('email' in request.auth.token && request.auth.token.email is string && request.auth.token.email.lower() == 'vishwadarshini.official@gmail.com' && request.auth.token.email_verified == true) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
@@ -222,6 +222,7 @@ service cloud.firestore {
               && incoming().level2ParentId == get(/databases/$(database)/documents/referralCodes/$(incoming().sponsorCode)).data.level1ParentId
             )
         )
+        && !exists(/databases/$(database)/documents/referralCodes/$(incoming().referralCode))
         && existsAfter(/databases/$(database)/documents/agentDirectory/$(agentId))
         && existsAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode));
 
@@ -229,15 +230,24 @@ service cloud.firestore {
         && isValidId(agentId)
         && isValidAgentProfile(incoming(), agentId)
         && incoming().ownerId == existing().ownerId
-        && incoming().referralCode == existing().referralCode
         && incoming().sponsorCode == existing().sponsorCode
         && incoming().level1ParentId == existing().level1ParentId
         && incoming().level2ParentId == existing().level2ParentId
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'tier', 'status', 'amount', 'updatedAt'])) ||
-          (isOwner(agentId) && incoming().email == existing().email && incoming().tier == existing().tier && incoming().status == existing().status
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'referralCode', 'tier', 'status', 'amount', 'updatedAt'])
+            && (incoming().referralCode == existing().referralCode || (
+              !exists(/databases/$(database)/documents/referralCodes/$(incoming().referralCode))
+              && existsAfter(/databases/$(database)/documents/referralCodes/$(incoming().referralCode))
+              && getAfter(/databases/$(database)/documents/agentDirectory/$(agentId)).data.referralCode == incoming().referralCode
+            ))) ||
+          (isOwner(agentId)
+            && incoming().referralCode == existing().referralCode
+            && incoming().email == existing().email
+            && incoming().tier == existing().tier
+            && incoming().status == existing().status
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'amount', 'updatedAt']))
         );
 
@@ -284,15 +294,18 @@ service cloud.firestore {
         && isValidId(agentId)
         && isValidDirectoryEntry(incoming(), agentId)
         && incoming().agentId == existing().agentId
-        && incoming().referralCode == existing().referralCode
         && incoming().level1ParentId == existing().level1ParentId
         && incoming().level2ParentId == existing().level2ParentId
         && incoming().level3ParentId == existing().level3ParentId
         && ((!('ancestorIds' in incoming()) && !('ancestorIds' in existing())) || (('ancestorIds' in incoming()) && ('ancestorIds' in existing()) && incoming().ancestorIds == existing().ancestorIds))
         && incoming().createdAt == existing().createdAt
         && (
-          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'displayName', 'city', 'amount'])) ||
-          (isOwner(agentId) && incoming().tier == existing().tier
+          (isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['tier', 'displayName', 'city', 'referralCode', 'amount'])
+            && (incoming().referralCode == existing().referralCode || incoming().referralCode == getAfter(/databases/$(database)/documents/agents/$(agentId)).data.referralCode)) ||
+          (isOwner(agentId)
+            && incoming().referralCode == existing().referralCode
+            && incoming().tier == existing().tier
             && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'amount']))
         );
 
@@ -307,13 +320,13 @@ service cloud.firestore {
       allow create: if isEmailVerified()
         && isValidCode(code)
         && isValidReferralCodeMap(incoming(), code)
-        && incoming().agentId == request.auth.uid
+        && (incoming().agentId == request.auth.uid || isAdmin())
         && incoming().createdAt == request.time
-        && existsAfter(/databases/$(database)/documents/agents/$(request.auth.uid))
-        && incoming().code == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.referralCode
-        && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level1ParentId
-        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(request.auth.uid)).data.level2ParentId
-        && (!('ancestorIds' in incoming()) || incoming().ancestorIds == getAfter(/databases/$(database)/documents/agentDirectory/$(request.auth.uid)).data.ancestorIds);
+        && existsAfter(/databases/$(database)/documents/agents/$(incoming().agentId))
+        && incoming().code == getAfter(/databases/$(database)/documents/agents/$(incoming().agentId)).data.referralCode
+        && incoming().level1ParentId == getAfter(/databases/$(database)/documents/agents/$(incoming().agentId)).data.level1ParentId
+        && incoming().level2ParentId == getAfter(/databases/$(database)/documents/agents/$(incoming().agentId)).data.level2ParentId
+        && (!('ancestorIds' in incoming()) || incoming().ancestorIds == getAfter(/databases/$(database)/documents/agentDirectory/$(incoming().agentId)).data.ancestorIds);
 
       allow update, delete: if isAdmin();
     }

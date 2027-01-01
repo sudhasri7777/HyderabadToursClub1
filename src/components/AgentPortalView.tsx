@@ -16,6 +16,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { NetworkHierarchyTree } from './NetworkHierarchyTree';
 import { SupportInboxPanel } from './SupportInboxPanel';
 import {
+  ADMIN_EMAIL,
   AgentDirectoryEntry,
   AgentProfile,
   AgentStatus,
@@ -75,6 +76,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [regName, setRegName] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regCity, setRegCity] = useState('Hyderabad');
+  const [regReferralCode, setRegReferralCode] = useState('');
   const [regSponsorCode, setRegSponsorCode] = useState('');
   const [regAmount, setRegAmount] = useState('');
   const [sponsorVerifiedName, setSponsorVerifiedName] = useState<string | null>(null);
@@ -95,6 +97,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
   const [editName, setEditName] = useState('');
   const [editPhone, setEditPhone] = useState('');
   const [editCity, setEditCity] = useState('');
+  const [editReferralCode, setEditReferralCode] = useState('');
   const [editTier, setEditTier] = useState<AgentTier>('Partner');
   const [editStatus, setEditStatus] = useState<AgentStatus>('active');
   const [editAmount, setEditAmount] = useState('0');
@@ -191,6 +194,9 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     }
 
     setRegName(user.displayName ?? '');
+    setRegReferralCode(
+      user.email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() ? 'VDHYD00001' : ''
+    );
     let cancelled = false;
     setLoadingProfile(true);
     setActionError('');
@@ -365,6 +371,17 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         setRegSubmitting(false);
         return;
       }
+      const cleanedManualCode = regReferralCode.trim().toUpperCase();
+      if (
+        cleanedManualCode &&
+        (cleanedManualCode.length < BLUEPRINT_LIMITS.codeMin ||
+          cleanedManualCode.length > BLUEPRINT_LIMITS.codeMax ||
+          !BLUEPRINT_LIMITS.codePattern.test(cleanedManualCode))
+      ) {
+        setActionError('Agent code must be 6–16 uppercase letters and numbers (or leave blank to auto-generate).');
+        setRegSubmitting(false);
+        return;
+      }
       const profile = await registerPartnerAgent({
         uid: user.uid,
         email: user.email,
@@ -372,6 +389,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
         phone: regPhone,
         city: regCity,
         sponsorCode: regSponsorCode,
+        referralCode: cleanedManualCode || undefined,
         amount: parsedAmount,
       });
       setAgent(profile);
@@ -526,6 +544,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
     setEditName(profile.displayName);
     setEditPhone(profile.phone);
     setEditCity(profile.city);
+    setEditReferralCode(profile.referralCode);
     setEditTier(profile.tier);
     setEditStatus(profile.status);
     setEditAmount(String(adminAmountDrafts[profile.ownerId] ?? profile.amount ?? 0));
@@ -555,6 +574,17 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
       return;
     }
 
+    const cleanedCode = editReferralCode.trim().toUpperCase();
+    if (
+      editingProfile.mode === 'admin' &&
+      (cleanedCode.length < BLUEPRINT_LIMITS.codeMin ||
+        cleanedCode.length > BLUEPRINT_LIMITS.codeMax ||
+        !BLUEPRINT_LIMITS.codePattern.test(cleanedCode))
+    ) {
+      setEditError('Agent code must be 6–16 uppercase letters and numbers.');
+      return;
+    }
+
     setSavingEditProfile(true);
     try {
       const target = editingProfile.profile;
@@ -563,6 +593,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           ? await updateAgentProfileByAdmin({
               agentId: target.ownerId,
               referralCode: target.referralCode,
+              newReferralCode: cleanedCode,
               displayName: editName,
               phone: editPhone,
               city: editCity,
@@ -578,6 +609,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                 city: editCity,
                 amount: parsedAmount,
               })),
+              referralCode: target.referralCode,
               tier: target.tier,
               status: target.status,
             };
@@ -590,6 +622,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           d.agentId === target.ownerId
             ? {
                 ...d,
+                referralCode: updated.referralCode,
                 displayName: updated.displayName,
                 city: updated.city,
                 tier: updated.tier,
@@ -603,6 +636,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           d.agentId === target.ownerId
             ? {
                 ...d,
+                referralCode: updated.referralCode,
                 displayName: updated.displayName,
                 city: updated.city,
                 tier: updated.tier,
@@ -616,6 +650,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           d.agentId === target.ownerId
             ? {
                 ...d,
+                referralCode: updated.referralCode,
                 displayName: updated.displayName,
                 city: updated.city,
                 tier: updated.tier,
@@ -629,6 +664,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           d.agentId === target.ownerId
             ? {
                 ...d,
+                referralCode: updated.referralCode,
                 displayName: updated.displayName,
                 city: updated.city,
                 tier: updated.tier,
@@ -790,7 +826,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 bg-white/95 border border-white/80 rounded-[26px] p-7 sm:p-9 shadow-[0_12px_32px_-12px_rgba(0,21,90,0.3)]">
               <p className="text-[13px] font-bold text-[#B45309] mb-2">
-                Hyderabad Tours Club Partner Program
+                Vishwadarshini Partner Program
               </p>
               <h1 className="font-display text-[36px] lg:text-[46px] font-bold text-[#0E131F] tracking-tight leading-[1.08] text-balance mb-4">
                 Agent Login &amp; Multi-Tier Referral Network
@@ -821,11 +857,11 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
 
             <div className="lg:col-span-5">
               <div className="bg-white border border-[#E2E5EB] rounded-[24px] p-7 sm:p-9 shadow-xl">
-                <div className="flex items-center gap-3 mb-5">
+                <div className="flex items-center gap-3.5 mb-5">
                   <img
-                    src="/assets/aistudio/Hyderabad_Charminar_Travel_Emblem_f40dbe93.png"
-                    alt="Hyderabad Tours Club emblem"
-                    className="w-[72px] h-[72px] rounded-full object-cover shrink-0"
+                    src="/assets/aistudio/LOGO_02007772.png"
+                    alt="Vishwa Darshini Travel Agency logo"
+                    className="h-[76px] w-auto object-contain shrink-0"
                   />
                   <div>
                     <h2 className="font-display text-[26px] font-medium text-[#0E131F] leading-tight">
@@ -905,7 +941,7 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               Complete your Partner Profile
             </h1>
             <p className="text-[14.5px] leading-[1.6] text-[#475569] mb-7">
-              Activate your unique referral code to start earning multi-tier commissions on verified Hyderabad Tours Club bookings.
+              Activate your unique referral code to start earning multi-tier commissions on verified Vishwadarshini bookings.
             </p>
 
             <form onSubmit={handleRegisterAgent} className="space-y-5">
@@ -991,6 +1027,26 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     </p>
                   )}
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="agent-referral-code" className="block text-[13px] font-semibold text-[#475569] mb-1.5">
+                  Agent Referral Code (Manual or Auto)
+                </label>
+                <input
+                  id="agent-referral-code"
+                  type="text"
+                  maxLength={BLUEPRINT_LIMITS.codeMax}
+                  value={regReferralCode}
+                  onChange={(e) =>
+                    setRegReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                  }
+                  placeholder="e.g. VDHYD00002 (leave blank to auto-generate)"
+                  className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#D97706]"
+                />
+                <p className="mt-1.5 text-[12px] text-[#64748B]">
+                  Enter a unique 6–16 character code (A–Z, 0–9) for this agent, or leave blank to auto-generate.
+                </p>
               </div>
 
               <div>
@@ -1080,12 +1136,15 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               <p className="text-[12px] font-mono text-[#64748B] mt-1 truncate">
                 {agent.referralCode} · {agent.city}
               </p>
+              <p className="text-[11.5px] text-[#64748B] mt-0.5 truncate" title={user.email ?? undefined}>
+                {user.email}
+              </p>
             </div>
 
             <nav
               role="tablist"
               aria-label="Partner portal sections"
-              className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0 border-y border-[#E2E5EB] py-3.5"
+              className="flex flex-wrap lg:flex-col gap-1.5 border-y border-[#E2E5EB] py-3.5"
             >
               {portalTabs.map((tab) => {
                 const active = portalTab === tab.id;
@@ -1096,13 +1155,14 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setPortalTab(tab.id)}
-                    className={`w-auto lg:w-full text-left px-3.5 py-2.5 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`w-auto lg:w-full text-left px-3.5 py-2.5 text-[13px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-2 cursor-pointer ${
                       active
                         ? 'bg-[#FBB019] text-[#0E131F] font-semibold'
                         : 'text-[#475569] hover:text-[#0E131F] hover:bg-[#F4F5F7]'
                     }`}
                   >
-                    {tab.label}
+                    {tab.id === 'admin' && <ShieldCheck className="w-3.5 h-3.5 shrink-0" />}
+                    <span>{tab.label}</span>
                   </button>
                 );
               })}
@@ -2106,37 +2166,61 @@ export function AgentPortalView({ onBackToHome }: AgentPortalViewProps) {
               </div>
 
               {editingProfile.mode === 'admin' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <>
                   <div>
-                    <label htmlFor="edit-partner-tier" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
-                      Partner Tier
+                    <label htmlFor="edit-partner-referral-code" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                      Agent Referral Code
                     </label>
-                    <select
-                      id="edit-partner-tier"
-                      value={editTier}
-                      onChange={(e) => setEditTier(e.target.value as AgentTier)}
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
-                    >
-                      <option value="Partner" className="bg-[#F4F5F7] text-[#0E131F]">Partner</option>
-                      <option value="Senior Partner" className="bg-[#F4F5F7] text-[#0E131F]">Senior Partner</option>
-                      <option value="Regional Lead" className="bg-[#F4F5F7] text-[#0E131F]">Regional Lead</option>
-                    </select>
+                    <input
+                      id="edit-partner-referral-code"
+                      type="text"
+                      required
+                      minLength={BLUEPRINT_LIMITS.codeMin}
+                      maxLength={BLUEPRINT_LIMITS.codeMax}
+                      value={editReferralCode}
+                      onChange={(e) =>
+                        setEditReferralCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+                      }
+                      placeholder="e.g. VDHYD00002"
+                      className="w-full h-11 px-3.5 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] font-mono text-[#0E131F] focus:outline-none focus:border-[#D97706]"
+                    />
+                    <p className="mt-1 text-[11.5px] text-[#64748B]">
+                      6–16 uppercase letters/numbers. Must be unique across all partners.
+                    </p>
                   </div>
-                  <div>
-                    <label htmlFor="edit-partner-status" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
-                      Account Status
-                    </label>
-                    <select
-                      id="edit-partner-status"
-                      value={editStatus}
-                      onChange={(e) => setEditStatus(e.target.value as AgentStatus)}
-                      className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
-                    >
-                      <option value="active" className="bg-[#F4F5F7] text-[#0E131F]">Active</option>
-                      <option value="suspended" className="bg-[#F4F5F7] text-[#0E131F]">Suspended</option>
-                    </select>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label htmlFor="edit-partner-tier" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                        Partner Tier
+                      </label>
+                      <select
+                        id="edit-partner-tier"
+                        value={editTier}
+                        onChange={(e) => setEditTier(e.target.value as AgentTier)}
+                        className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
+                      >
+                        <option value="Partner" className="bg-[#F4F5F7] text-[#0E131F]">Partner</option>
+                        <option value="Senior Partner" className="bg-[#F4F5F7] text-[#0E131F]">Senior Partner</option>
+                        <option value="Regional Lead" className="bg-[#F4F5F7] text-[#0E131F]">Regional Lead</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="edit-partner-status" className="block text-[12.5px] font-semibold text-[#475569] mb-1.5">
+                        Account Status
+                      </label>
+                      <select
+                        id="edit-partner-status"
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value as AgentStatus)}
+                        className="w-full h-11 px-3 bg-[#F4F5F7] border border-[#E2E5EB] rounded-lg text-[14px] text-[#0E131F] focus:outline-none focus:border-[#D97706]"
+                      >
+                        <option value="active" className="bg-[#F4F5F7] text-[#0E131F]">Active</option>
+                        <option value="suspended" className="bg-[#F4F5F7] text-[#0E131F]">Suspended</option>
+                      </select>
+                    </div>
                   </div>
-                </div>
+                </>
               )}
 
               <div>

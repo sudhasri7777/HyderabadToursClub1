@@ -337,7 +337,7 @@ export function calculatePartnerNetworkCommission(params: {
 }
 
 export function generateReferralCode(uid: string, email?: string | null): string {
-  if (email === 'vishwadarshini.official@gmail.com') {
+  if (email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
     return 'VDHYD00001';
   }
   const cleanUid = uid.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
@@ -414,6 +414,7 @@ export async function updateAgentAmount(agentId: string, rawAmount: number): Pro
 export async function updateAgentProfileByAdmin(params: {
   agentId: string;
   referralCode: string;
+  newReferralCode?: string;
   displayName: string;
   phone: string;
   city: string;
@@ -421,6 +422,7 @@ export async function updateAgentProfileByAdmin(params: {
   status: AgentStatus;
   amount: number;
 }): Promise<{
+  referralCode: string;
   displayName: string;
   phone: string;
   city: string;
@@ -431,6 +433,8 @@ export async function updateAgentProfileByAdmin(params: {
   const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
   const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
   const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
+  const oldCode = params.referralCode.trim().toUpperCase();
+  const nextCode = (params.newReferralCode ?? params.referralCode).trim().toUpperCase();
   const rawAmount = params.amount;
   if (!Number.isFinite(rawAmount)) {
     throw new Error('Please enter a valid number for amount.');
@@ -446,10 +450,18 @@ export async function updateAgentProfileByAdmin(params: {
   if (city.length < BLUEPRINT_LIMITS.cityMin) {
     throw new Error('City must be at least 2 characters.');
   }
+  if (
+    nextCode.length < BLUEPRINT_LIMITS.codeMin ||
+    nextCode.length > BLUEPRINT_LIMITS.codeMax ||
+    !BLUEPRINT_LIMITS.codePattern.test(nextCode)
+  ) {
+    throw new Error('Agent code must be 6–16 uppercase letters and numbers.');
+  }
   if (amount < BLUEPRINT_LIMITS.profileAmountMin || amount > BLUEPRINT_LIMITS.profileAmountMax) {
     throw new Error('Amount must be between 0 and 10,00,00,000.');
   }
 
+  const isCodeChanged = nextCode !== oldCode;
   const path = `agents/${params.agentId}`;
   try {
     const batch = writeBatch(db);
@@ -457,6 +469,7 @@ export async function updateAgentProfileByAdmin(params: {
       displayName,
       phone,
       city,
+      referralCode: nextCode,
       tier: params.tier,
       status: params.status,
       amount,
@@ -465,19 +478,52 @@ export async function updateAgentProfileByAdmin(params: {
     batch.update(doc(db, 'agentDirectory', params.agentId), {
       displayName,
       city,
+      referralCode: nextCode,
       tier: params.tier,
       amount,
     });
-    const code = params.referralCode.trim().toUpperCase();
-    if (code && BLUEPRINT_LIMITS.codePattern.test(code)) {
-      const codeRef = doc(db, 'referralCodes', code);
+
+    if (isCodeChanged) {
+      const nextCodeRef = doc(db, 'referralCodes', nextCode);
+      const nextCodeSnap = await getDoc(nextCodeRef);
+      if (nextCodeSnap.exists() && (nextCodeSnap.data() as ReferralCodeMap).agentId !== params.agentId) {
+        throw new Error(`Agent code ${nextCode} is already assigned to another partner.`);
+      }
+
+      const dirSnap = await getDoc(doc(db, 'agentDirectory', params.agentId));
+      const dirData = dirSnap.exists() ? (dirSnap.data() as AgentDirectoryEntry) : null;
+
+      if (oldCode && BLUEPRINT_LIMITS.codePattern.test(oldCode)) {
+        const oldCodeRef = doc(db, 'referralCodes', oldCode);
+        const oldCodeSnap = await getDoc(oldCodeRef);
+        if (oldCodeSnap.exists()) {
+          batch.delete(oldCodeRef);
+        }
+      }
+
+      const newCodePayload: Record<string, unknown> = {
+        code: nextCode,
+        agentId: params.agentId,
+        displayName,
+        level1ParentId: dirData?.level1ParentId ?? '',
+        level2ParentId: dirData?.level2ParentId ?? '',
+        createdAt: serverTimestamp(),
+      };
+      if (Array.isArray(dirData?.ancestorIds)) {
+        newCodePayload.ancestorIds = dirData.ancestorIds;
+      }
+      batch.set(nextCodeRef, newCodePayload);
+    } else if (oldCode && BLUEPRINT_LIMITS.codePattern.test(oldCode)) {
+      const codeRef = doc(db, 'referralCodes', oldCode);
       const codeSnap = await getDoc(codeRef);
       if (codeSnap.exists()) {
         batch.update(codeRef, { displayName });
       }
     }
+
     await batch.commit();
     return {
+      referralCode: nextCode,
       displayName,
       phone,
       city,
@@ -486,6 +532,9 @@ export async function updateAgentProfileByAdmin(params: {
       amount,
     };
   } catch (error) {
+    if (error instanceof Error && error.message.includes('already assigned')) {
+      throw error;
+    }
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
@@ -547,7 +596,7 @@ export async function updateOwnAgentProfile(params: {
 }
 
 export async function checkIsAdminUser(uid: string, email?: string | null, emailVerified?: boolean): Promise<boolean> {
-  if (email === ADMIN_EMAIL && emailVerified) return true;
+  if (email?.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() && emailVerified) return true;
   const path = `admins/${uid}`;
   try {
     const snap = await getDoc(doc(db, 'admins', uid));
@@ -578,12 +627,14 @@ export async function registerPartnerAgent(params: {
   phone: string;
   city: string;
   sponsorCode: string;
+  referralCode?: string;
   amount?: number;
 }): Promise<AgentProfile> {
   const displayName = params.displayName.trim().slice(0, BLUEPRINT_LIMITS.displayNameMax);
   const phone = params.phone.trim().slice(0, BLUEPRINT_LIMITS.phoneMax);
   const city = params.city.trim().slice(0, BLUEPRINT_LIMITS.cityMax);
   const sponsorCode = params.sponsorCode.trim().toUpperCase();
+  const manualCode = (params.referralCode ?? '').trim().toUpperCase();
   const rawAmount = params.amount === undefined ? 0 : params.amount;
   const amount = Math.round(rawAmount * 100) / 100;
 
@@ -595,6 +646,18 @@ export async function registerPartnerAgent(params: {
   }
   if (city.length < BLUEPRINT_LIMITS.cityMin) {
     throw new Error('Please enter your city.');
+  }
+  if (manualCode) {
+    if (
+      manualCode.length < BLUEPRINT_LIMITS.codeMin ||
+      manualCode.length > BLUEPRINT_LIMITS.codeMax ||
+      !BLUEPRINT_LIMITS.codePattern.test(manualCode)
+    ) {
+      throw new Error('Agent code must be 6–16 uppercase letters and numbers.');
+    }
+    if (sponsorCode && manualCode === sponsorCode) {
+      throw new Error('Your agent code cannot be the same as your sponsor code.');
+    }
   }
   if (!BLUEPRINT_LIMITS.sponsorCodePattern.test(sponsorCode)) {
     throw new Error('Sponsor code must be 6–16 uppercase letters and numbers.');
@@ -649,7 +712,19 @@ export async function registerPartnerAgent(params: {
     }
   }
 
-  const referralCode = generateReferralCode(params.uid, params.email);
+  let referralCode = manualCode;
+  if (referralCode) {
+    const existing = await lookupReferralCode(referralCode);
+    if (existing && existing.agentId !== params.uid) {
+      throw new Error(`Agent code ${referralCode} is already taken. Please enter a different code.`);
+    }
+  } else {
+    referralCode = generateReferralCode(params.uid, params.email);
+    const existingGenerated = await lookupReferralCode(referralCode);
+    if (existingGenerated && existingGenerated.agentId !== params.uid) {
+      referralCode = generateReferralCode(params.uid);
+    }
+  }
   const now = serverTimestamp();
 
   const agentData: AgentProfile = {

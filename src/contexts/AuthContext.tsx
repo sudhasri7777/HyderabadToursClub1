@@ -35,15 +35,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void testConnection();
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
       if (currentUser) {
         const admin = await checkIsAdminUser(
           currentUser.uid,
           currentUser.email,
           currentUser.emailVerified
         );
+        setUser(currentUser);
         setIsAdmin(admin);
       } else {
+        setUser(null);
         setIsAdmin(false);
       }
       setAuthReady(true);
